@@ -774,7 +774,8 @@
         String(sl.notes || '').split('\n').forEach((ln, idx) => { const t = ln.trim(); if (/[？?]$/.test(t) && t.length > 3) out.push({ idx, text: t, slide: sl.id }); });
         return out;
     }
-    const keyLabel = k => /^l:/.test(k) ? k.slice(2) : /^q:/.test(k) ? '第 ' + k.slice(2) + ' 题' : /^c:/.test(k) ? '填空 ' + (+k.split(':')[2] + 1) : /^w:/.test(k) ? '笔顺 ' + k.slice(2) : /^n:/.test(k) ? '提问' : k;
+    const blankNo = k => { const p = k.split(':'); let n = 0, at = 0; CW.walkObjs((slides[P.S] || {}).objects || [], o => { if (!o.cloze) return; if (String(o.id) === p[1]) at = n + +p[2] + 1; n += CW.countBlanks(o.html) || 1; }); return at || +p[2] + 1; };          // 这一页的第几个空
+        const keyLabel = k => /^l:/.test(k) ? k.slice(2) : /^q:/.test(k) ? '第 ' + k.slice(2) + ' 题' : /^c:/.test(k) ? '填空 ' + blankNo(k) : /^w:/.test(k) ? '笔顺 ' + k.slice(2) : /^n:/.test(k) ? '提问' : k;
     function renderSide() {
         if (!PRES || !$('#pside')) return;
         const sl = slides[P.S], st = P.cur && P.cur.state ? P.cur.state() : {};
