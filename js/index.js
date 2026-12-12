@@ -46,7 +46,7 @@ HSKShell.boot({ need: 'student' }, async (user, main) => {
 
   const shares = (await S.listCoursesForClass(user.cls || '').catch(() => [])).sort((a, b) => String(a.courseId).localeCompare(String(b.courseId)));
   if (!shares.length) sumGrid.innerHTML = '<p class="hint">还没有发给你们班的总结。<br><span class="vi">Cô chưa gửi phần tổng kết nào.</span></p>';
-  else { sumGrid.className = 'lessons'; shares.forEach(x => { const a = $('a', 'lcard'); a.href = 'course.html?c=' + encodeURIComponent(x.courseId); a.innerHTML = `<div class="no">${x.no || x.courseId}</div><div class="t">${x.title || ''}</div><div class="tv">${x.vi || ''}</div><div class="s">${x.level || ''} · 课程总结 Tổng kết</div>`; sumGrid.appendChild(a); }); }
+  else { sumGrid.className = 'lessons'; shares.forEach(x => { const a = $('a', 'lcard'); a.href = 'course.html?c=' + encodeURIComponent(x.courseId); a.innerHTML = `<div class="no">${x.courseId}</div><div class="t">${x.title || ''}</div><div class="tv">${x.vi || ''}</div><div class="s">${x.level || ''} · 课程总结 Tổng kết</div>`; sumGrid.appendChild(a); }); }
 
   const mine = await S.listMine(user.email).catch(() => []);
   const lessons = await S.listLessons().catch(() => []);

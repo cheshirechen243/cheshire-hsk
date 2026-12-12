@@ -3,7 +3,7 @@ window.HSKLiveTeacher = async function (body, X) {
   const { S, $, esc, toast } = X, L = window.HSKLive, K = window.HSKCourse;
   body.innerHTML = '';
   const card = $('div', 'card'); body.appendChild(card);
-  card.innerHTML = '<h2>📖 课程 · Khóa học</h2><p class="hint">每一课一张卡片。“浏览课件”看完整课件；“开始上课”生成课堂码；“发放总结”后，那个班的学生在自己的“课程”里能看到这一课的总结（只有总结那几页）。<br><span class="vi">Mỗi bài một thẻ. Gửi phần tổng kết cho lớp nào thì học sinh lớp đó mới xem được.</span></p>';
+  card.innerHTML = '<h2>📖 课程 · Khóa học</h2><p class="hint">每一课一张卡片。“浏览”看完整课件；“上课”生成课堂码；“发放”总结后，那个班的学生在自己的“课程”里能看到这一课的总结（只有总结那几页）。<br><span class="vi">Mỗi bài một thẻ. Gửi phần tổng kết cho lớp nào thì học sinh lớp đó mới xem được.</span></p>';
   const courses = await K.courses();
   const students = await S.listStudents().catch(() => []);
   const classes = [...new Set(students.map(s => (s.cls || '').trim()).filter(Boolean))].sort();
@@ -27,12 +27,12 @@ window.HSKLiveTeacher = async function (body, X) {
     const list = courses.filter(c => K.levelOf(c) === level);
     if (!list.length) { grid.appendChild($('p', 'hint', '这个等级还没有课件，请先从课件工坊发布。')); return; }
     list.forEach(c => {
-      const a = $('div', 'lcard', `<div class="no">${esc(c.no || c.id)}</div><div class="t">${esc(c.title)}</div><div class="tv">${esc(c.vi || '')}</div>`);
-      const row = $('div', 'row-ctl'); a.appendChild(row);
-      const see = $('a', 'btn ghost sm', '浏览课件'); see.href = S.root + 'courses/' + (c.path || c.id) + '/index.html'; see.target = '_blank';
-      const go = $('button', 'btn seal sm', '开始上课'); go.type = 'button'; go.onclick = () => start(c);
+      const a = $('div', 'lcard', `<div class="no">${esc(c.id)}</div><div class="t">${esc(c.title)}</div><div class="tv">${esc(c.vi || '')}</div>`);
+      const row = $('div', 'row-ctl'); row.style.cssText = 'flex-wrap:nowrap;gap:8px;margin-top:10px'; a.appendChild(row);
+      const see = $('a', 'btn ghost sm', '浏览'); see.href = S.root + 'courses/' + (c.path || c.id) + '/index.html'; see.target = '_blank';
+      const go = $('button', 'btn seal sm', '上课'); go.type = 'button'; go.onclick = () => start(c);
       row.append(see, go);
-      if (c.sum) { const give = $('button', 'btn sm', '发放总结'); give.type = 'button'; give.onclick = () => send(c); row.append(give); }
+      if (c.sum) { const give = $('button', 'btn sm', '发放'); give.title = '把这一课的总结发给所选班级'; give.type = 'button'; give.onclick = () => send(c); row.append(give); }
       grid.appendChild(a);
     });
   }
