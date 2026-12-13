@@ -599,6 +599,7 @@
     function checkCz() {
         if (!PRES || !autoOn || P.czPublished()) return;
         const sl = slides[P.S], stage = $('#view .cw-stage'); if (!stage || (pageMode[sl.id] || 'class') === 'order') return;
+        let covered = false; CW.walkObjs(sl.objects || [], o => { if (o.cloze && o.cloze.cover) covered = true; }); if (covered) return;          // answer boxes on this page: the teacher decides when they appear
         const keys = $$('.cz', stage).map(sp => 'c:' + sp.closest('.o').dataset.id + ':' + sp.dataset.i); if (!keys.length) return;
         const on = onlineEmails(); if (!on.length) return;
         if (on.every(em => keys.every(k => respFor(sl.id, k).some(r => r.email === em)))) P.czPublish();

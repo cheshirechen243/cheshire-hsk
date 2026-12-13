@@ -279,6 +279,7 @@
     }
     ((project.meta && project.meta.selfClick) || []).forEach(n => { if (slides[n - 1]) slides[n - 1].selfClick = true; });
     slides.forEach(s => { const ch = CW.choiceOf(s); if (ch) { s.choice = true; s.selfClick = false; } else if ((s.trig || []).length) s.selfClick = true; });          // choose-the-answer pages: the students click for themselves
+    slides.forEach(s => { let covered = false; CW.walkObjs(s.objects || [], o => { if (o.cloze && o.cloze.cover) covered = true; }); if (covered) s.selfClick = false; });          // answer boxes over the blanks: only the teacher's click brings them in
     function slideLabel(s, i) {
         if (s.name) return s.name;
         for (const o of s.objects || []) if (o.kind === 'box' && o.html) { const t = o.html.replace(/<[^>]+>/g, '').replace(/&#8203;|&nbsp;|​/g, '').trim(); if (t) return t.slice(0, 24); }
@@ -451,7 +452,7 @@
             if (sp.classList.contains('ok') || sp.dataset.locked) return;
             if (STUDENT && CWP.canAnswer && !CWP.canAnswer('c', host.dataset.id + ':' + i)) return;
             const kid = 'c:' + host.dataset.id + ':' + i;
-            const fill = (txt, cls) => { sp.textContent = txt; sp.classList.remove('ok', 'bad', 'sel'); if (cls) sp.classList.add(cls); if (txt && txt !== sp._raw) sp.dataset.v = txt; else delete sp.dataset.v; if (STUDENT && live.sendResp && txt && txt !== sp._raw) live.sendResp(slide.id, kid, txt, 'cloze'); };
+            const fill = (txt, cls) => { sp.textContent = txt; sp.classList.remove('ok', 'bad', 'sel'); if (cls) sp.classList.add(cls); if (txt && txt !== sp._raw) sp.dataset.v = txt; else delete sp.dataset.v; if (STUDENT && live.sendResp && txt && txt !== sp._raw) live.sendResp(slide.id, kid, txt, 'cloze'); if (cfg.cover) markCovers(); };
             const setAns = v => { if (STUDENT) return; (CZ.ans[slide.id] = CZ.ans[slide.id] || {})[kid] = v; saveCz(); };     // the teacher's pick = the right answer
             if (!bank.length) {
                 if (sp.querySelector('input')) return;
@@ -499,7 +500,7 @@
             relayout() { CW.relayoutScroll(stage, slide, false); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => CW.relayoutScroll(stage, slide, false)); },
             scrollBy(dir) { const w = stage._scwin; if (!w || w.scrollHeight <= w.clientHeight + 2) return false; w.scrollBy({ top: dir * 160, behavior: 'smooth' }); return true; },
             quizReveal(data) { if (data === undefined && CWP.quizData) { data = CWP.quizData(slide); CWP.rvd = data; } revealNow(data); }, hasQuiz: slide.objects.some(o => o.quiz), slide,
-            reset() { const had = stage.dataset.revealed; delete stage.dataset.revealed; CWP.rvd = null; $$('.qframe', stage).forEach(x => x.remove()); $$('.cz', stage).forEach(x => { if (x._raw) x.textContent = x._raw; x.classList.remove('ok', 'bad', 'sel'); }); if (had && ROLE === 'teacher') post(); },
+            reset() { const had = stage.dataset.revealed; delete stage.dataset.revealed; CWP.rvd = null; $$('.qframe', stage).forEach(x => x.remove()); $$('.cz', stage).forEach(x => { if (x._raw) x.textContent = x._raw; x.classList.remove('ok', 'bad', 'sel', 'miss'); }); $$('.czmine', stage).forEach(x => x.remove()); if (had && ROLE === 'teacher') post(); },
             destroy() { if (CWP.chNote) { CWP.chNote = false; CWP.emit('chnote'); } clearInterval(chTimer); closePop(); if (CZ.rv && CZ.rv.slide === slide.id) CZ.rv = null; $$('audio,video', holder).forEach(m => m.pause()); hideBar(); videoSync = null; },
             next() { const g = groups.find(x => !x.open); if (g) { g.open = true; paint(); return true; } return runner.next(); },
             prev() { const g = groups.slice().reverse().find(x => x.open && !x.extra); if (g) { g.open = false; paint(); return true; } return runner.prev(); },
@@ -991,12 +992,24 @@
             const host = sp.closest('.o'), a = rv.ans['c:' + host.dataset.id + ':' + sp.dataset.i]; if (!a || !a.t) return;
             if (!sp._raw) sp._raw = sp.textContent;
             const mine = sp.dataset.v, plain = STUDENT && !MIRROR;
-            if (plain && mine && mine !== a.t) { sp.textContent = mine; sp.classList.remove('sel', 'ok'); sp.classList.add('bad'); sp.title = '正确答案：' + a.t; }
-            else { sp.textContent = a.t; sp.classList.remove('sel', 'bad'); sp.classList.add('ok'); }
+            if (plain && mine && mine !== a.t) { sp.textContent = ''; sp.append(h('s', null, mine), h('b', null, a.t)); sp.classList.remove('sel', 'ok'); sp.classList.add('bad'); sp.title = '正确答案：' + a.t; }          // wrong: the student's pick is struck through, the right answer stands next to it
+            else { sp.textContent = a.t; sp.classList.remove('sel', 'bad'); sp.classList.add('ok'); sp.classList.toggle('miss', plain && !mine); }          // not answered: the answer with a dashed frame
             sp.dataset.locked = '1';
         });
     }
-    CWP.applyCz = applyCz; CWP.czAnswersOf = czAnswers;
+    // a blank with cloze.cover = the answer box the teacher brings in by clicking (PowerPoint's animation): the student's own pick is judged inside that box, as it hides the blank
+    function markCovers() {
+        const sl = slides[S.i]; if (!sl || !STUDENT || MIRROR) return;
+        const ans = czAnswers(sl);
+        $$('.cz').forEach(sp => {
+            const host = sp.closest('.o'), o = (CW.findObj(sl.objects, host.dataset.id) || {}).obj; if (!o || !o.cloze || !o.cloze.cover) return;
+            const p = $('.o[data-id="' + o.cloze.cover + '"] .tx p'); if (!p) return;
+            $$('.czmine', p).forEach(x => x.remove());
+            const a = ans['c:' + o.id + ':' + sp.dataset.i], mine = sp.dataset.v; if (!a || !a.t || !mine) return;
+            if (mine === a.t) p.append(h('span', { class: 'czmine good' }, ' ✔')); else p.prepend(h('s', { class: 'czmine' }, mine));
+        });
+    }
+    CWP.applyCz = applyCz; CWP.czAnswersOf = czAnswers; CWP.markCovers = markCovers;
     CWP.czPublish = () => { const sl = slides[S.i]; if (!sl || ROLE !== 'teacher') return; CZ.rv = { slide: sl.id, ans: czAnswers(sl) }; applyCz(CZ.rv); post(); };
     CWP.czPublished = () => !!(CZ.rv && slides[S.i] && CZ.rv.slide === slides[S.i].id);
     let pendingHv = null, pendingHq = null;

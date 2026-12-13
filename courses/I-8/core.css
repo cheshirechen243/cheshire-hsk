@@ -42,3 +42,5 @@
 
 /* ToneOZ pinyin fonts: no fake bold (it makes the pinyin hollow) */
 .o [style*="ToneOZ"]{font-synthesis:none;}
+.cloze .cz.bad s{font-weight:400;opacity:.8;margin-right:.3em;} .cloze .cz.bad b{font-weight:700;color:#2e7d4a;background:rgba(62,138,87,.18);border-radius:6px;padding:0 4px;} .cloze .cz.ok.miss{outline:2px dashed #2e7d4a;outline-offset:1px;}
+.czmine{color:#B8453A;font-weight:400;margin-right:.35em;} .czmine.good{color:#2e7d4a;margin:0;}
