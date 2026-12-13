@@ -44,8 +44,12 @@ HSKShell.boot({ need: 'student' }, async (user, main) => {
     } catch (e) { liveList.innerHTML = ''; }
   })();
 
-  const shares = (await S.listCoursesForClass(user.cls || '').catch(() => [])).sort((a, b) => String(a.courseId).localeCompare(String(b.courseId)));
-  if (!shares.length) sumGrid.innerHTML = '<p class="hint">还没有发给你们班的总结。<br><span class="vi">Cô chưa gửi phần tổng kết nào.</span></p>';
+  // 老师自己的账号：列出网站上所有打包了总结、可以发放的课；学生只看发给本班的
+  const teacher = user.role === 'teacher';
+  if (teacher) sumCard.querySelector('.hint').innerHTML = '这里是所有可以发放的课程总结，点卡片预览（只有老师账号看得到全部）。<br><span class="vi">Tất cả phần tổng kết có thể gửi. Chỉ tài khoản giáo viên thấy hết.</span>';
+  const all = teacher ? (await HSKCourse.courses()).filter(c => c.sum).map(c => ({ courseId: c.id, title: c.title, vi: c.vi, level: HSKCourse.levelOf(c) })) : await S.listCoursesForClass(user.cls || '').catch(() => []);
+  const shares = all.sort((a, b) => String(a.courseId).localeCompare(String(b.courseId)));
+  if (!shares.length) sumGrid.innerHTML = teacher ? '<p class="hint">网站上还没有带总结的课。</p>' : '<p class="hint">还没有发给你们班的总结。<br><span class="vi">Cô chưa gửi phần tổng kết nào.</span></p>';
   else { sumGrid.className = 'lessons'; shares.forEach(x => { const a = $('a', 'lcard'); a.href = 'course.html?c=' + encodeURIComponent(x.courseId); a.innerHTML = `<div class="no">${x.courseId}</div><div class="t">${x.title || ''}</div><div class="tv">${x.vi || ''}</div><div class="s">${x.level || ''} · 课程总结 Tổng kết</div>`; sumGrid.appendChild(a); }); }
 
   const mine = await S.listMine(user.email).catch(() => []);
