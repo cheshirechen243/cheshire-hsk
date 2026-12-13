@@ -509,8 +509,8 @@ body.student:not(.mirror) #modal-root .v4w{pointer-events:auto}
 .pbar .btn.sm{font-family:'Calibri','Segoe UI',sans-serif;font-weight:800;min-width:2.6rem}
 
 /* lesson-fx */
-body.lessonfx #topbar,body.lessonfx #topShow{display:none !important}
-body.lessonfx #view{top:0}
+body.student.lessonfx #topbar,body.student.lessonfx #topShow,body.presenter.lessonfx #topbar,body.presenter.lessonfx #topShow{display:none !important}
+body.student.lessonfx #view,body.presenter.lessonfx #view{top:0}
 body.fxst #progress{overflow:visible;height:2.6rem;background:none}
 body.student.lessonfx #progress{pointer-events:auto}
 body.student.lessonfx #dock{grid-template-columns:33rem 7.5rem minmax(0,1fr) 5.2rem 6.6rem 3rem}
