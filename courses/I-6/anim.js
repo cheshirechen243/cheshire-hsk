@@ -51,7 +51,7 @@
         for (let k = 0; k <= K; k++) {
             const off = k / K; let d = '';
             for (let i = 0; i < N; i++) { const p = Math.max(0, Math.min(1, (off - start(i)) / 0.4)); d += 'M0 ' + (i * sh).toFixed(1) + 'h' + W + 'v' + (p * sh + (p >= 1 ? .6 : 0)).toFixed(1) + 'h-' + W + 'Z'; }
-            out.push({ offset: off, clipPath: "path('" + d + "')", visibility: 'visible' });
+            out.push({ offset: off, clipPath: k === K ? 'none' : "path('" + d + "')", visibility: 'visible' });          // 放完后去掉裁剪：缩放时各条之间的缝会显成白线
         }
         return out;
     }
