@@ -347,6 +347,7 @@
         stage.style.transform = `scale(${SC})`; stage.style.transformOrigin = '0 0';
         const holder = h('div', { class: 'slideview' + (opts && opts.overlay ? ' overlay' : '') }, stage);
         setTimeout(() => { $$('img[data-once]', stage).forEach(im => CW.playOnce(im)); CW.runFx(stage); }, 0);          // the cover animation starts now (and again whenever this page is shown again)
+        if (!embed && !MIRROR && !(opts && opts.overlay)) CW.walkObjs(slide.objects || [], o => { if (!o.bgm) return; const a = stage.querySelector('.o[data-id="' + o.id + '"] audio'); if (a) { a.volume = o.vol || .15; a.loop = true; a.play().catch(() => { /* the browser wants a click first */ }); } });          // 背景音：进页自动小声播放，没有图标和播放条，翻页即停
         if (slide.sound && !embed && !MIRROR && !(opts && opts.overlay)) { try { const a = new Audio(resolve(slide.sound)); a.play().catch(() => { /* the browser wants a click first */ }); } catch (e) { /* no sound */ } }          // the sound of the PowerPoint slide transition
         const cover = COVER && CW.coverEligible(slide), sel = STUDENT && !MIRROR && !!slide.selfClick;
         const runner = new CW.AnimRunner(stage, cover ? CW.withoutCover(slide) : slide, W, H);
@@ -870,6 +871,7 @@
         let qs = [];
         const nx = slides[S.i + 1];
         if (nx) CW.walkObjs(nx.objects || [], o => { const m = o.kind === 'html' && /window\.__MODE="quiz"[\s\S]*?window\.__X=(\{[\s\S]*?\});window\.__FRAME/.exec(o.html || ''); if (m) try { qs = JSON.parse(m[1]).qs; } catch (e) { /* ignore */ } });
+        if (pic.qs) qs = pic.qs;          // 下一页不是选择题时（课文一），题目直接写在插图上
         fxPop = h('div', { class: 'fxlisten' }, h('img', { src: resolve(pic.src) }), ...qs.map((q, i) => h('div', { class: 'fxq k' + (i % 6 + 1) }, h('b', null, h('span', { class: 'fxn' }, (i + 1) + '.'), ...(q.qt ? q.qt.map(k => k.z != null ? h('ruby', null, k.z, h('rt', null, k.p || '')) : document.createTextNode(k.t)) : [q.q])))));
         fxPop.dataset.s = s.id; $('#app').append(fxPop);
     }
