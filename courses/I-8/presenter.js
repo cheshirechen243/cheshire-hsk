@@ -596,19 +596,26 @@
         lastQA = ''; sendUi({ q: activeQ, qa: [] }); simRespondQ(); renderSide();
     }
     let autoOn = true;
+    // 自动公布只数“这次翻到本页以后”交的答案：同一节课里的作答记录会一直留着，上一遍做过的不能算“做完了”（用库里记录的变化判断，不比两台电脑的钟）
+    let ansOld = null, ansPage = null, ansLoaded = false;
+    const ansSnap = () => new Map(Object.entries(live.resp || {}).map(([id, r]) => [id, r.ts]));
+    function ansEnter() { const sl = slides[P.S]; if (!sl || ansPage === sl.id) return; ansPage = sl.id; ansOld = ansLoaded ? ansSnap() : null; }
+    P.on('render', ansEnter);
+    P.on('resp', () => { ansEnter(); if (!ansLoaded) { ansLoaded = true; ansOld = ansSnap(); } });          // 第一次读到记录时里面已有的都是旧的
+    const answered = (sid, key, em) => respFor(sid, key).some(r => r.email === em && !(ansOld && ansOld.get(sid + '__' + key + '__' + em) === r.ts));
     function checkCz() {
         if (!PRES || !autoOn || P.czPublished()) return;
         const sl = slides[P.S], stage = $('#view .cw-stage'); if (!stage || (pageMode[sl.id] || 'class') === 'order') return;
         let covered = false; CW.walkObjs(sl.objects || [], o => { if (o.cloze && o.cloze.cover) covered = true; }); if (covered) return;          // answer boxes on this page: the teacher decides when they appear
         const keys = $$('.cz', stage).map(sp => 'c:' + sp.closest('.o').dataset.id + ':' + sp.dataset.i); if (!keys.length) return;
         const on = onlineEmails(); if (!on.length) return;
-        if (on.every(em => keys.every(k => respFor(sl.id, k).some(r => r.email === em)))) P.czPublish();
+        if (on.every(em => keys.every(k => answered(sl.id, k, em)))) P.czPublish();
     }
     function checkAuto() {
         safe(checkCz, 'cz');
         if (PRES && autoOn && /^html:quiz/.test((slides[P.S] || {}).tag || '') && P.htmlQuizInfo && P.htmlQuizInfo() && !P.htmlQuizDone()) {
             const sl = slides[P.S], info = P.htmlQuizInfo(), on = onlineEmails();
-            if (info.length && on.length && on.every(em => info.every((q, qi) => respFor(sl.id, 'q:' + (qi + 1)).some(r => r.email === em)))) P.htmlQuizReveal();
+            if (info.length && on.length && on.every(em => info.every((q, qi) => answered(sl.id, 'q:' + (qi + 1), em)))) P.htmlQuizReveal();
             return;
         }
         if (!PRES || !autoOn || !P.cur || !P.cur.hasQuiz) return;
@@ -616,7 +623,7 @@
         const sl = slides[P.S]; if ((pageMode[sl.id] || 'class') === 'order') return;
         const qs = Object.keys(qsOf(sl)); const on = onlineEmails();
         if (!qs.length || !on.length) return;
-        if (on.every(em => qs.every(q => respFor(sl.id, 'q:' + q).some(r => r.email === em)))) P.cur.quizReveal();
+        if (on.every(em => qs.every(q => answered(sl.id, 'q:' + q, em)))) P.cur.quizReveal();
     }
     function simRespondQ() {
         if (!simOn || !activeQ) return;
