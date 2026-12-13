@@ -60,6 +60,7 @@
         const W = stage.W, H = stage.H;
         const g = { x: parseFloat(el.style.left) || 0, y: parseFloat(el.style.top) || 0, w: parseFloat(el.style.width) || 0, h: parseFloat(el.style.height) || 0 };
         const V = { visibility: 'visible' };
+        if (cls === 'emph') return [Object.assign({ scale: '1' }, V), Object.assign({ scale: String(e.by || 1.25) }, V)];          // "grow / shrink" emphasis: stays that size
         let a, b;
         switch (e.fx) {
             case 'fade': a = Object.assign({ opacity: 0 }, V); b = Object.assign({ opacity: 1 }, V); break;
@@ -91,6 +92,37 @@
         return [a, b];
     }
 
+    // lines of a text box that appear one by one on click are covered instead (click a line = show it, click again = cover it); see player.js
+    // ---- "choose the answer" pages made with PowerPoint effects: the students pick for themselves, the teacher sees the picks, and when the teacher shows the answer every student sees whether theirs was right
+    //   pick  = options that are clicked (each with a click trigger; the right one makes the answer appear), or two pictures + words and a click that reveals the answer
+    //   match = single letters (A-F) that wipe in one by one over a picture: the students choose a letter for each place
+    CW.choiceOf = slide => {
+        if (!slide || slide.type !== 'free') return null;
+        const objs = []; CW.walkObjs(slide.objects || [], o => objs.push(o));
+        const byId = {}; objs.forEach(o => { byId[o.id] = o; });
+        const txt = o => String((o && (o.text || String(o.html || '').replace(/<[^>]+>/g, ''))) || '').replace(/[\u200b-\u200f\u2060\ufeff\udb40-\udb7f\udc00-\udfff]/g, '').trim();
+        const trig = slide.trig || [], anim = slide.anim || [];
+        if (trig.length >= 3) {
+            const opts = trig.map(t => { const ids = [].concat(t.on).filter(id => byId[id]); const lab = ids.map(id => txt(byId[id])).find(x => x) || ''; const ok = (t.effects || []).some(e => e.cls === 'in' || e.cls === 'emph'); return { label: lab, ids, ok, trig: t.id }; }).filter(x => x.label && x.ids.length);
+            if (opts.length >= 3 && opts.filter(x => x.ok).length === 1) return { kind: 'pick', opts, revealed: r => r.fired.includes(opts.find(x => x.ok).trig) };
+        }
+        if (!trig.length && anim.length === 2 && anim[0].cls === 'out' && anim[1].cls === 'in' && byId[anim[1].obj] && !anim[1].para) {
+            const ans = txt(byId[anim[1].obj]), used = new Set(anim.map(e => e.obj));
+            const boxes = objs.filter(o => o.kind === 'box' && !used.has(o.id) && o.y > 450 && txt(o) && txt(o).length <= 6 && o.w < 400);
+            const imgs = objs.filter(o => o.kind === 'image' && !used.has(o.id));
+            const opts = boxes.map(b => { const near = imgs.filter(i => i.y > 450 && Math.abs((i.x + i.w / 2) - (b.x + b.w / 2)) < 80 && Math.abs((i.y + i.h / 2) - (b.y + b.h / 2)) < 90).map(i => i.id); return { label: txt(b), ids: [b.id].concat(near), ok: txt(b) === ans }; });
+            if (opts.length === 2 && opts.filter(x => x.ok).length === 1) return { kind: 'pick', opts, revealed: r => r.k >= r.total };
+        }
+        if (anim.length >= 3 && anim.every(e => e.cls === 'in' && byId[e.obj] && /^[A-Za-z]$/.test(txt(byId[e.obj])))) {
+            const items = anim.map((e, i) => { const o = byId[e.obj]; return { id: o.id, x: o.x, y: o.y, w: o.w, h: o.h, letter: txt(o).toUpperCase(), step: i }; });
+            items.sort((p, q) => (Math.abs(p.y - q.y) > 60 ? p.y - q.y : p.x - q.x));
+            return { kind: 'match', items, letters: Array.from({ length: Math.max(items.length, 4) }, (x, i) => String.fromCharCode(65 + i)), revealed: (r, it) => r.k > it.step };
+        }
+        return null;
+    };
+    CW.coverEligible = slide => slide.tag !== 'grammar' && (slide.anim || []).some(e => e.para && e.cls === 'in');
+    CW.withoutCover = slide => Object.assign({}, slide, { anim: (slide.anim || []).filter(e => !(e.para && e.cls === 'in')) });
+
     CW.AnimRunner = class {
         constructor(stageEl, slide, W, H) {
             this.stage = stageEl; this.slide = slide; this.dims = { W, H };
@@ -98,7 +130,35 @@
             this.k = 0;
             this.anims = [];
             this.timers = [];
+            this.trigs = slide.trig || [];          // "click this object -> these effects" (PowerPoint trigger animations)
+            this.fired = []; this.live = true; this.onFire = null; this.resolve = null;
             this.reset(0, true);
+            this.trigs.forEach(t => {
+                [].concat(t.on).forEach(id => {          // a group that was clicked in PowerPoint is several parts here: any of them
+                    const root = this.stage.querySelector(`[data-id="${id}"]`); if (!root) return;
+                    root.style.cursor = 'pointer';
+                    root.addEventListener('click', ev => { if (!this.live) return; ev.stopPropagation(); if (this.fire(t.id) && this.onFire) this.onFire(); });
+                });
+            });
+        }
+        playSnd(src, delay) {
+            if (!src || !this.resolve) return;
+            this.timers.push(setTimeout(() => { try { new Audio(this.resolve(src)).play().catch(() => { /* the browser wants a click first */ }); } catch (er) { /* no sound */ } }, Math.max(0, delay || 0)));
+        }
+        // one trigger: its effects run (once per visit of the page, until the page is reset)
+        fire(id, instant) {
+            const t = this.trigs.find(x => x.id === id); if (!t || this.fired.includes(id)) return false;
+            this.fired.push(id);
+            t.effects.forEach(e => {
+                const delay = Math.max(0, e.at || 0) * 1000, dur = Math.max(1, (e.dur == null ? .5 : e.dur) * 1000);
+                if (!instant) this.playSnd(e.snd, delay);
+                this.targets(e).forEach(el => {
+                    const a = el.animate(frames(e, el, this.dims, e.cls), { duration: instant ? 1 : dur, delay: instant ? 0 : delay, fill: 'both', easing: 'ease-out' });
+                    this.anims.push(a);
+                    if (instant) { try { a.finish(); } catch (er) { /* ignore */ } }
+                });
+            });
+            return true;
         }
         targets(e) {
             const root = this.stage.querySelector(`[data-id="${e.obj}"]`);
@@ -122,7 +182,9 @@
             const first = new Map();
             this.steps.forEach(s => s.effects.forEach(({ e }) => { this.targets(e).forEach(t => { if (!first.has(t)) first.set(t, e.cls); }); }));
             this.stage.querySelectorAll('.o, .tx > p').forEach(n => { n.style.visibility = ''; });
+            (this.trigs || []).forEach(tr => tr.effects.forEach(e => { this.targets(e).forEach(t => { if (!first.has(t)) first.set(t, e.cls); }); }));
             first.forEach((cls, t) => { if (cls === 'in') t.style.visibility = 'hidden'; });
+            this.fired = [];
             this.k = 0;
             for (let i = 0; i < k; i++) this.runStep(this.steps[i], true);
             this.k = k;
@@ -131,6 +193,7 @@
         runStep(step, instant) {
             step.effects.forEach(({ e, start, dur }) => {
                 const ts = this.targets(e);
+                if (e.snd && !instant) this.playSnd(e.snd, start);
                 if (e.cls === 'media' || e.fx === 'play') {
                     ts.forEach(t => { const m = t.querySelector('audio,video'); if (m && !instant) this.timers.push(setTimeout(() => { try { m.play(); } catch (er) { /* ignore */ } }, start)); });
                     return;
