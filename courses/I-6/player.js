@@ -921,7 +921,7 @@
     }
     function fxBoot() {
         if (!project.meta.fx) return;
-        document.body.classList.add('notop', 'lessonfx');
+        document.body.classList.add('lessonfx');          // 页眉只对学生和讲者视图隐藏（见下面 STUDENT / PRES），老师浏览页照常显示
         if (PRES) return;          // 老师端保留原来的进度条（没有节点）
         document.body.classList.add('fxst');
         const st = project.meta.stations || [], p = $('#progress');
