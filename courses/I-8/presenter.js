@@ -52,7 +52,9 @@
     function showLaser(l) {
         const d = $('#laser'); if (!d) return;
         if (!l || !l.on) { d.style.display = 'none'; return; }
-        d.style.display = 'block'; d.style.left = l.x + 'px'; d.style.top = l.y + 'px';
+        const zl = $('#zl'), m = $('#modal-root'), over = !!(m && m.firstElementChild && zl);          // 弹窗开着：红点挪到弹窗上面
+        const home = over ? m.parentNode : zl; if (home && d.parentNode !== home) home.append(d);
+        d.style.zIndex = over ? 90 : ''; d.style.display = 'block'; d.style.left = (l.x + (over ? zl.offsetLeft : 0)) + 'px'; d.style.top = (l.y + (over ? zl.offsetTop : 0)) + 'px';
         clearTimeout(laserT); laserT = setTimeout(() => { d.style.display = 'none'; }, 2500);
     }
 
@@ -81,7 +83,7 @@
         subKey = key;
         unsub = live.ref.collection('ink').doc(key).onSnapshot(d => { ink[key] = d.exists ? JSON.parse(d.data().s || '[]') : []; if (inkKey() === key) redraw(); }, () => { });
     }
-    let qState = { q: null, list: [] }, ordView = null, turnView = null;
+    let qState = { q: null, list: [] }, ordView = null, turnView = null, jfTs = 0;
     function applyUi(u) {
         if (!u) return;
         if (u.board !== undefined && (u.board || '') !== board) { board = u.board || ''; applyBoard(); subKey = ''; subInk(); }
@@ -93,6 +95,7 @@
         if (u.score !== undefined && !PRES) { score = u.score || {}; renderScore(); }
         if (u.cd !== undefined && !PRES) cdSet(u.cd);
         if (u.hint !== undefined && !PRES) { hintView = u.hint; paintBar(); }
+        if (u.jf && !PRES && u.jf.ts !== jfTs) { jfTs = u.jf.ts; if (Date.now() - u.jf.ts < 6000) { stuJudge(); judgeFlash(u.jf.k); } }
     }
 
     // ------------------------------------------------------------------ live editing: text fixes made during the lesson reach everybody, and are kept for next time
@@ -113,7 +116,7 @@
         r.obj.html = val;
         if (slides[P.S] && slides[P.S].id === sid) {
             const el = $('.o[data-id="' + oid + '"] > .tx');
-            if (el && !el.isContentEditable) el.innerHTML = r.obj.cloze ? CW.blankify(val) : val;
+            if (el && !el.isContentEditable) { el.innerHTML = r.obj.cloze ? CW.blankify(val) : val; if (P.cur && P.cur.recover) P.cur.recover(); }
         }
     }
     function savePatch(sid, oid, val) {
@@ -163,6 +166,7 @@
                 const html = tx.innerHTML.replace(/<div>/g, '<p>').replace(/<\/div>/g, '</p>');
                 if (html !== r.obj.html) { applyPatchLocal(sid, oid, html); savePatch(sid, oid, html); toast('已修改，学生和下次上课都会看到'); }
                 tx.innerHTML = r.obj.cloze ? CW.blankify(r.obj.html) : r.obj.html;
+                if (P.cur && P.cur.recover) P.cur.recover();
             };
             tx.addEventListener('blur', done);
             tx.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Escape') tx.blur(); });
@@ -213,6 +217,7 @@
         if (c) c.style.cursor = { laser: 'none', pen: 'crosshair', hl: 'crosshair', eraser: 'cell', zoom: 'zoom-in' }[t] || 'default';
         if (t !== 'laser') sendUi({ laser: { on: false, ts: Date.now() } });
         showLaser(null);
+        watchModal(); laserCap();
         document.body.classList.toggle('editing', t === 'edit');
         $$('#ptool [data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
         const pal = $('#ppal'); if (pal) pal.style.display = (t === 'pen' || t === 'hl') ? 'flex' : 'none';
@@ -238,6 +243,18 @@
         el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
         el.addEventListener('pointerleave', () => { if (tool === 'laser') { showLaser(null); sendUi({ laser: { on: false, ts: Date.now() } }); } });
     }
+    // 弹窗（笔顺等）盖住了画布：激光笔选中时，在弹窗上铺一层接住鼠标
+    function laserCap() {
+        const m = $('#modal-root'), zl = $('#zl'); let cap = $('#lasercap');
+        if (!(PRES && tool === 'laser' && m && m.firstElementChild && zl)) { if (cap) cap.remove(); return; }
+        if (cap) return;
+        const app = m.parentNode; cap = h('div', { id: 'lasercap', style: { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, zIndex: 80, cursor: 'none' } });
+        cap.addEventListener('pointermove', e => { const r = app.getBoundingClientRect(), k = r.width / app.offsetWidth; const l = { x: +((e.clientX - r.left) / k - zl.offsetLeft).toFixed(1), y: +((e.clientY - r.top) / k - zl.offsetTop).toFixed(1), on: true, ts: Date.now() }; showLaser(l); sendUi({ laser: l }, true); });
+        cap.addEventListener('pointerleave', () => { showLaser(null); sendUi({ laser: { on: false, ts: Date.now() } }); });
+        app.append(cap);
+    }
+    let capWatch = null;
+    function watchModal() { const m = $('#modal-root'); if (!PRES || capWatch || !m) return; capWatch = new MutationObserver(laserCap); capWatch.observe(m, { childList: true }); }
     function eraseAt(p) {
         const key = inkKey(), list = ink[key] || []; const r = 28 / Math.max(1, zoom.s);
         const keep = list.filter(s => !s.p.some((v, i) => i % 2 === 0 && Math.hypot(v - p.x, s.p[i + 1] - p.y) < r + s.w / 2));
@@ -366,7 +383,7 @@
         if (mine) { key = 'turn'; html = '✋ 轮到你回答啦！ Đến lượt em!'; }
         else if (hintView && ((hintView.lines && hintView.lines.length) || hintView.text)) {
             key = 'hint' + (hintView.id || '');
-            html = hintView.lines && hintView.lines.length ? hintView.lines.map((l, i) => '<div class="hq"><b>' + (i + 1) + '. ' + esc(l.q) + '</b>' + (l.opts && l.opts.length ? '<div class="ho">' + l.opts.map((x, k) => '<span>' + String.fromCharCode(65 + k) + '. ' + esc(x) + '</span>').join('') + '</div>' : '') + '</div>').join('') : esc(hintView.text);
+            html = hintView.lines && hintView.lines.length ? hintView.lines.map((l, i) => '<div class="hq"><b>' + esc(String(l.q).replace(/^\s*(?:[(（]\d{1,2}[)）]|\d{1,2}\s*[.、．)）])\s*/, '')) + '</b>' + (l.opts && l.opts.length ? '<div class="ho">' + l.opts.map((x, k) => '<span>' + String.fromCharCode(65 + k) + '. ' + esc(x) + '</span>').join('') + '</div>' : '') + '</div>').join('') : esc(hintView.text);
         } else if (P.chNote) { key = 'note'; html = '你还没有选答案 · Em chưa chọn'; }
         else { key = 'def'; html = esc((project.meta && project.meta.bubble) || ('NEW HSK' + LVL + ' COURSE - 沉鱼汉语')); }
         if (bub.dataset.k !== key) { bub.dataset.k = key; bub.className = key.replace(/\d+$/, ''); bub.innerHTML = html; }
@@ -387,13 +404,27 @@
     }
     addEventListener('resize', () => requestAnimationFrame(placeJudge));
     function manual(n) { const cu = ord.list[ord.i]; if (cu) addScore(cu.e, n); else toast('还没有回答顺序，请直接点右边栏里同学的 +5 / +10'); }
+    function judgeFlash(k) { const b = $('#jbar .' + (k === 'ok' ? 'jok' : 'jno')); if (!b) return; b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); }
+    function stuJudge() {          // 学生 / 投屏窗口：同样位置的两个按钮（只看不点）
+        if (!STUDENT) return;
+        const view = $('#view .cw-stage'); let jb = $('#jbar');
+        if (!isFlash() || !view) { if (jb) jb.remove(); return; }
+        if (!jb) { jb = h('div', { id: 'jbar', class: 'stu' }, h('span', { class: 'jok' }, '✔ 对'), h('span', { class: 'jno' }, '✘ 错')); document.body.append(jb); }
+        const v = view.getBoundingClientRect(), k = v.width / 1280;
+        jb.style.transform = 'scale(' + k + ')'; jb.style.left = (v.left + v.width / 2 - 164 * k) + 'px'; jb.style.top = (v.top + v.height * 0.837) + 'px';
+    }
+    P.on('render', () => { setTimeout(stuJudge, 120); setTimeout(stuJudge, 900); });
+    if (STUDENT) setInterval(stuJudge, 700);          // 刚进页面时画面还没排好 / 跟着老师翻页
+    addEventListener('resize', () => setTimeout(stuJudge, 120));
     function flashWrong() {
+        judgeFlash('no'); if (PRES) sendUi({ jf: { k: 'no', ts: Date.now() } });
         { const d0 = flashDoc(), b = d0 && d0.querySelector('[data-a=no]'); if (b) { b.click(); return; } }
         const d = flashDoc();
         if (d) { const sx = d.querySelector('.sx'); if (sx && sx.classList.contains('on')) return; const c = d.querySelector('[data-a=flip]'); if (c && !c.classList.contains('flip')) c.click(); return; }
         const c = $('.fcard'); if (c && !c.classList.contains('flip')) c.click();
     }
     function flashRight() {
+        judgeFlash('ok'); if (PRES) sendUi({ jf: { k: 'ok', ts: Date.now() } });
         { const d0 = flashDoc(), b = d0 && d0.querySelector('[data-a=ok]'); if (b) { b.click(); return; } }
         const cu = ord.list[ord.i]; if (cu) addScore(cu.e, 5); else toast('还没有回答顺序，请直接点右边栏里同学的 +5 / +10');
         const d = flashDoc(); const nb = d && d.querySelector('[data-a=next]'); if (nb) nb.click(); else P.next();
@@ -802,10 +833,7 @@
         safe(() => {
             const bx = $('#phint'); bx.innerHTML = '';
             if (hintSent) bx.append(h('div', { class: 'pqt' }, '已发给全班：' + (hintSent.lines ? hintSent.lines.map(l => l.q).join(' / ') : hintSent.text)), h('button', { class: 'btn sm', onclick: () => sendHint(null) }, '收回，改回默认提示'));
-            else bx.append(h('div', { class: 'pqt', style: { opacity: .7 } }, '自己写一句提示：'));
-            const inp = h('input', { type: 'text', placeholder: '自定义提示，回车发送', style: { width: '100%', marginTop: '4px' } });
-            inp.onkeydown = e => { if (e.key === 'Enter' && inp.value.trim()) sendHint({ text: inp.value.trim() }); };
-            if (!hintSent) bx.append(inp);
+            const sec = $('#phsec'); if (sec) sec.style.display = hintSent ? '' : 'none';
         }, 'hint');
         safe(() => {
             $('#ppos').textContent = (P.S + 1) + ' / ' + slides.length + '  ' + P.slideLabel(sl, P.S);
@@ -842,7 +870,9 @@
         }, 'czans');
         safe(() => {
             const qs = questionsOf(sl), pq = $('#pq'); pq.innerHTML = '';
-            $('#pqsec').style.display = qs.length ? '' : 'none';
+            const others = String(sl.notes || '').split('\n').map(x => x.trim()).filter(x => x && x.length <= 120 && !qs.some(q => q.text === x) && !/^(本义|演变)\s*[:：]|^(形声|会意|象形|指事|假借|转注)|^[\u3400-\u9fff]$/.test(x));          // 字源那几行不算提问
+            $('#pqsec').style.display = qs.length || others.length ? '' : 'none';
+            others.forEach(t => pq.append(h('div', { class: 'pqi' }, h('div', { class: 'pqt' }, t), h('div', { class: 'pqb' }, h('button', { class: 'btn sm', title: '把这一行发到学生底部条的提示气泡', onclick: () => sendHint({ text: t }) }, '💬 发气泡')))));
             qs.forEach(q => {
                 const sent = activeQ && activeQ.slide === q.slide && activeQ.idx === q.idx, cu = ord.list[ord.i];
                 const btns = sent

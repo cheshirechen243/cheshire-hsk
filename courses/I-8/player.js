@@ -90,7 +90,7 @@
 
     // ------------------------------------------------------------ modals (viewport sized, outside the scaled app)
     let modalKeys = null;
-    let modalSync = null, audioSync = null, videoSync = null, strokeCtl = null;      // what the teacher shows (stroke window, audio bar) -> sent to the students
+    let modalSync = null, audioSync = null, videoSync = null, tapSync = null, strokeCtl = null;      // what the teacher shows (stroke window, audio bar) -> sent to the students
     function closeModal() { const r = $('#modal-root'); const v = r.firstElementChild; if (v && v._close) v._close(); r.innerHTML = ''; modalKeys = null; if (strokeCtl && strokeCtl.off) strokeCtl.off(); strokeCtl = null; if (modalSync) { modalSync = null; post(); } }
     function openModal(content) {
         const root = $('#modal-root');
@@ -359,7 +359,9 @@
             const pad = Math.max(10, p.offsetHeight * .3), bw = Math.round(tb.w + pad * 2), bh = Math.round(p.offsetHeight * .98);
             p.style.backgroundImage = scribbleUri(bw, bh, PEN[i % PEN.length], i * 13 + pi + 1); p.style.backgroundSize = bw + 'px ' + bh + 'px'; p.style.backgroundPosition = Math.round(tb.x - pad) + 'px 50%';
         }));
-        if (cover) {
+        // 挡条按“第几段”挂在文字上；在网页上改过字以后段落元素是新的，要重新认一遍（recover）
+        const findCovers = () => {
+            const open = groups.map(g => g.open); groups.length = 0;
             slide.anim.filter(e => e.para && e.cls === 'in').forEach(e => {
                 const root = stage.querySelector('[data-id="' + e.obj + '"]'), tx = root && root.querySelector('.tx');
                 const ps = tx ? Array.from(tx.children).filter(c => c.tagName === 'P').slice(e.para[0], e.para[1] + 1) : [];
@@ -367,8 +369,17 @@
             });
             const boxes = new Set(); groups.forEach(g => { const tx = g.ps[0] && g.ps[0].parentNode; if (tx) boxes.add(tx); });          // the lines without an effect start uncovered, but a click can cover them too
             boxes.forEach(tx => Array.from(tx.children).filter(c => c.tagName === 'P' && c.textContent.trim() && !groups.some(g => g.ps.includes(c))).forEach(c => groups.push({ ps: [c], open: true, extra: true })));
+            open.forEach((v, i) => { if (groups[i]) groups[i].open = v; });
+        };
+        if (cover) {
+            findCovers();
             paint(); setTimeout(paint, 250); if (document.fonts && document.fonts.ready) document.fonts.ready.then(paint);
-            groups.forEach(g => g.ps.forEach(p => p.addEventListener('click', ev => { if (STUDENT && !sel) return; ev.stopPropagation(); g.open = !g.open; paint(); if (ROLE === 'teacher') post(); })));
+            stage.addEventListener('click', ev => {
+                if (STUDENT && !sel) return;
+                const p = ev.target.closest && ev.target.closest('p'); if (!p || (p.parentNode && p.parentNode.isContentEditable)) return;
+                const g = groups.find(x => x.ps.includes(p)); if (!g) return;
+                ev.stopImmediatePropagation(); g.open = !g.open; paint(); if (ROLE === 'teacher') post();
+            });
         }
         if (sel) stage.addEventListener('click', ev => { if (ev.defaultPrevented || runner.trigs.length) return; const g = groups.find(x => !x.open); if (g) { g.open = true; paint(); } else runner.next(); });
         runner.resolve = resolve; runner.live = !STUDENT || sel; runner.onFire = () => { if (ROLE === 'teacher') post(); };          // click-triggered effects: the teacher's click goes to the students, who only watch
@@ -380,12 +391,29 @@
         if (STUDENT && !MIRROR && interactive && stage._scwin) stage._scwin.classList.add('free');
         // video: the teacher's play / pause / seek goes to the students
         const vids = $$('video', stage);
-        if (STUDENT) vids.forEach(v => { v.controls = false; v.preload = 'metadata'; });
+        if (STUDENT) vids.forEach(v => { v.controls = false; v.preload = 'metadata'; v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); });
         else if (ROLE === 'teacher') vids.forEach(v => {
             const id = v.closest('.o').dataset.id; let last = 0;
-            const send = f => { const n = Date.now(); if (!f && n - last < 2000) return; last = n; videoSync = { id, p: !v.paused, t: +v.currentTime.toFixed(2), r: v.playbackRate, ts: n }; post(); };
+            const send = f => { const n = Date.now(); if (!f && n - last < 2000) return; last = n; videoSync = { id, p: !v.paused, t: +v.currentTime.toFixed(2), r: v.playbackRate, ts: n }; const bx = v.closest('.o'); if (bx.classList.contains('vpop')) videoSync.vis = bx.classList.contains('open'); post(); };
             ['play', 'pause', 'seeked', 'ratechange', 'ended'].forEach(ev => v.addEventListener(ev, () => send(true)));
             v.addEventListener('timeupdate', () => { if (!v.paused) send(false); });
+        });
+        // 弹窗视频（o.pop = 喇叭图标的 id）：点图标弹出并播放，点 × 或再点图标收起；老师的操作同步给学生
+        CW.walkObjs(slide.objects || [], o => {
+            if (o.kind !== 'video' || !o.pop) return;
+            const box = stage.querySelector('.o[data-id="' + o.id + '"]'), icon = stage.querySelector('[data-id="' + o.pop + '"]');
+            const v = box && box.querySelector('video'); if (!v || !icon) return;
+            box.classList.add('vpop');
+            if (MIRROR || (STUDENT && LIVE)) return;
+            const tell = open => { if (ROLE === 'teacher') { videoSync = { id: o.id, p: open, t: +v.currentTime.toFixed(2), r: v.playbackRate, ts: Date.now(), vis: open }; post(); } };
+            const set = open => {
+                box.classList.toggle('open', open);
+                if (open) { v.currentTime = 0; v.play().catch(() => { }); } else v.pause();
+                tell(open);
+            };
+            box.append(h('button', { class: 'vpx', title: '关闭', onclick: e => { e.stopPropagation(); set(false); } }, '×'));
+            icon.style.cursor = 'pointer';
+            icon.addEventListener('click', e => { e.stopPropagation(); set(!box.classList.contains('open')); });
         });
         stage.addEventListener('click', e => {
             const t = e.target;
@@ -397,7 +425,7 @@
             const cz = t.closest('.cz');
             if (cz) { e.stopPropagation(); clozeClick(cz, e); return; }
             const au = t.closest('.o-audio');
-            if (au) { e.stopPropagation(); const ao = (CW.findObj(slide.objects, au.dataset.id) || {}).obj; if (ao && ao.tap) { const a = $('audio', au); a.currentTime = 0; a.play().catch(() => {}); return; } toggleAudio($('audio', au), '', au.dataset.id); return; }
+            if (au) { e.stopPropagation(); const ao = (CW.findObj(slide.objects, au.dataset.id) || {}).obj; if (ao && ao.tap) { const a = $('audio', au); a.currentTime = 0; a.play().catch(() => {}); if (ROLE === 'teacher') { tapSync = { id: au.dataset.id, ts: Date.now() }; post(); } return; } toggleAudio($('audio', au), '', au.dataset.id); return; }
             if (t.closest('.o-video video') && t.closest('video').controls) { e.stopPropagation(); return; }
             const go = t.closest('[data-go]');
             if (go) { e.stopPropagation(); const k = slides.findIndex(s => s.id === go.dataset.go); if (k >= 0) goTo(k); return; }
@@ -482,11 +510,12 @@
         }
         if (PRES) setTimeout(() => {
             const sa = czAnswers(slide);
-            $$('.cz', stage).forEach(sp => { const host = sp.closest('.o'), a = sa['c:' + host.dataset.id + ':' + sp.dataset.i]; if (a && a.t) { if (!sp._raw) sp._raw = sp.textContent; sp.textContent = a.t; sp.classList.add('sel'); } });
+            $$('.cz', stage).forEach(sp => { const host = sp.closest('.o'), a = sa['c:' + host.dataset.id + ':' + sp.dataset.i]; if (((CW.findObj(slide.objects, host.dataset.id) || {}).obj || { cloze: {} }).cloze.cover) return; if (a && a.t) { if (!sp._raw) sp._raw = sp.textContent; sp.textContent = a.t; sp.classList.add('sel'); } });
         }, 0);
         if (ROLE === 'teacher' && stage._scwin) { let st = 0; stage._scwin.addEventListener('scroll', () => { clearTimeout(st); st = setTimeout(post, 120); }); }
         return {
             el: holder, runner,
+            recover() { if (!cover) return; findCovers(); paint(); setTimeout(paint, 250); },
             sync(st) {
                 if (!st || st.k == null) return;
                 if (st.k > runner.k) { let n = 0; while (runner.k < st.k && n++ < 50) runner.next(); }
@@ -502,7 +531,7 @@
             scrollBy(dir) { const w = stage._scwin; if (!w || w.scrollHeight <= w.clientHeight + 2) return false; w.scrollBy({ top: dir * 160, behavior: 'smooth' }); return true; },
             quizReveal(data) { if (data === undefined && CWP.quizData) { data = CWP.quizData(slide); CWP.rvd = data; } revealNow(data); }, hasQuiz: slide.objects.some(o => o.quiz), slide,
             reset() { const had = stage.dataset.revealed; delete stage.dataset.revealed; CWP.rvd = null; $$('.qframe', stage).forEach(x => x.remove()); $$('.cz', stage).forEach(x => { if (x._raw) x.textContent = x._raw; x.classList.remove('ok', 'bad', 'sel', 'miss'); }); $$('.czmine', stage).forEach(x => x.remove()); if (had && ROLE === 'teacher') post(); },
-            destroy() { if (CWP.chNote) { CWP.chNote = false; CWP.emit('chnote'); } clearInterval(chTimer); closePop(); if (CZ.rv && CZ.rv.slide === slide.id) CZ.rv = null; $$('audio,video', holder).forEach(m => m.pause()); hideBar(); videoSync = null; },
+            destroy() { if (CWP.chNote) { CWP.chNote = false; CWP.emit('chnote'); } clearInterval(chTimer); closePop(); if (CZ.rv && CZ.rv.slide === slide.id) CZ.rv = null; $$('audio,video', holder).forEach(m => m.pause()); hideBar(); videoSync = null; tapSync = null; hearOff(); },
             next() { const g = groups.find(x => !x.open); if (g) { g.open = true; paint(); return true; } return runner.next(); },
             prev() { const g = groups.slice().reverse().find(x => x.open && !x.extra); if (g) { g.open = false; paint(); return true; } return runner.prev(); },
             finish() { groups.forEach(g => { g.open = true; }); paint(); runner.finish(); },
@@ -562,11 +591,12 @@
     function applyVideo(vd) {
         if (!vd) return;
         const v = $('.o[data-id="' + vd.id + '"] video'); if (!v) return;
+        const vbox = v.closest('.o'); if (vd.vis !== undefined && vbox.classList.contains('vpop')) vbox.classList.toggle('open', !!vd.vis);
         const go = () => {
             const want = vd.p ? vd.t + Math.max(0, Math.min(5, (Date.now() - vd.ts) / 1000)) * (vd.r || 1) : vd.t;
             if (Math.abs(v.currentTime - want) > 1.2) { try { v.currentTime = want; } catch (e) { /* ignore */ } }
             v.playbackRate = vd.r || 1;
-            if (vd.p && v.paused) v.play().catch(() => { v.muted = true; v.play().catch(() => { }); });
+            if (vd.p && v.paused) v.play().catch(() => { v.muted = true; v.play().catch(() => { }); hearBtn(() => { v.muted = false; v.play().catch(() => { }); }); });
             else if (!vd.p && !v.paused) v.pause();
         };
         if (v.readyState < 1) { v.addEventListener('loadedmetadata', go, { once: true }); v.load(); } else go();
@@ -579,10 +609,25 @@
             const want = au.p ? au.t + Math.max(0, Math.min(5, (Date.now() - au.ts) / 1000)) * (au.r || 1) : au.t;
             if (Math.abs(a.currentTime - want) > 1.2) { try { a.currentTime = want; } catch (e) { /* ignore */ } }
             a.playbackRate = au.r || 1;
-            if (au.p && a.paused) a.play().catch(() => { });
+            if (au.p && a.paused) a.play().then(hearOff).catch(() => hearBtn(() => a.play().catch(() => { })));
             else if (!au.p && !a.paused) a.pause();
         };
         if (a.readyState < 1) { a.preload = 'metadata'; a.addEventListener('loadedmetadata', go, { once: true }); a.load(); } else go();
+    }
+
+    // ---- 学生端出声
+    const SILENT = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==';
+    const SA = new Audio(); let saOk = false, tapSeen = null, tapFirst = true;
+    function hearOff() { const b = document.getElementById('cwhear'); if (b) b.remove(); }
+    function hearBtn(go) { hearOff(); document.body.append(h('button', { id: 'cwhear', onclick: e => { e.stopPropagation(); hearOff(); go(); } }, '🔊 点这里听声音 · Chạm để nghe')); }
+    if (STUDENT && !MIRROR) document.addEventListener('pointerdown', () => { if (saOk) return; saOk = true; SA.src = SILENT; SA.play().catch(() => { saOk = false; }); }, true);
+    function applyTap(tp) {
+        const first = tapFirst; tapFirst = false;
+        if (!tp || tp.ts === tapSeen) return; tapSeen = tp.ts; if (first) return;          // 刚进课堂时，之前点过的那一下不补播
+        const a = $('.o[data-id="' + tp.id + '"] audio'); if (!a) return;
+        const src = a.currentSrc || a.src; if (!src) return;
+        const go = () => { SA.src = src; SA.play().then(() => { saOk = true; hearOff(); }).catch(() => hearBtn(go)); };
+        go();
     }
 
     // ---- flashcards
@@ -1067,7 +1112,7 @@
     CWP.htmlQuizDone = () => !!HQ.data;
     CWP.htmlItems = () => { const fr = htmlFrame(); return (fr && fr._items) || null; };
     CWP.htmlSend = msg => { const fr = htmlFrame(); if (fr && fr._ready) fr.contentWindow.postMessage(Object.assign({ cwb: 1 }, msg), '*'); };
-    const fullState = () => Object.assign({}, (cur && cur.state && cur.state()) || {}, { cz: CZ.rv, hq: HQ.data ? { id: HQ.id, data: HQ.data } : null, hv: HV.id ? { id: HV.id, ev: HV.ev } : null, m: modalSync, au: audioSync, vd: videoSync, rvd: CWP.rvd, tn: CWP.turn || null, fl: CWP.fills || null, cl: CWP.cls || null });
+    const fullState = () => Object.assign({}, (cur && cur.state && cur.state()) || {}, { cz: CZ.rv, hq: HQ.data ? { id: HQ.id, data: HQ.data } : null, hv: HV.id ? { id: HV.id, ev: HV.ev } : null, m: modalSync, au: audioSync, vd: videoSync, tp: tapSync, rvd: CWP.rvd, tn: CWP.turn || null, fl: CWP.fills || null, cl: CWP.cls || null });
 
     // ------------------------------------------------------------ live class (课堂): teacher writes the state, students follow
     const live = { ref: null, timer: null, db: null, user: null, session: null, members: {}, resp: {}, sendResp: null };
@@ -1080,7 +1125,7 @@
     function liveApply(state) {
         if (!state || !STUDENT) return;
         if (state.i !== S.i) goTo(state.i);
-        setTimeout(() => { const st = state.st || {}; if (cur && cur.sync) cur.sync(st); applyModal(st.m); applyAudio(st.au); applyVideo(st.vd); applyHtml(st.hv, st.hq || null); applyCz(st.cz); CWP.emit('applied', st); }, 80);
+        setTimeout(() => { const st = state.st || {}; if (cur && cur.sync) cur.sync(st); applyModal(st.m); applyAudio(st.au); applyVideo(st.vd); applyTap(st.tp); applyHtml(st.hv, st.hq || null); applyCz(st.cz); CWP.emit('applied', st); }, 80);
     }
     async function liveInit() {
         if (MIRROR && lc) { lc.onmessage = e => { const m = e.data || {}; if (m.t === 'state') liveApply(m.state); else CWP.emit('msg', m); }; try { lc.postMessage({ t: 'hello' }); } catch (e) { /* ignore */ } return; }
