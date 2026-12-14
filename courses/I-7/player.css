@@ -566,9 +566,15 @@ body.fxst #progress > i{display:none}
 
 .cw-stage .o-box span.bu{line-height:1}
 
-/* 提示气泡：放大，浮在底部条上方 */
-body.student #dock #sbub.hint,body.student.lessonfx #dock #sbub.hint{position:absolute !important;left:0;right:0;bottom:calc(100% + 10px);top:auto;margin:0 auto;width:max-content !important;max-width:92% !important;height:auto !important;max-height:none !important;display:block;overflow:visible;font-size:2.5rem !important;line-height:1.4;padding:.5rem 1.6rem;white-space:normal;z-index:45;background:#fff;box-shadow:0 8px 24px rgba(67,43,32,.35)}
-body.student #sbub.hint .ho{font-size:.9em}
+/* 提示气泡：待在底部条里，字尽量大 */
+body.student #dock #sbub.hint,body.student.lessonfx #dock #sbub.hint{display:flex;flex-direction:column;justify-content:safe center;overflow-y:auto;overflow-x:hidden;font-size:1.3rem !important;line-height:1.15;padding:0 .8rem;white-space:normal}
+body.student #sbub.hint .ho{font-size:.75em}
+/* 划掉的错答案用楷体 */
+.cz s,s.czmine{font-family:'KaiTi','楷体','Kaiti SC','STKaiti',serif !important}
+/* 学生端：浏览器拦了声音时的按钮 */
+#cwhear{position:fixed;left:50%;bottom:4.6rem;transform:translateX(-50%);z-index:300;border:0;border-radius:999px;background:#B8501C;color:#fff;font:700 1.1rem var(--vn,sans-serif);padding:.6rem 1.4rem;box-shadow:0 6px 18px rgba(0,0,0,.35);white-space:nowrap;cursor:pointer}
+/* 学生打字回答框 */
+body #qpop textarea,body #qpop textarea::placeholder{font-family:'[UEE] TuffW01-Normal Pinyin','KaiTi','楷体','Kaiti SC','STKaiti',serif}
 
 /* 弹窗视频：点喇叭弹出 */
 .o-video.vpop{display:none!important}

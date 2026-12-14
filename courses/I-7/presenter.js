@@ -382,7 +382,7 @@
         if (mine) { key = 'turn'; html = '✋ 轮到你回答啦！ Đến lượt em!'; }
         else if (hintView && ((hintView.lines && hintView.lines.length) || hintView.text)) {
             key = 'hint' + (hintView.id || '');
-            html = hintView.lines && hintView.lines.length ? hintView.lines.map((l, i) => '<div class="hq"><b>' + (i + 1) + '. ' + esc(l.q) + '</b>' + (l.opts && l.opts.length ? '<div class="ho">' + l.opts.map((x, k) => '<span>' + String.fromCharCode(65 + k) + '. ' + esc(x) + '</span>').join('') + '</div>' : '') + '</div>').join('') : esc(hintView.text);
+            html = hintView.lines && hintView.lines.length ? hintView.lines.map((l, i) => '<div class="hq"><b>' + esc(String(l.q).replace(/^\s*(?:[(（]\d{1,2}[)）]|\d{1,2}\s*[.、．)）])\s*/, '')) + '</b>' + (l.opts && l.opts.length ? '<div class="ho">' + l.opts.map((x, k) => '<span>' + String.fromCharCode(65 + k) + '. ' + esc(x) + '</span>').join('') + '</div>' : '') + '</div>').join('') : esc(hintView.text);
         } else if (P.chNote) { key = 'note'; html = '你还没有选答案 · Em chưa chọn'; }
         else { key = 'def'; html = esc((project.meta && project.meta.bubble) || ('NEW HSK' + LVL + ' COURSE - 沉鱼汉语')); }
         if (bub.dataset.k !== key) { bub.dataset.k = key; bub.className = key.replace(/\d+$/, ''); bub.innerHTML = html; }
@@ -869,7 +869,7 @@
         }, 'czans');
         safe(() => {
             const qs = questionsOf(sl), pq = $('#pq'); pq.innerHTML = '';
-            const others = String(sl.notes || '').split('\n').map(x => x.trim()).filter(x => x && x.length <= 120 && !qs.some(q => q.text === x));
+            const others = String(sl.notes || '').split('\n').map(x => x.trim()).filter(x => x && x.length <= 120 && !qs.some(q => q.text === x) && !/^(本义|演变)\s*[:：]|^(形声|会意|象形|指事|假借|转注)|^[\u3400-\u9fff]$/.test(x));          // 字源那几行不算提问
             $('#pqsec').style.display = qs.length || others.length ? '' : 'none';
             others.forEach(t => pq.append(h('div', { class: 'pqi' }, h('div', { class: 'pqt' }, t), h('div', { class: 'pqb' }, h('button', { class: 'btn sm', title: '把这一行发到学生底部条的提示气泡', onclick: () => sendHint({ text: t }) }, '💬 发气泡')))));
             qs.forEach(q => {
