@@ -43,6 +43,12 @@
     return new TextDecoder().decode(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
   }
 
+  // 把这台设备上记住的自评打勾写进总结文件（下载 / 打包时带上）
+  function withSaved(html, id) {
+    let v = null; try { v = localStorage.getItem('cwsum:' + id); if (v) JSON.parse(v); } catch (e) { v = null; }
+    return v ? html.replace('<script type="application/json" id="saved">null</script>', () => '<script type="application/json" id="saved">' + v.replace(/</g, '\\u003c') + '</script>') : html;
+  }
+
   // 只存不压的 zip（几个 html 打成一个文件下载）
   const CRC = (() => { const t = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
   const crc32 = a => { let c = 0xffffffff; for (let i = 0; i < a.length; i++) c = CRC[(c ^ a[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
@@ -63,5 +69,5 @@
   const save = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name.replace(/[\\/:*?"<>|]/g, '_'); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); };
   const courses = async () => { try { const r = await fetch(S.root + 'courses/index.json?v=' + Date.now(), { cache: 'no-store' }); if (r.ok) return (await r.json()).courses || []; } catch (e) { /* none yet */ } return []; };
   const levelOf = c => c.level || ({ I: 'HSK1', II: 'HSK2', III: 'HSK3' }[(/^([IV]+)-/.exec(c.id || '') || [])[1]] || 'HSK3');
-  window.HSKCourse = { setAccess, summaryHtml, zip, save, courses, levelOf };
+  window.HSKCourse = { setAccess, withSaved, summaryHtml, zip, save, courses, levelOf };
 })();

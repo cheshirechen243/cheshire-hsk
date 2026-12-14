@@ -136,7 +136,7 @@ HSKShell.boot({ need: 'student' }, async (user, main) => {
       }
       for (const x of shares) {
         say('正在取课程总结 ' + x.courseId + '…');
-        try { files.push({ name: `课程总结-${x.courseId}.html`, text: await HSKCourse.summaryHtml(x.courseId, user.role === 'teacher') }); } catch (e) { missed.push(x.courseId); }
+        try { files.push({ name: `课程总结-${x.courseId}.html`, text: HSKCourse.withSaved(await HSKCourse.summaryHtml(x.courseId, user.role === 'teacher'), x.courseId) }); } catch (e) { missed.push(x.courseId); }
       }
       if (!files.length) say('还没有可以下载的内容。· Chưa có gì để tải.');
       else { HSKCourse.save(HSKCourse.zip(files), `沉鱼汉语-${user.name}-${day}.zip`); say(`✅ 已下载 ${files.length} 个文件（解压后双击打开）· Đã tải ${files.length} file.` + (missed.length ? ' 没取到：' + missed.join('、') : '')); }

@@ -25,7 +25,7 @@ HSKShell.boot({ need: 'student' }, async (user, main) => {
     const f = document.createElement('iframe'); f.id = 'view'; f.srcdoc = html; document.body.appendChild(f);
     const bar = document.createElement('div'); bar.id = 'bar';
     const back = $('a', 'btn ghost sm', '← 返回 Quay lại'); back.href = 'index.html';
-    const dl = $('button', 'btn sm', '⬇ 下载 Tải về'); dl.onclick = () => HSKCourse.save(new Blob([html], { type: 'text/html' }), '沉鱼汉语-' + id + '-课程总结.html');
+    const dl = $('button', 'btn sm', '⬇ 下载 Tải về'); dl.onclick = () => HSKCourse.save(new Blob([HSKCourse.withSaved(html, id)], { type: 'text/html' }), '沉鱼汉语-' + id + '-课程总结.html');
     bar.append(back, dl); document.body.appendChild(bar);
   } catch (e) { note.innerHTML = '<p class="hint">' + String(e.message || e).replace(/[<&]/g, '') + '</p><p><a class="btn ghost sm" href="index.html">← 返回 Quay lại</a></p>'; }
 });
