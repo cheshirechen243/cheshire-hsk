@@ -568,6 +568,7 @@ body.fxst #progress > i{display:none}
 
 /* 提示气泡：待在底部条里，字尽量大 */
 body.student #dock #sbub.hint,body.student.lessonfx #dock #sbub.hint{display:flex;flex-direction:column;justify-content:safe center;overflow-y:auto;overflow-x:hidden;font-size:1.3rem !important;line-height:1.15;padding:0 .8rem;white-space:normal}
+body.student #dock #sbub,body.student #dock #sbub.hint{width:100%;max-width:none}
 body.student #sbub.hint .ho{font-size:.75em}
 /* 划掉的错答案用楷体 */
 .cz s,s.czmine{font-family:'KaiTi','楷体','Kaiti SC','STKaiti',serif !important}
