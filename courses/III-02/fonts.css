@@ -1,10 +1,23 @@
-@font-face{font-family:'汉仪玉筋隶 65U';src:url(fonts/f88f3156a90.woff2) format('woff2');font-display:swap}
-@font-face{font-family:'HYYuJinLi 65U';src:url(fonts/f88f3156a90.woff2) format('woff2');font-display:swap}
-@font-face{font-family:'[UEE] TuffW01-Normal pinyin';src:url(fonts/f0f6b0eeb5d.woff2) format('woff2');font-display:swap}
-@font-face{font-family:'FZKTPY01';src:url(fonts/f991210974f.woff2) format('woff2');font-display:swap}
-@font-face{font-family:'雅圆Comic sans MS-binsforever';src:url(fonts/fd1b1143ff9.woff2) format('woff2');font-display:swap}
-@font-face{font-family:'[UEE] TuffW01-Normal';src:url(fonts/f7501bc4206.woff2) format('woff2');font-display:swap}
-@font-face{font-family:'JBHGLB';src:url(fonts/f48d799fe8d.woff2) format('woff2');font-display:swap}
-@font-face{font-family:'FZKTPY02';src:url(fonts/f634736872a.woff2) format('woff2');font-display:swap}
-@font-face{font-family:'汉仪中隶书简';src:url(fonts/fe2f48eda9a.woff2) format('woff2');font-display:swap}
-@font-face{font-family:'STKaiti';src:url(fonts/ff8b4e1e7da.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'汉仪玉筋隶 65U';src:url(fonts/fabbf048e6d.woff) format('woff');font-display:swap}
+@font-face{font-family:'HYYuJinLi 65U';src:url(fonts/fabbf048e6d.woff) format('woff');font-display:swap}
+@font-face{font-family:'SJLishu';src:url(fonts/f7cdd67fbd7.woff) format('woff');font-display:swap}
+@font-face{font-family:'LNTH-Line phone font';src:url(fonts/faa142875d6.woff) format('woff');font-display:swap}
+@font-face{font-family:'FZLiBian-S02S';src:url(fonts/f3fc6e9b562.woff) format('woff');font-display:swap}
+@font-face{font-family:'字魂49号-逍遥行书';src:url(fonts/ff2e9d91247.woff) format('woff');font-display:swap}
+@font-face{font-family:'经典行书简';src:url(fonts/fcf9ed2dfbe.woff) format('woff');font-display:swap}
+@font-face{font-family:'JBHGLB';src:url(fonts/f75254c5c1f.woff) format('woff');font-display:swap}
+@font-face{font-family:'[UEE] TuffW01-Normal Pinyin';src:url(fonts/f31968f13b6.woff) format('woff');font-display:swap}
+@font-face{font-family:'雅圆Comic sans MS-binsforever';src:url(fonts/fe303d864c6.woff) format('woff');font-display:swap}
+@font-face{font-family:'[UEE] TuffW01-Normal';src:url(fonts/fecee919e0f.woff) format('woff');font-display:swap}
+@font-face{font-family:'[UEE] TuffW01-Normal pinyin';src:url(fonts/f53cb92eca8.woff) format('woff');font-display:swap}
+@font-face{font-family:'FZKTPY01';src:url(fonts/fde68247e06.woff) format('woff');font-display:swap}
+@font-face{font-family:'youyou-yisong';src:url(fonts/f220b2f09f0.woff) format('woff');font-display:swap}
+@font-face{font-family:'KaiTi';src:url(fonts/fa74cc365f0.woff) format('woff');font-display:swap}
+@font-face{font-family:'Calibri';src:url(fonts/fa91131e54c.woff) format('woff');font-display:swap}
+@font-face{font-family:'FZKTPY02';src:url(fonts/fb8d0deff1f.woff) format('woff');font-display:swap}
+@font-face{font-family:'汉仪中隶书简';src:url(fonts/f6f0a959254.woff) format('woff');font-display:swap}
+@font-face{font-family:'STKaiti';src:url(fonts/f89ad7e545f.woff) format('woff');font-display:swap}
+@font-face{font-family:'LXLSMZGpy-2020';src:url(fonts/ff89a4c27ac.woff) format('woff');font-display:swap}
+@font-face{font-family:'猫啃网风雅宋';src:url(fonts/f4b0122984f.woff) format('woff');font-display:swap}
+@font-face{font-family:'Montserrat';src:url(fonts/f3b6f5360b9.woff) format('woff');font-display:swap}
+@font-face{font-family:'楷体';src:url(fonts/fbf04019943.woff) format('woff');font-display:swap}
