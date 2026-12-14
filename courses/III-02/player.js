@@ -349,7 +349,7 @@
         stage.style.transform = `scale(${SC})`; stage.style.transformOrigin = '0 0';
         const holder = h('div', { class: 'slideview' + (opts && opts.overlay ? ' overlay' : '') }, stage);
         setTimeout(() => { $$('img[data-once]', stage).forEach(im => CW.playOnce(im)); CW.runFx(stage); }, 0);          // the cover animation starts now (and again whenever this page is shown again)
-        if (!embed && !MIRROR && !(opts && opts.overlay)) CW.walkObjs(slide.objects || [], o => { if (!o.bgm) return; const a = stage.querySelector('.o[data-id="' + o.id + '"] audio'); if (a) { a.volume = o.vol || .15; a.loop = true; a.play().catch(() => { /* the browser wants a click first */ }); } });          // 背景音：进页自动小声播放，没有图标和播放条，翻页即停
+        if (!embed && !MIRROR && !(opts && opts.overlay)) CW.walkObjs(slide.objects || [], o => { if (!o.bgm || o.keep) return; const a = stage.querySelector('.o[data-id="' + o.id + '"] audio'); if (a) { a.volume = o.vol || .15; a.loop = true; a.play().catch(() => { /* the browser wants a click first */ }); } });          // 背景音：进页自动小声播放，没有图标和播放条，翻页即停
         if (slide.sound && !embed && !MIRROR && !(opts && opts.overlay)) { try { const a = new Audio(resolve(slide.sound)); a.play().catch(() => { /* the browser wants a click first */ }); } catch (e) { /* no sound */ } }          // the sound of the PowerPoint slide transition
         const cover = COVER && CW.coverEligible(slide), sel = STUDENT && !MIRROR && !!slide.selfClick;
         const runner = new CW.AnimRunner(stage, cover ? CW.withoutCover(slide) : slide, W, H);
@@ -879,6 +879,18 @@
         preload(S.i, 4);
         CWP.emit('render');
         fxRender(opts);
+        keepMusic(s);
+    }
+    // 一组主题页共用的背景音（o.bgm + o.keep）：翻到同组的页接着放，不从头来；离开这几页就停
+    let music = null;
+    function keepMusic(slide) {
+        if (embed || MIRROR) return;
+        let b = null; CW.walkObjs(slide.objects || [], o => { if (o.kind === 'audio' && o.bgm && o.keep) b = o; });
+        if (music && (!b || music.src !== b.src)) { music.a.pause(); music = null; }
+        if (!b) return;
+        if (!music) { const a = new Audio(resolve(b.src)); a.loop = true; a.volume = b.vol || .15; music = { src: b.src, a }; }
+        const go = () => { if (music && music.a.paused) music.a.play().catch(() => { document.addEventListener('pointerdown', go, { once: true }); }); };          // the browser wants a click first
+        go();
     }
     function goTo(i, fromEnd) { if (i < 0 || i >= slides.length) return; const dir = i === S.i ? 0 : (i > S.i ? 1 : -1), from = S.i; S.i = i; render({ fromEnd, dir, from }); closeOutline(); }
     function next() { if (cur && cur.next && cur.next()) { post(); CWP.emit('advance'); return; } if (S.i < slides.length - 1) goTo(S.i + 1); }
