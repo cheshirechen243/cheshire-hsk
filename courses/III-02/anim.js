@@ -103,7 +103,7 @@
         const txt = o => String((o && (o.text || String(o.html || '').replace(/<[^>]+>/g, ''))) || '').replace(/[\u200b-\u200f\u2060\ufeff\udb40-\udb7f\udc00-\udfff]/g, '').trim();
         const trig = slide.trig || [], anim = slide.anim || [];
         if (trig.length >= 3) {
-            const opts = trig.map(t => { const ids = [].concat(t.on).filter(id => byId[id]); const lab = ids.map(id => txt(byId[id])).find(x => x) || ''; const ok = (t.effects || []).some(e => e.cls === 'in' || e.cls === 'emph'); return { label: lab, ids, ok, trig: t.id }; }).filter(x => x.label && x.ids.length);
+            const opts = trig.map(t => { const ids = [].concat(t.on).filter(id => byId[id]); const lab = ids.map(id => txt(byId[id])).find(x => x) || ''; const ok = t.ok != null ? !!t.ok : (t.effects || []).some(e => e.cls === 'in' || e.cls === 'emph'); return { label: lab, ids, ok, trig: t.id }; }).filter(x => x.label && x.ids.length);
             if (opts.length >= 3 && opts.filter(x => x.ok).length === 1) return { kind: 'pick', opts, revealed: r => r.fired.includes(opts.find(x => x.ok).trig) };
         }
         if (!trig.length && anim.length === 2 && anim[0].cls === 'out' && anim[1].cls === 'in' && byId[anim[1].obj] && !anim[1].para) {
