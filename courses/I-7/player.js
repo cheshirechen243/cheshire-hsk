@@ -387,6 +387,23 @@
             ['play', 'pause', 'seeked', 'ratechange', 'ended'].forEach(ev => v.addEventListener(ev, () => send(true)));
             v.addEventListener('timeupdate', () => { if (!v.paused) send(false); });
         });
+        // 弹窗视频（o.pop = 喇叭图标的 id）：点图标弹出并播放，点 × 或再点图标收起；老师的操作同步给学生
+        CW.walkObjs(slide.objects || [], o => {
+            if (o.kind !== 'video' || !o.pop) return;
+            const box = stage.querySelector('.o[data-id="' + o.id + '"]'), icon = stage.querySelector('[data-id="' + o.pop + '"]');
+            const v = box && box.querySelector('video'); if (!v || !icon) return;
+            box.classList.add('vpop');
+            if (MIRROR || (STUDENT && LIVE)) return;
+            const tell = open => { if (ROLE === 'teacher') { videoSync = { id: o.id, p: open, t: +v.currentTime.toFixed(2), r: v.playbackRate, ts: Date.now(), vis: open }; post(); } };
+            const set = open => {
+                box.classList.toggle('open', open);
+                if (open) { v.currentTime = 0; v.play().catch(() => { }); } else v.pause();
+                tell(open);
+            };
+            box.append(h('button', { class: 'vpx', title: '关闭', onclick: e => { e.stopPropagation(); set(false); } }, '×'));
+            icon.style.cursor = 'pointer';
+            icon.addEventListener('click', e => { e.stopPropagation(); set(!box.classList.contains('open')); });
+        });
         stage.addEventListener('click', e => {
             const t = e.target;
             if (STUDENT) { if (MIRROR) return; const q0 = t.closest('.qz'), c0 = t.closest('.cz'); if (q0) quizClick(q0); else if (c0) clozeClick(c0, e); return; }
@@ -482,7 +499,7 @@
         }
         if (PRES) setTimeout(() => {
             const sa = czAnswers(slide);
-            $$('.cz', stage).forEach(sp => { const host = sp.closest('.o'), a = sa['c:' + host.dataset.id + ':' + sp.dataset.i]; if (a && a.t) { if (!sp._raw) sp._raw = sp.textContent; sp.textContent = a.t; sp.classList.add('sel'); } });
+            $$('.cz', stage).forEach(sp => { const host = sp.closest('.o'), a = sa['c:' + host.dataset.id + ':' + sp.dataset.i]; if (((CW.findObj(slide.objects, host.dataset.id) || {}).obj || { cloze: {} }).cloze.cover) return; if (a && a.t) { if (!sp._raw) sp._raw = sp.textContent; sp.textContent = a.t; sp.classList.add('sel'); } });
         }, 0);
         if (ROLE === 'teacher' && stage._scwin) { let st = 0; stage._scwin.addEventListener('scroll', () => { clearTimeout(st); st = setTimeout(post, 120); }); }
         return {
@@ -562,6 +579,7 @@
     function applyVideo(vd) {
         if (!vd) return;
         const v = $('.o[data-id="' + vd.id + '"] video'); if (!v) return;
+        const vbox = v.closest('.o'); if (vd.vis !== undefined && vbox.classList.contains('vpop')) vbox.classList.toggle('open', !!vd.vis);
         const go = () => {
             const want = vd.p ? vd.t + Math.max(0, Math.min(5, (Date.now() - vd.ts) / 1000)) * (vd.r || 1) : vd.t;
             if (Math.abs(v.currentTime - want) > 1.2) { try { v.currentTime = want; } catch (e) { /* ignore */ } }
