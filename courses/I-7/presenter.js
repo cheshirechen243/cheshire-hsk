@@ -116,7 +116,7 @@
         r.obj.html = val;
         if (slides[P.S] && slides[P.S].id === sid) {
             const el = $('.o[data-id="' + oid + '"] > .tx');
-            if (el && !el.isContentEditable) el.innerHTML = r.obj.cloze ? CW.blankify(val) : val;
+            if (el && !el.isContentEditable) { el.innerHTML = r.obj.cloze ? CW.blankify(val) : val; if (P.cur && P.cur.recover) P.cur.recover(); }
         }
     }
     function savePatch(sid, oid, val) {
@@ -166,6 +166,7 @@
                 const html = tx.innerHTML.replace(/<div>/g, '<p>').replace(/<\/div>/g, '</p>');
                 if (html !== r.obj.html) { applyPatchLocal(sid, oid, html); savePatch(sid, oid, html); toast('已修改，学生和下次上课都会看到'); }
                 tx.innerHTML = r.obj.cloze ? CW.blankify(r.obj.html) : r.obj.html;
+                if (P.cur && P.cur.recover) P.cur.recover();
             };
             tx.addEventListener('blur', done);
             tx.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Escape') tx.blur(); });

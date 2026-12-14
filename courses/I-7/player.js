@@ -359,7 +359,9 @@
             const pad = Math.max(10, p.offsetHeight * .3), bw = Math.round(tb.w + pad * 2), bh = Math.round(p.offsetHeight * .98);
             p.style.backgroundImage = scribbleUri(bw, bh, PEN[i % PEN.length], i * 13 + pi + 1); p.style.backgroundSize = bw + 'px ' + bh + 'px'; p.style.backgroundPosition = Math.round(tb.x - pad) + 'px 50%';
         }));
-        if (cover) {
+        // 挡条按“第几段”挂在文字上；在网页上改过字以后段落元素是新的，要重新认一遍（recover）
+        const findCovers = () => {
+            const open = groups.map(g => g.open); groups.length = 0;
             slide.anim.filter(e => e.para && e.cls === 'in').forEach(e => {
                 const root = stage.querySelector('[data-id="' + e.obj + '"]'), tx = root && root.querySelector('.tx');
                 const ps = tx ? Array.from(tx.children).filter(c => c.tagName === 'P').slice(e.para[0], e.para[1] + 1) : [];
@@ -367,8 +369,17 @@
             });
             const boxes = new Set(); groups.forEach(g => { const tx = g.ps[0] && g.ps[0].parentNode; if (tx) boxes.add(tx); });          // the lines without an effect start uncovered, but a click can cover them too
             boxes.forEach(tx => Array.from(tx.children).filter(c => c.tagName === 'P' && c.textContent.trim() && !groups.some(g => g.ps.includes(c))).forEach(c => groups.push({ ps: [c], open: true, extra: true })));
+            open.forEach((v, i) => { if (groups[i]) groups[i].open = v; });
+        };
+        if (cover) {
+            findCovers();
             paint(); setTimeout(paint, 250); if (document.fonts && document.fonts.ready) document.fonts.ready.then(paint);
-            groups.forEach(g => g.ps.forEach(p => p.addEventListener('click', ev => { if (STUDENT && !sel) return; ev.stopPropagation(); g.open = !g.open; paint(); if (ROLE === 'teacher') post(); })));
+            stage.addEventListener('click', ev => {
+                if (STUDENT && !sel) return;
+                const p = ev.target.closest && ev.target.closest('p'); if (!p || (p.parentNode && p.parentNode.isContentEditable)) return;
+                const g = groups.find(x => x.ps.includes(p)); if (!g) return;
+                ev.stopImmediatePropagation(); g.open = !g.open; paint(); if (ROLE === 'teacher') post();
+            });
         }
         if (sel) stage.addEventListener('click', ev => { if (ev.defaultPrevented || runner.trigs.length) return; const g = groups.find(x => !x.open); if (g) { g.open = true; paint(); } else runner.next(); });
         runner.resolve = resolve; runner.live = !STUDENT || sel; runner.onFire = () => { if (ROLE === 'teacher') post(); };          // click-triggered effects: the teacher's click goes to the students, who only watch
@@ -504,6 +515,7 @@
         if (ROLE === 'teacher' && stage._scwin) { let st = 0; stage._scwin.addEventListener('scroll', () => { clearTimeout(st); st = setTimeout(post, 120); }); }
         return {
             el: holder, runner,
+            recover() { if (!cover) return; findCovers(); paint(); setTimeout(paint, 250); },
             sync(st) {
                 if (!st || st.k == null) return;
                 if (st.k > runner.k) { let n = 0; while (runner.k < st.k && n++ < 50) runner.next(); }
