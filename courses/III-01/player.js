@@ -308,6 +308,8 @@
                 const rv = CH.revealed(runner), my = mine['1'];
                 CH.opts.forEach(op => {
                     const b = box(op.ids), isMine = my === op.label;
+                    const mv = rv && (((slide.trig || []).find(t => t.id === op.trig) || {}).effects || []).find(e => e.fx === 'move');          // the right answer has moved: the ring goes with it
+                    if (mv) { b.x += mv.dx * W; b.y += mv.dy * H; }
                     if (!rv && !isMine) return;
                     const cls = rv ? (op.ok ? 'ok' : (isMine ? 'bad' : '')) : 'mine'; if (!cls) return;
                     const r = place(h('div', { class: 'chring ' + cls }), b, 10); if (rv) r.append(h('i', { class: 'chbadge' }, op.ok ? '✔' : '✘')); overlay.append(r);
