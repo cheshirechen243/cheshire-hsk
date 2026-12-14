@@ -482,7 +482,7 @@
         }
         if (PRES) setTimeout(() => {
             const sa = czAnswers(slide);
-            $$('.cz', stage).forEach(sp => { const host = sp.closest('.o'), a = sa['c:' + host.dataset.id + ':' + sp.dataset.i]; if (a && a.t) { if (!sp._raw) sp._raw = sp.textContent; sp.textContent = a.t; sp.classList.add('sel'); } });
+            $$('.cz', stage).forEach(sp => { const host = sp.closest('.o'), a = sa['c:' + host.dataset.id + ':' + sp.dataset.i]; if (((CW.findObj(slide.objects, host.dataset.id) || {}).obj || { cloze: {} }).cloze.cover) return; if (a && a.t) { if (!sp._raw) sp._raw = sp.textContent; sp.textContent = a.t; sp.classList.add('sel'); } });
         }, 0);
         if (ROLE === 'teacher' && stage._scwin) { let st = 0; stage._scwin.addEventListener('scroll', () => { clearTimeout(st); st = setTimeout(post, 120); }); }
         return {

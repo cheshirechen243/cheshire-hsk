@@ -565,3 +565,7 @@ body.fxst #progress > i{display:none}
 .cw-stage span[style*="text-decoration:underline"]{text-decoration-thickness:.045em;text-decoration-skip-ink:none}
 
 .cw-stage .o-box span.bu{line-height:1}
+
+/* 提示气泡：放大，浮在底部条上方 */
+body.student #dock #sbub.hint,body.student.lessonfx #dock #sbub.hint{position:absolute !important;left:0;right:0;bottom:calc(100% + 10px);top:auto;margin:0 auto;width:max-content !important;max-width:92% !important;height:auto !important;max-height:none !important;display:block;overflow:visible;font-size:2.5rem !important;line-height:1.4;padding:.5rem 1.6rem;white-space:normal;z-index:45;background:#fff;box-shadow:0 8px 24px rgba(67,43,32,.35)}
+body.student #sbub.hint .ho{font-size:.9em}
