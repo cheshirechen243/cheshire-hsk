@@ -590,10 +590,10 @@ body #qpop textarea,body #qpop textarea::placeholder{font-family:'[UEE] TuffW01-
 .o-video.vpop.open{display:block!important;z-index:60;border-radius:18px;box-shadow:0 0 0 8px #fff,0 18px 60px rgba(0,0,0,.45);background:#000}
 .o-video.vpop .vpx{position:absolute;right:12px;top:12px;width:52px;height:52px;border:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:34px;line-height:52px;padding:0;cursor:pointer;z-index:2;pointer-events:auto}
 
-/* meta.studentStroke：学生自己开的笔顺窗口，里面的按钮都能点 */
-body.student:not(.mirror) #modal-root .ov.own,body.student:not(.mirror) #modal-root .ov.own .mdl{pointer-events:auto}
-body.student #modal-root .ov.own .mx{display:block;pointer-events:auto}
-body.student #modal-root .ov.own .sbtns{display:flex;flex-wrap:wrap;justify-content:center}
-body.student #modal-root .ov.own .sbtns,body.student #modal-root .ov.own .sbtns button,body.student #modal-root .ov.own .schars{pointer-events:auto}
-body.student #modal-root .ov.own .schars{display:flex}
-body.student.stustroke:not(.mirror) #view .o-stroke,body.student.stustroke:not(.mirror) #view .o-stroke *{pointer-events:auto;cursor:pointer}
+/* 水墨模版的听课文弹窗：宣纸底、赭石边，题目框和练习卡片一个色 */
+body.inkbar .fxlisten{background:#faf5ec;border:5px solid #7a4a2e;box-shadow:0 0 0 3px #faf5ec inset,0 20px 60px rgba(50,30,18,.35)}
+body.inkbar .fxq,body.inkbar .fxq.k1,body.inkbar .fxq.k2{color:#d8c2a4;border-width:3px;background:#fffdf8}
+body.inkbar .fxq.k2{background:#f4e8d8}
+body.inkbar .fxq b{color:#4a2a1a}
+body.inkbar .fxq .fxn{color:#a84a24}
+body.inkbar .fxq rt{color:#8a6a50}

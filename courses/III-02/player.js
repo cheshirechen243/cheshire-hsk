@@ -91,8 +91,7 @@
     // ------------------------------------------------------------ modals (viewport sized, outside the scaled app)
     let modalKeys = null;
     let modalSync = null, audioSync = null, videoSync = null, tapSync = null, strokeCtl = null;      // what the teacher shows (stroke window, audio bar) -> sent to the students
-    let ownStroke = false;          // meta.studentStroke：学生自己点开的笔顺窗口，老师的同步不会把它关掉
-    function closeModal() { ownStroke = false; const r = $('#modal-root'); const v = r.firstElementChild; if (v && v._close) v._close(); r.innerHTML = ''; modalKeys = null; if (strokeCtl && strokeCtl.off) strokeCtl.off(); strokeCtl = null; if (modalSync) { modalSync = null; post(); } }
+    function closeModal() { const r = $('#modal-root'); const v = r.firstElementChild; if (v && v._close) v._close(); r.innerHTML = ''; modalKeys = null; if (strokeCtl && strokeCtl.off) strokeCtl.off(); strokeCtl = null; if (modalSync) { modalSync = null; post(); } }
     function openModal(content) {
         const root = $('#modal-root');
         root.innerHTML = '';
@@ -253,8 +252,7 @@
         ensureHzInfo(() => { load(Math.max(0, chars.indexOf(startChar))); emit('load'); });
     }
     function applyModal(m) {
-        if (!m) { if (strokeCtl && !ownStroke) closeModal(); return; }
-        if (ownStroke) closeModal();          // 老师打开笔顺时跟老师走
+        if (!m) { if (strokeCtl) closeModal(); return; }
         if (!strokeCtl || strokeCtl.han !== m.w.han) { openStroke(m.w, m.c, true); }
         setTimeout(() => { if (strokeCtl) strokeCtl.apply(m); }, 250);
     }
@@ -389,9 +387,8 @@
         let chTimer = null;
         if (STUDENT && !MIRROR && slide.choice) chTimer = choiceUI(stage, slide, runner);
         let audio = null;
-        const interactive = slide.objects.some(o => o.quiz || o.cloze || (project.meta.studentStroke && o.kind === 'stroke'));
+        const interactive = slide.objects.some(o => o.quiz || o.cloze);
         if (STUDENT && !MIRROR && interactive && stage._scwin) stage._scwin.classList.add('free');
-        if (STUDENT && !MIRROR && project.meta.studentStroke) document.body.classList.add('stustroke');
         // video: the teacher's play / pause / seek goes to the students
         const vids = $$('video', stage);
         if (STUDENT) vids.forEach(v => { v.controls = false; v.preload = 'metadata'; v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); });
@@ -420,7 +417,7 @@
         });
         stage.addEventListener('click', e => {
             const t = e.target;
-            if (STUDENT) { if (MIRROR) return; const q0 = t.closest('.qz'), c0 = t.closest('.cz'), s0 = project.meta.studentStroke && t.closest('.o-stroke'); if (q0) quizClick(q0); else if (c0) clozeClick(c0, e); else if (s0) { e.stopPropagation(); const o = CW.findObj(slide.objects, s0.dataset.id); if (o) { openStroke(o.obj.word || { han: o.obj.char }, o.obj.char, false); ownStroke = true; const ov = $('#modal-root .ov'); if (ov) ov.classList.add('own'); } } return; }
+            if (STUDENT) { if (MIRROR) return; const q0 = t.closest('.qz'), c0 = t.closest('.cz'); if (q0) quizClick(q0); else if (c0) clozeClick(c0, e); return; }
             const tile = t.closest('.o-stroke');
             if (tile) { e.stopPropagation(); const o = CW.findObj(slide.objects, tile.dataset.id); if (o) openStroke(o.obj.word || { han: o.obj.char }, o.obj.char); return; }
             const qz = t.closest('.qz');
@@ -972,6 +969,7 @@
     function fxBoot() {
         if (!project.meta.fx) return;
         document.body.classList.add('lessonfx');          // 页眉只对学生和讲者视图隐藏（见下面 STUDENT / PRES），老师浏览页照常显示
+        if (project.meta.bar && project.meta.bar.ink) document.body.classList.add('inkbar');          // 水墨模版：听课文弹窗也换色（老师端同样）
         if (PRES) return;          // 老师端保留原来的进度条（没有节点）
         document.body.classList.add('fxst');
         const st = project.meta.stations || [], p = $('#progress');
@@ -980,7 +978,6 @@
         const line = p.firstChild;
         const bar = project.meta.bar;          // 本课件自选的进度条：{ icon: 图片, ink: 水墨色 }；不写就是锦鲤
         if (bar) {
-            if (bar.ink) document.body.classList.add('inkbar');
             if (bar.icon) { const f = line.querySelector('.fish'); f.classList.add('pic'); f.style.backgroundImage = 'url("' + bar.icon + '")'; }
         }
         st.forEach((x, i) => line.append(h('button', { class: 'stn', style: 'left:' + (i / Math.max(1, st.length - 1) * 100) + '%', onclick: () => { const k = slides.findIndex(s => s.id === x.id); if (k >= 0) goTo(k); } }, h('i', null, x.name))));
