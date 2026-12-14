@@ -597,3 +597,9 @@ body.inkbar .fxq.k2{background:#f4e8d8}
 body.inkbar .fxq b{color:#4a2a1a}
 body.inkbar .fxq .fxn{color:#a84a24}
 body.inkbar .fxq rt{color:#8a6a50}
+
+/* 收起的播放条完全看不见（原来在有些屏幕上会从底栏后面露出一截） */
+.pbar:not(.show){visibility:hidden;pointer-events:none;transition:transform .5s cubic-bezier(.2,.8,.2,1),visibility 0s linear .5s;}
+/* 学生端倒计时：字上下居中；“时间到”红底白字 */
+body.student #scdv{display:flex !important;align-items:center;justify-content:center;gap:.3rem;line-height:1;height:2.2rem;padding:0 .4rem;align-self:center;}
+body.student #scdv.end,body.student.lessonfx #scdv.end{color:#fff;}

@@ -60,6 +60,8 @@
         const W = stage.W, H = stage.H;
         const g = { x: parseFloat(el.style.left) || 0, y: parseFloat(el.style.top) || 0, w: parseFloat(el.style.width) || 0, h: parseFloat(el.style.height) || 0 };
         const V = { visibility: 'visible' };
+        if (cls === 'emph' && e.fx === 'teeter') return ['0', '-8', '8', '-6', '6', '0'].map(d => Object.assign({ rotate: d + 'deg' }, V));          // 摇一摇（答错）
+        if (cls === 'emph' && e.fx === 'move') return [Object.assign({ translate: '0 0' }, V), Object.assign({ translate: (e.dx * W) + 'px ' + (e.dy * H) + 'px' }, V)];          // 沿直线移过去，停在那里（答对）
         if (cls === 'emph') return [Object.assign({ scale: '1' }, V), Object.assign({ scale: String(e.by || 1.25) }, V)];          // "grow / shrink" emphasis: stays that size
         let a, b;
         switch (e.fx) {
