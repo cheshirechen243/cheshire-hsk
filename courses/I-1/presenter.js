@@ -329,7 +329,7 @@
         if (!ord.list.length || (!ord.on && !force)) return;
         const on = new Set(onlineEmails());
         for (let k = 1; k <= ord.list.length; k++) { const j = (ord.i + k) % ord.list.length; if (on.has(ord.list[j].e)) { ord.i = j; break; } }
-        ord.used = true;
+        ord.used = true; selStu = null;          // 换人后，加分框又跟着轮到的同学走
         publishOrd(); renderSide(); renderMarks();
     }
     // ------------------------------------------------------------------ points (积分): the teacher gives them, everybody sees them
@@ -426,7 +426,7 @@
     function flashRight() {
         judgeFlash('ok'); if (PRES) sendUi({ jf: { k: 'ok', ts: Date.now() } });
         { const d0 = flashDoc(), b = d0 && d0.querySelector('[data-a=ok]'); if (b) { b.click(); return; } }
-        const cu = ord.list[ord.i]; if (cu) addScore(cu.e, 5); else toast('还没有回答顺序，请直接点右边栏里同学的 +5 / +10');
+        const cu = ord.list[ord.i]; if (cu) addScore(cu.e, 1); else toast('还没有回答顺序，请直接点右边栏里同学的 +5 / +10');
         const d = flashDoc(); const nb = d && d.querySelector('[data-a=next]'); if (nb) nb.click(); else P.next();
     }
     // 课文问答答对自动加 10 分：学生在自己设备上答对的，公布答案时加给本人；没有人用设备答时，老师点中正确选项就加给当前回答的同学
@@ -434,7 +434,7 @@
     const pay = (key, email) => { if (email && !paid.has(key)) { paid.add(key); addScore(email, 10); } };
     P.on('quizreveal', () => { if (!PRES || !project.meta.fx) return; const sl = slides[P.S]; (P.htmlQuizInfo() || []).forEach((q, qi) => respFor(sl.id, 'q:' + (qi + 1)).forEach(r => { if (q.ans >= 0 && r.val === String.fromCharCode(65 + q.ans)) pay(sl.id + '|' + qi + '|' + r.email, r.email); })); });
     P.on('quizpick', m => { if (!PRES || !project.meta.fx) return; const sl = slides[P.S], q = (P.htmlQuizInfo() || [])[m.q], cu = ord.list[ord.i]; if (!q || q.ans !== m.o || respFor(sl.id, 'q:' + (m.q + 1)).length) return; if (!cu) return toast('还没有回答顺序，请直接点右边栏里同学的 +10'); pay(sl.id + '|' + m.q, cu.e); });
-    P.on('judge', () => { if (!PRES) return; const cu = ord.list[ord.i]; if (cu) addScore(cu.e, 5); else toast('还没有回答顺序，请直接点右边栏里同学的 +5 / +10'); });
+    P.on('judge', () => { if (!PRES) return; const cu = ord.list[ord.i]; if (cu) addScore(cu.e, 1); else toast('还没有回答顺序，请直接点右边栏里同学的 +5 / +10'); });
     // 语法快答、连词成句、填空题：答对自动 +5（每人每题只加一次；刷新讲者视图也不重复加）
     const paid5 = new Set((() => { try { return JSON.parse(sessionStorage.getItem('cw_paid5') || '[]'); } catch (e) { return []; } })());
     function pay5(key, email) { if (!email || paid5.has(key)) return; paid5.add(key); try { sessionStorage.setItem('cw_paid5', JSON.stringify(Array.from(paid5))); } catch (e) { /* ignore */ } addScore(email, 5); }
@@ -720,7 +720,7 @@
             h('span', { class: 'sep' }), act('▦', '所有页面（G）', openGrid), act('🪟', '打开“学生同款窗口”（Meet 共享 / 录制用）', openMirror), act('⛶', '全屏', () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); }),
             pal, h('span', { class: 'grow' }), LIVE ? h('button', { class: 'btn end', title: '下课：结束课堂并关闭这个窗口', onclick: endClass }, '结束课堂') : null);
         const foot = h('div', { id: 'pfoot' }, act('◀', '上一页', () => { if (P.S > 0) P.goTo(P.S - 1); }), h('span', { id: 'ppos' }), act('▶', '下一页（直接换页，不用点完动画和挡条）', () => { if (P.S < slides.length - 1) P.goTo(P.S + 1); }),
-            h('span', { id: 'pstep' }), h('span', { id: 'pscore' }, h('button', { class: 'btn sc-ok', id: 'sc-ok', title: '读对了：给当前同学加 5 分，并翻到下一张（Y）', onclick: flashRight }, '✔ 对 +5'), h('button', { class: 'btn sc-no', id: 'sc-no', title: '读错了：翻面看拼音和意思（X）', onclick: flashWrong }, '✘ 错')), h('span', { class: 'grow' }), h('label', { id: 'pauto', title: '全部在线学生答完选择题就自动显示答案' }, h('input', { type: 'checkbox', checked: true, onchange: e => { autoOn = e.target.checked; checkAuto(); } }), ' 答完自动显示答案'),
+            h('span', { id: 'pstep' }), h('span', { id: 'pscore' }, h('button', { class: 'btn sc-ok', id: 'sc-ok', title: '读对了：给当前同学加 1 分，并翻到下一张（Y）', onclick: flashRight }, '✔ 对 +1'), h('button', { class: 'btn sc-no', id: 'sc-no', title: '读错了：翻面看拼音和意思（X）', onclick: flashWrong }, '✘ 错')), h('span', { class: 'grow' }), h('label', { id: 'pauto', title: '全部在线学生答完选择题就自动显示答案' }, h('input', { type: 'checkbox', checked: true, onchange: e => { autoOn = e.target.checked; checkAuto(); } }), ' 答完自动显示答案'),
             h('button', { class: 'btn', id: 'prev-rv', onclick: () => P.cur && P.cur.quizReveal && P.cur.quizReveal() }, '显示答案 ✅'));
         const side = h('aside', { id: 'pside' },
             h('section', null, h('h4', null, '下一步'), h('div', { id: 'pnext' }), h('div', { id: 'pnextl' })),
@@ -729,7 +729,7 @@
             h('section', null, h('h4', { class: 'rowh' }, h('span', null, '备注（点一下可以改）')), h('div', { id: 'pnotes' })),
             h('section', { id: 'pqsec' }, h('h4', null, '提问（点“发给全班”让学生打字回答）'), h('div', { id: 'pq' })),
             h('section', { id: 'pmsec' }, h('h4', null, '本页回答方式'), h('div', { id: 'pmode' })),
-            h('section', null, h('h4', { class: 'rowh' }, h('span', { id: 'pstuh' }, '学生'), h('span', { id: 'pstuadd' }, h('button', { title: '给框住的同学加 5 分', onclick: () => addScore(selEmail(), 5) }, '+5'), h('button', { title: '给框住的同学加 10 分', onclick: () => addScore(selEmail(), 10) }, '+10'))), h('div', { id: 'pstu' }), h('div', { id: 'pord' })),
+            h('section', null, h('h4', { class: 'rowh' }, h('span', { id: 'pstuh' }, '学生'), h('span', { id: 'pstuadd' }, h('button', { title: '给框住的同学加 5 分', onclick: () => { addScore(selEmail(), 5); selStu = null; } }, '+5'), h('button', { title: '给框住的同学加 10 分', onclick: () => { addScore(selEmail(), 10); selStu = null; } }, '+10'))), h('div', { id: 'pstu' }), h('div', { id: 'pord' })),
             h('section', { id: 'pasec' }, h('h4', null, '本页学生作答（按完成先后）'), h('div', { id: 'pans2' })),
             h('section', null, h('button', { class: 'btn sm', onclick: downloadPatches, title: '把上课时改过的文字存成文件，回课件工坊“导入课堂中的修改”' }, '⬇ 下载课堂中的修改'), ' ', h('button', { class: 'btn sm', title: '已经合并进课件并重新导出后，清掉网站上保存的修改', onclick: () => { if (!confirm('清除网站上保存的所有课堂修改？（请先下载并合并回课件）')) return; Object.keys(patches).forEach(k => delete patches[k]); try { localStorage.removeItem(PKEY); } catch (e) { /* ignore */ } if (live.db) live.db.collection('coursePatch').doc(courseId).delete().catch(() => { }); toast('已清除'); } }, '清除')));
         const stage = h('div', { id: 'pstage' });

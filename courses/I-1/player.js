@@ -601,7 +601,7 @@
             if (vd.p && v.paused) v.play().catch(() => { v.muted = true; v.play().catch(() => { }); hearBtn(() => { v.muted = false; v.play().catch(() => { }); }); });
             else if (!vd.p && !v.paused) v.pause();
         };
-        if (v.readyState < 1) { v.addEventListener('loadedmetadata', go, { once: true }); v.load(); } else go();
+        if (v.readyState < 1) { v._goLast = go; if (!v._goWait) { v._goWait = true; v.addEventListener('loadedmetadata', () => { v._goWait = false; v._goLast(); }, { once: true }); v.load(); } } else go();
     }
     function applyAudio(au) {
         if (!au) { if (barAudio) hideBar(); return; }
@@ -614,7 +614,7 @@
             if (au.p && a.paused) a.play().then(hearOff).catch(() => hearBtn(() => a.play().catch(() => { })));
             else if (!au.p && !a.paused) a.pause();
         };
-        if (a.readyState < 1) { a.preload = 'metadata'; a.addEventListener('loadedmetadata', go, { once: true }); a.load(); } else go();
+        if (a.readyState < 1) { a.preload = 'metadata'; a._goLast = go; if (!a._goWait) { a._goWait = true; a.addEventListener('loadedmetadata', () => { a._goWait = false; a._goLast(); }, { once: true }); a.load(); } } else go();          // 状态每 0.25 秒来一次：只 load 一次，不然一直被打断，永远加载不完（学生端播放条不动）
     }
 
     // ---- 学生端出声
@@ -1010,8 +1010,9 @@
         const vid = !!(project.meta.bgVideo && project.meta.bgVideo.src);          // 有动态背景：整个窗口（外框、页眉、图标、内容框）一起动，只有背景留在原地
         const own = new Set(lfxList(sl).map(f => f.id));          // 版式里带自己进场动画的图（荷花等）不跟着窗口滑
         const still = new Set(vid ? lay.filter(o => own.has(o.id)).map(o => o.id) : lay.filter(o => !fxPanel(o)).map(o => o.id)), panel = new Set((vid ? lay : lay.filter(fxPanel)).map(o => o.id));
+        const ent = new Set((sl.anim || []).filter(x => x.cls === 'in').map(x => x.obj));
         if (vid) {          // 和参考课件一样：新页整体从旁边滑进来并淡入（.5s ease），背景不动
-            Array.from(stage.children).filter(e => !e.classList.contains('cw-bg') && !still.has(e.dataset.id)).forEach(e => e.animate([{ translate: '120px 0', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 500, easing: 'ease', fill: 'backwards' }));
+            Array.from(stage.children).filter(e => !e.classList.contains('cw-bg') && !still.has(e.dataset.id)).forEach(e => { e.animate(ent.has(e.dataset.id) ? [{ translate: '120px 0' }, { translate: '0 0' }] : [{ translate: '120px 0', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 500, easing: 'ease', fill: 'backwards' }); });          // 有“进入”动画的对象本来是藏着的，只跟着滑，不淡入，否则会先闪出全部内容
             return;
         }
         Array.from(stage.children).filter(e => !e.classList.contains('cw-bg') && !still.has(e.dataset.id)).forEach(e => e.animate([Object.assign({ translate: (dir * 110) + 'px 0', offset: 0 }, panel.has(e.dataset.id) ? {} : { opacity: 0 }), { translate: '0 0', offset: 1 }], { duration: 500, easing: 'ease', fill: 'backwards' }));          // 内容框不变透明，下面的浪花不会透上来
