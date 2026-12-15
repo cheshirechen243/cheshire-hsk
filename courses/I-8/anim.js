@@ -60,6 +60,8 @@
         const W = stage.W, H = stage.H;
         const g = { x: parseFloat(el.style.left) || 0, y: parseFloat(el.style.top) || 0, w: parseFloat(el.style.width) || 0, h: parseFloat(el.style.height) || 0 };
         const V = { visibility: 'visible' };
+        if (cls === 'emph' && e.fx === 'teeter') return ['0', '-8', '8', '-6', '6', '0'].map(d => Object.assign({ rotate: d + 'deg' }, V));          // 摇一摇（答错）
+        if (cls === 'emph' && e.fx === 'move') return [Object.assign({ translate: '0 0' }, V), Object.assign({ translate: (e.dx * W) + 'px ' + (e.dy * H) + 'px' }, V)];          // 沿直线移过去，停在那里（答对）
         if (cls === 'emph') return [Object.assign({ scale: '1' }, V), Object.assign({ scale: String(e.by || 1.25) }, V)];          // "grow / shrink" emphasis: stays that size
         let a, b;
         switch (e.fx) {
@@ -103,7 +105,7 @@
         const txt = o => String((o && (o.text || String(o.html || '').replace(/<[^>]+>/g, ''))) || '').replace(/[\u200b-\u200f\u2060\ufeff\udb40-\udb7f\udc00-\udfff]/g, '').trim();
         const trig = slide.trig || [], anim = slide.anim || [];
         if (trig.length >= 3) {
-            const opts = trig.map(t => { const ids = [].concat(t.on).filter(id => byId[id]); const lab = ids.map(id => txt(byId[id])).find(x => x) || ''; const ok = (t.effects || []).some(e => e.cls === 'in' || e.cls === 'emph'); return { label: lab, ids, ok, trig: t.id }; }).filter(x => x.label && x.ids.length);
+            const opts = trig.map(t => { const ids = [].concat(t.on).filter(id => byId[id]); const lab = ids.map(id => txt(byId[id])).find(x => x) || ''; const ok = t.ok != null ? !!t.ok : (t.effects || []).some(e => e.cls === 'in' || e.cls === 'emph'); return { label: lab, ids, ok, trig: t.id }; }).filter(x => x.label && x.ids.length);
             if (opts.length >= 3 && opts.filter(x => x.ok).length === 1) return { kind: 'pick', opts, revealed: r => r.fired.includes(opts.find(x => x.ok).trig) };
         }
         if (!trig.length && anim.length === 2 && anim[0].cls === 'out' && anim[1].cls === 'in' && byId[anim[1].obj] && !anim[1].para) {

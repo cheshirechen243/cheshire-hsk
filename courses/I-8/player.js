@@ -183,7 +183,7 @@
             setMsg('加载笔顺数据…');
             writer = HanziWriter.create(host, chars[i], {
                 width: S - 6, height: S - 6, padding: Math.round(S * 0.05),
-                showOutline: true, showCharacter: true, strokeColor: (project.meta.theme && project.meta.theme.ink) || '#5F2C16', outlineColor: '#e6d8c8', highlightColor: '#C00000', drawingColor: (project.meta.theme && project.meta.theme.ink) || '#432B20',
+                showOutline: true, showCharacter: true, strokeColor: (project.meta.stroke && project.meta.stroke.ink) || (project.meta.theme && project.meta.theme.ink) || '#5F2C16', outlineColor: (project.meta.stroke && project.meta.stroke.outline) || '#e6d8c8', highlightColor: (project.meta.stroke && project.meta.stroke.hl) || '#C00000', drawingColor: (project.meta.stroke && project.meta.stroke.ink) || (project.meta.theme && project.meta.theme.ink) || '#432B20',
                 drawingWidth: Math.max(14, S / 16), strokeAnimationSpeed: 1, delayBetweenStrokes: 320, showHintAfterMisses: 3,
                 charDataLoader: (c, ok, bad) => hanziGet(c).then(d => { strokes[c] = d; setMsg(hzInfoText(c) || ('共 ' + d.strokes.length + ' 画')); ok(d); }).catch(e => { setMsg('没有这个字的笔顺数据（需要联网下载一次）'); if (bad) bad(e); }),
             });
@@ -308,6 +308,8 @@
                 const rv = CH.revealed(runner), my = mine['1'];
                 CH.opts.forEach(op => {
                     const b = box(op.ids), isMine = my === op.label;
+                    const mv = rv && (((slide.trig || []).find(t => t.id === op.trig) || {}).effects || []).find(e => e.fx === 'move');          // the right answer has moved: the ring goes with it
+                    if (mv) { b.x += mv.dx * W; b.y += mv.dy * H; }
                     if (!rv && !isMine) return;
                     const cls = rv ? (op.ok ? 'ok' : (isMine ? 'bad' : '')) : 'mine'; if (!cls) return;
                     const r = place(h('div', { class: 'chring ' + cls }), b, 10); if (rv) r.append(h('i', { class: 'chbadge' }, op.ok ? '✔' : '✘')); overlay.append(r);
@@ -347,7 +349,7 @@
         stage.style.transform = `scale(${SC})`; stage.style.transformOrigin = '0 0';
         const holder = h('div', { class: 'slideview' + (opts && opts.overlay ? ' overlay' : '') }, stage);
         setTimeout(() => { $$('img[data-once]', stage).forEach(im => CW.playOnce(im)); CW.runFx(stage); }, 0);          // the cover animation starts now (and again whenever this page is shown again)
-        if (!embed && !MIRROR && !(opts && opts.overlay)) CW.walkObjs(slide.objects || [], o => { if (!o.bgm) return; const a = stage.querySelector('.o[data-id="' + o.id + '"] audio'); if (a) { a.volume = o.vol || .15; a.loop = true; a.play().catch(() => { /* the browser wants a click first */ }); } });          // 背景音：进页自动小声播放，没有图标和播放条，翻页即停
+        if (!embed && !MIRROR && !(opts && opts.overlay)) CW.walkObjs(slide.objects || [], o => { if (!o.bgm || o.keep) return; const a = stage.querySelector('.o[data-id="' + o.id + '"] audio'); if (a) { a.volume = o.vol || .15; a.loop = true; a.play().catch(() => { /* the browser wants a click first */ }); } });          // 背景音：进页自动小声播放，没有图标和播放条，翻页即停
         if (slide.sound && !embed && !MIRROR && !(opts && opts.overlay)) { try { const a = new Audio(resolve(slide.sound)); a.play().catch(() => { /* the browser wants a click first */ }); } catch (e) { /* no sound */ } }          // the sound of the PowerPoint slide transition
         const cover = COVER && CW.coverEligible(slide), sel = STUDENT && !MIRROR && !!slide.selfClick;
         const runner = new CW.AnimRunner(stage, cover ? CW.withoutCover(slide) : slide, W, H);
@@ -599,7 +601,7 @@
             if (vd.p && v.paused) v.play().catch(() => { v.muted = true; v.play().catch(() => { }); hearBtn(() => { v.muted = false; v.play().catch(() => { }); }); });
             else if (!vd.p && !v.paused) v.pause();
         };
-        if (v.readyState < 1) { v.addEventListener('loadedmetadata', go, { once: true }); v.load(); } else go();
+        if (v.readyState < 1) { v._goLast = go; if (!v._goWait) { v._goWait = true; v.addEventListener('loadedmetadata', () => { v._goWait = false; v._goLast(); }, { once: true }); v.load(); } } else go();
     }
     function applyAudio(au) {
         if (!au) { if (barAudio) hideBar(); return; }
@@ -612,7 +614,7 @@
             if (au.p && a.paused) a.play().then(hearOff).catch(() => hearBtn(() => a.play().catch(() => { })));
             else if (!au.p && !a.paused) a.pause();
         };
-        if (a.readyState < 1) { a.preload = 'metadata'; a.addEventListener('loadedmetadata', go, { once: true }); a.load(); } else go();
+        if (a.readyState < 1) { a.preload = 'metadata'; a._goLast = go; if (!a._goWait) { a._goWait = true; a.addEventListener('loadedmetadata', () => { a._goWait = false; a._goLast(); }, { once: true }); a.load(); } } else go();          // 状态每 0.25 秒来一次：只 load 一次，不然一直被打断，永远加载不完（学生端播放条不动）
     }
 
     // ---- 学生端出声
@@ -805,7 +807,31 @@
             sec.items.forEach(i => o.append(h('button', { class: 'oi', 'data-i': i, onclick: () => goTo(i) }, h('span', { class: 'ic' }, { flash: '🃏', dialog: '💬' }[slides[i].type] || '▫️'), slideLabel(slides[i], i), h('small', null, i + 1))));
         });
     }
-    function render(opts) {
+    // 动态背景：整课只有一个视频，放在内容层下面，铺满当前页的舞台；换页时不重载，所以不闪
+    let bgVid = null, bgVidFor = null;
+    function syncBgVideo(root) {
+        const st = root.querySelector('.cw-stage'), bg = st && st.querySelector('.cw-bg[data-bgv]');
+        if (!bg) { if (bgVid) bgVid.style.display = 'none'; bgVidFor = null; return; }
+        if (!bgVid) {
+            bgVid = document.createElement('video'); bgVid.muted = true; bgVid.loop = true; bgVid.autoplay = true; bgVid.playsInline = true; bgVid.preload = 'auto';
+            bgVid.style.cssText = 'position:fixed;z-index:1;object-fit:fill;pointer-events:none;';
+            const vw = document.getElementById('view'); vw.parentNode.insertBefore(bgVid, vw);          // 和内容层同一个父级、紧挨在它下面
+            
+        }
+        if (bgVidFor !== bg.dataset.bgv) {
+            bgVidFor = bg.dataset.bgv; bgVid.src = bgVidFor;
+            bgVid.addEventListener('loadedmetadata', () => { try { bgVid.currentTime = (Date.now() / 1000) % (bgVid.duration || 12); } catch (e) { /* ignore */ } bgVid.play().catch(() => {}); }, { once: true });
+        }
+        bgVid.style.display = ''; placeBgVid(st); requestAnimationFrame(() => placeBgVid(st)); setTimeout(() => placeBgVid(st), 250); setTimeout(() => placeBgVid(st), 900);          // 舞台的缩放稍后才定下来
+        if (bgVid.paused) bgVid.play().catch(() => {});
+    }
+    function placeBgVid(st) {
+        // 视频和当前页的舞台用同一套尺寸和缩放（不靠量坐标），舞台缩放变了就跟着变
+        const sync = () => { const c = st.style; Object.assign(bgVid.style, { position: 'absolute', left: (c.left || '0px'), top: (c.top || '0px'), width: c.width, height: c.height, transform: c.transform, transformOrigin: c.transformOrigin || '0 0', margin: c.margin });
+        };          // 视频是整幅竹林（没有窗口形状），窗口滑入淡入时底下就是竹林
+        sync(); if (bgVid._mo) bgVid._mo.disconnect(); bgVid._mo = new MutationObserver(sync); bgVid._mo.observe(st, { attributes: true, attributeFilter: ['style'] });
+        const app = document.getElementById('app'); if (app) app.style.background = '#eef2de';
+    }    function render(opts) {
         opts = opts || {};
         const s = slides[S.i];
         if (cur && cur.destroy) cur.destroy();
@@ -829,6 +855,7 @@
             document.body.classList.add('freemode'); document.body.classList.remove('compmode');
             if (opts.fromEnd) cur.finish();
         }
+        syncBgVideo(root); layoutFxPlay(root, s);
         document.body.classList.toggle('selfclick', STUDENT && !MIRROR && !!(s.selfClick || s.choice)); document.body.classList.toggle('hasvid', (s.objects || []).some(o => o.kind === 'video'));          // a video page: the courseware's bar steps aside, so the video's own bar can be used
         $('#crumb').innerHTML = (s.section ? `<b>${esc(s.section)}</b> · ` : '') + esc(slideLabel(s, S.i));
         $('#pos').textContent = (S.i + 1) + ' / ' + slides.length;
@@ -877,6 +904,18 @@
         preload(S.i, 4);
         CWP.emit('render');
         fxRender(opts);
+        keepMusic(s);
+    }
+    // 一组主题页共用的背景音（o.bgm + o.keep）：翻到同组的页接着放，不从头来；离开这几页就停
+    let music = null;
+    function keepMusic(slide) {
+        if (embed || MIRROR) return;
+        let b = null; CW.walkObjs(slide.objects || [], o => { if (o.kind === 'audio' && o.bgm && o.keep) b = o; });
+        if (music && (!b || music.src !== b.src)) { music.a.pause(); music = null; }
+        if (!b) return;
+        if (!music) { const a = new Audio(resolve(b.src)); a.loop = true; a.volume = b.vol || .15; music = { src: b.src, a }; }
+        const go = () => { if (music && music.a.paused) music.a.play().catch(() => { document.addEventListener('pointerdown', go, { once: true }); }); };          // the browser wants a click first
+        go();
     }
     function goTo(i, fromEnd) { if (i < 0 || i >= slides.length) return; const dir = i === S.i ? 0 : (i > S.i ? 1 : -1), from = S.i; S.i = i; render({ fromEnd, dir, from }); closeOutline(); }
     function next() { if (cur && cur.next && cur.next()) { post(); CWP.emit('advance'); return; } if (S.i < slides.length - 1) goTo(S.i + 1); }
@@ -942,6 +981,23 @@
     const fxPanel = o => o.kind === 'box' && o.w > 1000 && o.w < 1279 && o.h > 500;          // 米色内容框
     const fxFrame = sl => fxLayout(sl).filter(o => !fxPanel(o)).map(o => [o.kind, o.src || '', Math.round(o.x), Math.round(o.y), Math.round(o.w), Math.round(o.h), o.fill || ''].join()).sort().join(';');
     const fxBaked = sl => (sl.objects || []).some(o => o.w >= 1200 && o.h >= 650 && (o.kind === 'image' || o.kind === 'video' || (o.kind === 'html' && /__BG="data:/.test(o.html || ''))));          // 背景画在整页图片 / 网页里
+    // 版式自带的进场动画（PowerPoint 版式里的动画：荷花图飞入、圆圈放大再弹一下……），project.meta.layoutFx[版式名] = [{ id, kind:'fly'|'pop', from:'r|l|t|b', delay, dur }]
+    const lfxList = sl => (project.meta.layoutFx && project.meta.layoutFx[sl.layout]) || [];
+    function layoutFxPlay(root, sl) {
+        const list = lfxList(sl), st = root.querySelector('.cw-stage'); if (!list.length || !st) return;
+        const W = project.W || 1280, H = project.H || 720;
+        list.forEach(f => {
+            const e = st.querySelector('.o[data-id="' + f.id + '"]'); if (!e) return;
+            const x = parseFloat(e.style.left) || 0, y = parseFloat(e.style.top) || 0, w = parseFloat(e.style.width) || 0, h = parseFloat(e.style.height) || 0, o = { duration: f.dur || 1500, delay: f.delay || 0, fill: 'backwards' };
+            if (f.kind === 'fly') {
+                const d = { r: [W - x, 0], l: [-(x + w), 0], t: [0, -(y + h)], b: [0, H - y] }[f.from || 'b'];
+                e.animate([{ translate: d[0] + 'px ' + d[1] + 'px' }, { translate: '0 0' }], Object.assign(o, { easing: 'cubic-bezier(.25,.1,.25,1)' }));
+            } else if (f.kind === 'pop') {          // 出现并从无到有放大，再轻轻弹一下
+                e.animate([{ scale: 0, opacity: 0 }, { scale: 1, opacity: 1 }], { duration: f.dur || 500, delay: f.delay || 0, fill: 'backwards', easing: 'ease-out' });
+                e.animate([{ scale: 1 }, { scale: 1.1, offset: .5 }, { scale: 1 }], { duration: 500, delay: (f.delay || 0) + (f.dur || 500) + 100, easing: 'ease-in-out' });
+            }
+        });
+    }
     function fxTurn(root, olds, sl, from, dir) {
         const lay = fxLayout(sl), stage = root.querySelector('.cw-stage');
         const box = stage && from && lay.some(fxPanel) && !fxBaked(sl) && !fxBaked(from) && fxFrame(sl) === fxFrame(from);
@@ -951,7 +1007,13 @@
             return;
         }
         olds.forEach(o => o.remove());
-        const still = new Set(lay.filter(o => !fxPanel(o)).map(o => o.id)), panel = new Set(lay.filter(fxPanel).map(o => o.id));
+        const vid = !!(project.meta.bgVideo && project.meta.bgVideo.src);          // 有动态背景：整个窗口（外框、页眉、图标、内容框）一起动，只有背景留在原地
+        const own = new Set(lfxList(sl).map(f => f.id));          // 版式里带自己进场动画的图（荷花等）不跟着窗口滑
+        const still = new Set(vid ? lay.filter(o => own.has(o.id)).map(o => o.id) : lay.filter(o => !fxPanel(o)).map(o => o.id)), panel = new Set((vid ? lay : lay.filter(fxPanel)).map(o => o.id));
+        if (vid) {          // 和参考课件一样：新页整体从旁边滑进来并淡入（.5s ease），背景不动
+            Array.from(stage.children).filter(e => !e.classList.contains('cw-bg') && !still.has(e.dataset.id)).forEach(e => e.animate([{ translate: '120px 0', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 500, easing: 'ease', fill: 'backwards' }));
+            return;
+        }
         Array.from(stage.children).filter(e => !e.classList.contains('cw-bg') && !still.has(e.dataset.id)).forEach(e => e.animate([Object.assign({ translate: (dir * 110) + 'px 0', offset: 0 }, panel.has(e.dataset.id) ? {} : { opacity: 0 }), { translate: '0 0', offset: 1 }], { duration: 500, easing: 'ease', fill: 'backwards' }));          // 内容框不变透明，下面的浪花不会透上来
     }
     // 浪花：轻轻起伏，同时一直向左漂。左右两张是互为镜像的一对，向右再接一对，走完一对的宽度正好接回原样；换页时接着原来的节奏
@@ -969,12 +1031,17 @@
     function fxBoot() {
         if (!project.meta.fx) return;
         document.body.classList.add('lessonfx');          // 页眉只对学生和讲者视图隐藏（见下面 STUDENT / PRES），老师浏览页照常显示
+        if (project.meta.bar && project.meta.bar.ink) document.body.classList.add('inkbar');          // 水墨模版：听课文弹窗也换色（老师端同样）
         if (PRES) return;          // 老师端保留原来的进度条（没有节点）
         document.body.classList.add('fxst');
         const st = project.meta.stations || [], p = $('#progress');
         p.innerHTML = '<div class="fxline"><div class="rail"><div class="done"></div></div><span class="fish"></span></div>';
         p.onclick = null;
         const line = p.firstChild;
+        const bar = project.meta.bar;          // 本课件自选的进度条：{ icon: 图片, ink: 水墨色 }；不写就是锦鲤
+        if (bar) {
+            if (bar.icon) { const f = line.querySelector('.fish'); f.classList.add('pic'); f.style.backgroundImage = 'url("' + bar.icon + '")'; }
+        }
         st.forEach((x, i) => line.append(h('button', { class: 'stn', style: 'left:' + (i / Math.max(1, st.length - 1) * 100) + '%', onclick: () => { const k = slides.findIndex(s => s.id === x.id); if (k >= 0) goTo(k); } }, h('i', null, x.name))));
     }
     function toggleOutline() { $('#outline').classList.toggle('on'); }
