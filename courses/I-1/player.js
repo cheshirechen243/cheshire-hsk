@@ -21,8 +21,17 @@
     if (project && project.meta && project.meta.fontAlias) {          // fonts PowerPoint finds by a shortened name (see 助手/font-embed.js aliasMap): the installed font under that name
         const st = document.createElement('style'); st.textContent = Object.entries(project.meta.fontAlias).map(([k, v]) => "@font-face{font-family:'" + k.replace(/'/g, '') + "';src:local('" + String(v).replace(/'/g, '') + "')}").join('\n'); document.head.insertBefore(st, document.head.firstChild);          // first in the head: an embedded @font-face of the same name (published site) comes later and wins
     }
+    // 有些中文名的字体（如香萃自在舒畅黑）网页按名字找不到、会掉到雅黑：本机装了就按全名显式加载（没装的电脑加载失败，什么也不改）
+    if (project && window.FontFace && document.fonts) {
+        const cjk = new Set(); (JSON.stringify(project).match(/font-family:'[^'\\]*[\u4e00-\u9fff][^'\\]*'/g) || []).forEach(m => cjk.add(m.slice(13, -1)));
+        cjk.forEach(n => { new FontFace(n, "local('" + n + "')").load().then(face => document.fonts.add(face)).catch(() => {}); });
+    }
     if (project && project.meta && project.meta.fontData) {           // subset copies of the template's fonts (import-ppt.js): a preview in a browser that does not use the installed font (user-installed fonts are skipped by some) still draws the right letters
-        const st = document.createElement('style'); st.textContent = Object.entries(project.meta.fontData).map(([k, v]) => "@font-face{font-family:'" + k.replace(/'/g, '') + "';src:url(" + v + ") format('woff2')}").join('\n'); document.head.insertBefore(st, document.head.firstChild);
+        // 电脑上装了的字体直接用完整版：精简版缺的字母（如 ǎ ộ Đ）会掉到别的字体上
+        const cx = document.createElement('canvas').getContext('2d');
+        const width = f => { cx.font = '72px ' + f; return cx.measureText('mmmmwwlli0OQg&@').width; };
+        const installed = k => ['monospace', 'serif'].some(b => width("'" + k.replace(/'/g, '') + "'," + b) !== width(b));
+        const st = document.createElement('style'); st.textContent = Object.entries(project.meta.fontData).filter(([k]) => !installed(k)).map(([k, v]) => "@font-face{font-family:'" + k.replace(/'/g, '') + "';src:url(" + v + ") format('woff2')}").join('\n'); document.head.insertBefore(st, document.head.firstChild);
     }
     if (project && project.meta && project.meta.theme) { document.body.classList.add('themed'); Object.keys(project.meta.theme).forEach(k => document.body.style.setProperty('--m-' + k, project.meta.theme[k])); }          // the template's colours for pop-ups that live on the page (fill-in choices)
     if (!project) { document.body.innerHTML = '<p style="padding:2rem;font:16px sans-serif">没有找到课件数据。</p>'; return; }
@@ -81,8 +90,8 @@
 
     // ------------------------------------------------------------ modals (viewport sized, outside the scaled app)
     let modalKeys = null;
-    let modalSync = null, audioSync = null, videoSync = null, strokeCtl = null;      // what the teacher shows (stroke window, audio bar) -> sent to the students
-    function closeModal() { const r = $('#modal-root'); const v = r.firstElementChild; if (v && v._close) v._close(); r.innerHTML = ''; modalKeys = null; strokeCtl = null; if (modalSync) { modalSync = null; post(); } }
+    let modalSync = null, audioSync = null, videoSync = null, tapSync = null, strokeCtl = null;      // what the teacher shows (stroke window, audio bar) -> sent to the students
+    function closeModal() { const r = $('#modal-root'); const v = r.firstElementChild; if (v && v._close) v._close(); r.innerHTML = ''; modalKeys = null; if (strokeCtl && strokeCtl.off) strokeCtl.off(); strokeCtl = null; if (modalSync) { modalSync = null; post(); } }
     function openModal(content) {
         const root = $('#modal-root');
         root.innerHTML = '';
@@ -133,7 +142,29 @@
         parts = parts.filter(Boolean);
         return (type ? '<span>Lục thư: ' + type + '</span>' : '') + (parts.length ? '<span class="bt">Bộ thủ: ' + CW.esc(parts.join('，')) + '</span>' : '');
     }
+    // ---- the new-version stroke window: the assistant's v4 page, built at publish time (project.meta.strokeV4 = { tpl, seg: { word: data } }), shown in an iframe
+    const V4BRIDGE = "(function(){var ROLE='',applying=false,down=null,lastT=0;function send(m){m.sk=1;try{parent.postMessage(m,'*');}catch(e){}}function pth(el){var p=[];while(el&&el!==document.body&&el.parentNode){p.unshift(Array.prototype.indexOf.call(el.parentNode.children,el));el=el.parentNode;}return p.join('.');}function at(s){var el=document.body;if(!s)return el;var a=s.split('.');for(var i=0;i<a.length&&el;i++)el=el.children[+a[i]];return el;}function rel(el,e){var r=el.getBoundingClientRect();return[Math.round((e.clientX-r.left)/(r.width||1)*1000)/1000,Math.round((e.clientY-r.top)/(r.height||1)*1000)/1000];}document.addEventListener('click',function(e){if(applying||ROLE!=='teacher')return;send({k:'ev',e:{t:'c',p:pth(e.target)}});},true);document.addEventListener('pointerdown',function(e){if(applying||ROLE!=='teacher')return;var sv=e.target.closest&&e.target.closest('svg,canvas');if(!sv)return;down=sv;var r=rel(sv,e);send({k:'ev',e:{t:'d',p:pth(sv),x:r[0],y:r[1]}});},true);document.addEventListener('pointermove',function(e){if(applying||ROLE!=='teacher'||!down)return;var n=Date.now();if(n-lastT<45)return;lastT=n;var r=rel(down,e);send({k:'ev',e:{t:'m',p:pth(down),x:r[0],y:r[1]}});},true);function up(e){if(applying||ROLE!=='teacher'||!down)return;var r=rel(down,e);send({k:'ev',e:{t:'u',p:pth(down),x:r[0],y:r[1]}});down=null;}document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',up,true);document.addEventListener('input',function(e){if(applying||ROLE!=='teacher')return;var t=e.target;if(t&&(t.tagName==='TEXTAREA'||t.tagName==='INPUT'))send({k:'ev',e:{t:'i',p:pth(t),v:t.value}});},true);document.addEventListener('keydown',function(e){if(ROLE==='mirror'){e.preventDefault();e.stopImmediatePropagation();}},true);function run(v){var el=at(v.p);if(!el)return;if(v.t==='c')el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window}));else if(v.t==='i'){el.value=v.v;el.dispatchEvent(new Event('input',{bubbles:true}));}else{var r=el.getBoundingClientRect(),o={bubbles:true,cancelable:true,pointerId:1,isPrimary:true,pointerType:'mouse',clientX:r.left+v.x*r.width,clientY:r.top+v.y*r.height,buttons:v.t==='u'?0:1};el.dispatchEvent(new PointerEvent(v.t==='d'?'pointerdown':v.t==='m'?'pointermove':'pointerup',o));}}window.addEventListener('message',function(e){var m=e.data;if(!m||!m.sk)return;if(m.k==='role'){ROLE=m.role;if(ROLE==='mirror')document.documentElement.style.pointerEvents='none';}else if(m.k==='apply'){applying=true;try{(m.ev||[]).forEach(function(v){try{run(v);}catch(x){}});}finally{applying=false;}}});})();";
+    function openStrokeV4(word, startChar, remote) {
+        const V = project.meta && project.meta.strokeV4; if (!V || !V.tpl || !V.seg || !V.seg[word.han]) return false;
+        let lastN = 0, ready = false, evs = [], evn = 0, seq = 0, postT = 0, postTm = null;
+        const html = V.tpl.replace('/*SEG*/', () => V.seg[word.han]).replace(/<head[^>]*>/i, m => m + CW.fontCss() + CW.spkScript + '<script>' + V4BRIDGE + '</script>');
+        const fr = h('iframe', { class: 'v4f', srcdoc: html });
+        fr.style.cssText = (V.full ? 'width:1920px;height:1080px;' : 'width:1780px;height:990px;border-radius:28px;') + 'border:0;display:block;background:transparent';          // full = 课件里原来的整页笔顺页
+        const role = MIRROR ? 'mirror' : STUDENT ? 'student' : 'teacher';
+        const flush = () => { if (!ready) return; const fresh = evs.filter(x => x.n > lastN); if (!fresh.length) return; lastN = fresh[fresh.length - 1].n; fr.contentWindow.postMessage({ sk: 1, k: 'apply', ev: fresh }, '*'); };
+        fr.addEventListener('load', () => { ready = true; fr.contentWindow.postMessage({ sk: 1, k: 'role', role }, '*'); flush(); });
+        const w0 = { han: word.han, py: word.py, hv: word.hv, vi: word.vi };
+        const onMsg = e => { const m = e.data; if (!m || !m.sk || e.source !== fr.contentWindow || m.k !== 'ev' || remote) return; m.e.n = ++seq; evs.push(m.e); if (evs.length > 1500) { const cut = evs.length - 600; evs = evs.filter((x, k) => x.t !== 'm' || k >= cut); } evn++; modalSync = { w: w0, c: startChar || Array.from(word.han)[0], ev: 'v4', evs: evs.slice(), n: evn };
+            if (m.e.t === 'm' || m.e.t === 'i') { const now = Date.now(); if (now - postT > 350) { postT = now; post(); } else { clearTimeout(postTm); postTm = setTimeout(() => { postT = Date.now(); post(); }, 360); } } else post(); };
+        window.addEventListener('message', onMsg);
+        const ov = openModal(h('div', { class: 'v4w' }, fr)); if (V.full) ov.classList.add('full');
+        modalKeys = () => false;
+        strokeCtl = { han: word.han, apply(m) { if (m.ev === 'v4' && m.evs) { evs = m.evs.slice(); flush(); } }, off() { clearTimeout(postTm); window.removeEventListener('message', onMsg); } };
+        if (!remote) { modalSync = { w: w0, c: startChar || Array.from(word.han)[0], ev: 'load', n: ++evn }; post(); }
+        return true;
+    }
     function openStroke(word, startChar, remote) {
+        if (openStrokeV4(word, startChar, remote)) return;
         if (!window.HanziWriter) { if (!remote) alert('笔顺组件未加载'); return; }
         const chars = Array.from(word.han || '').filter(CW.isCJK);
         if (!chars.length) return;
@@ -152,7 +183,7 @@
             setMsg('加载笔顺数据…');
             writer = HanziWriter.create(host, chars[i], {
                 width: S - 6, height: S - 6, padding: Math.round(S * 0.05),
-                showOutline: true, showCharacter: true, strokeColor: (project.meta.theme && project.meta.theme.ink) || '#5F2C16', outlineColor: '#e6d8c8', highlightColor: '#C00000', drawingColor: (project.meta.theme && project.meta.theme.ink) || '#432B20',
+                showOutline: true, showCharacter: true, strokeColor: (project.meta.stroke && project.meta.stroke.ink) || (project.meta.theme && project.meta.theme.ink) || '#5F2C16', outlineColor: (project.meta.stroke && project.meta.stroke.outline) || '#e6d8c8', highlightColor: (project.meta.stroke && project.meta.stroke.hl) || '#C00000', drawingColor: (project.meta.stroke && project.meta.stroke.ink) || (project.meta.theme && project.meta.theme.ink) || '#432B20',
                 drawingWidth: Math.max(14, S / 16), strokeAnimationSpeed: 1, delayBetweenStrokes: 320, showHintAfterMisses: 3,
                 charDataLoader: (c, ok, bad) => hanziGet(c).then(d => { strokes[c] = d; setMsg(hzInfoText(c) || ('共 ' + d.strokes.length + ' 画')); ok(d); }).catch(e => { setMsg('没有这个字的笔顺数据（需要联网下载一次）'); if (bad) bad(e); }),
             });
@@ -229,6 +260,26 @@
 
     // ------------------------------------------------------------ slides
     const slides = project.slides;
+    const COVER = !(project.meta && project.meta.cover === false);
+    // the cover over a hidden line: hand-scribbled pencil / crayon strokes in the colours of the courseware
+    const PEN = (() => { if (project.meta && project.meta.pen) return [].concat(project.meta.pen); const t =(project.meta && project.meta.theme) || {}, ok = c => /^#[0-9a-f]{6}$/i.test(c || ''); const a = [t.btn, t.ink, t.on, t.accent].filter(ok); return a.length ? a : ['#8a5a3a', '#3b5f8a', '#a8483a']; })();
+    function scribbleUri(w, hh, color, seed) {          // a dry-brush / chalk bar with ragged ends, just as wide as the text
+        let s = (seed * 7919 + 17) % 233280; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280, j = a => (rnd() - .5) * 2 * a;
+        const bar = (y0, y1, x0, x1, jag) => {
+            const n = Math.max(6, Math.round((x1 - x0) / 26)); let top = [], bot = [];
+            for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n; top.push([x, y0 + j(hh * .035)]); bot.push([x, y1 + j(hh * .035)]); }
+            const ends = (x, dir) => { const pts = []; for (let k = 0; k < 6; k++) pts.push([x + dir * Math.abs(j(jag)) * (k % 2 ? 1.4 : .5), y0 + (y1 - y0) * (k + .5) / 6]); return pts; };
+            const poly = top.concat(ends(x1, 1)).concat(bot.reverse()).concat(ends(x0, -1).reverse());
+            return '<polygon points="' + poly.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ') + '"/>';
+        };
+        const m = hh * .22, W = w;
+        const shapes = '<g fill="' + color + '" fill-opacity=".93">' + bar(hh * .12, hh * .88, m, W - m, hh * .3) + '</g><g fill="' + color + '" fill-opacity=".55">' + bar(hh * .02, hh * .2, m + W * .04, W * .8, hh * .22) + bar(hh * .8, hh * .98, W * .1, W - m * .6, hh * .22) + '</g>';
+        const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + hh + '" viewBox="0 0 ' + w + ' ' + hh + '"><defs><filter id="b" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.5" numOctaves="2" seed="' + (seed % 90 + 1) + '" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 5.5 0 0 0 -1.35" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="c"/><feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="2" seed="' + (seed % 50 + 3) + '" result="d"/><feDisplacementMap in="c" in2="d" scale="' + (hh * .08).toFixed(1) + '"/></filter></defs><g filter="url(#b)">' + shapes + '</g></svg>';
+        return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+    }
+    ((project.meta && project.meta.selfClick) || []).forEach(n => { if (slides[n - 1]) slides[n - 1].selfClick = true; });
+    slides.forEach(s => { const ch = CW.choiceOf(s); if (ch) { s.choice = true; s.selfClick = false; } else if ((s.trig || []).length) s.selfClick = true; });          // choose-the-answer pages: the students click for themselves
+    slides.forEach(s => { let covered = false; CW.walkObjs(s.objects || [], o => { if (o.cloze && o.cloze.cover) covered = true; }); if (covered) s.selfClick = false; });          // answer boxes over the blanks: only the teacher's click brings them in
     function slideLabel(s, i) {
         if (s.name) return s.name;
         for (const o of s.objects || []) if (o.kind === 'box' && o.html) { const t = o.html.replace(/<[^>]+>/g, '').replace(/&#8203;|&nbsp;|​/g, '').trim(); if (t) return t.slice(0, 24); }
@@ -240,25 +291,131 @@
     let popOff = null;          // the click-away listener of the open pop-up: it must go when the pop-up closes, or it closes the NEXT pop-up at once (second blank could not be filled)
     function closePop() { $$('.czpop').forEach(p => p.remove()); if (popOff) { popOff(); popOff = null; } }
 
+    // ---- choose-the-answer pages (see CW.choiceOf): the student picks, the pick goes to the teacher, the teacher's reveal shows right / wrong
+    const CHMINE = (() => { try { return JSON.parse(sessionStorage.getItem('cw_ch_' + courseId) || '{}'); } catch (e) { return {}; } })();
+    const chSave = () => { try { sessionStorage.setItem('cw_ch_' + courseId, JSON.stringify(CHMINE)); } catch (e) { /* ignore */ } };
+    function choiceUI(stage, slide, runner) {
+        const CH = CW.choiceOf(slide); if (!CH) return null;
+        const mine = (CHMINE[slide.id] = CHMINE[slide.id] || {}), sid = slide.id, objOf = id => (CW.findObj(slide.objects, id) || {}).obj;
+        const box = ids => { const os = ids.map(objOf).filter(Boolean); const x0 = Math.min(...os.map(o => o.x)), y0 = Math.min(...os.map(o => o.y)), x1 = Math.max(...os.map(o => o.x + o.w)), y1 = Math.max(...os.map(o => o.y + o.h)); return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; };
+        const overlay = h('div', { class: 'chlay' }); stage.append(overlay);
+        const send = (key, val) => { if (CWP.canAnswer && !CWP.canAnswer('q', key)) return false; if (live.sendResp) live.sendResp(sid, 'q:' + key, val, 'pick'); return true; };
+        const place = (el, b, pad) => { el.style.left = (b.x - pad) + 'px'; el.style.top = (b.y - pad) + 'px'; el.style.width = (b.w + 2 * pad) + 'px'; el.style.height = (b.h + 2 * pad) + 'px'; return el; };
+        let pop = null; const closeP = () => { if (pop) { pop.remove(); pop = null; } };
+        function draw() {
+            overlay.innerHTML = ''; closeP();
+            if (CH.kind === 'pick') {
+                const rv = CH.revealed(runner), my = mine['1'];
+                CH.opts.forEach(op => {
+                    const b = box(op.ids), isMine = my === op.label;
+                    const mv = rv && (((slide.trig || []).find(t => t.id === op.trig) || {}).effects || []).find(e => e.fx === 'move');          // the right answer has moved: the ring goes with it
+                    if (mv) { b.x += mv.dx * W; b.y += mv.dy * H; }
+                    if (!rv && !isMine) return;
+                    const cls = rv ? (op.ok ? 'ok' : (isMine ? 'bad' : '')) : 'mine'; if (!cls) return;
+                    const r = place(h('div', { class: 'chring ' + cls }), b, 10); if (rv) r.append(h('i', { class: 'chbadge' }, op.ok ? '✔' : '✘')); overlay.append(r);
+                });
+                const nn = !!(rv && !my); if (CWP.chNote !== nn) { CWP.chNote = nn; CWP.emit('chnote'); }
+            } else {
+                CH.items.forEach((it, i) => {
+                    const n = String(i + 1), my = mine[n], rv = CH.revealed(runner, it), SZ = 46, cx = it.x + it.w / 2, cy = it.y + it.h / 2, b = { x: cx - SZ / 2, y: cy - SZ / 2, w: SZ, h: SZ };
+                    const eo = stage.querySelector('[data-id="' + it.id + '"]');          // the letter box of the page: one size, letter in the middle of the white square
+                    if (eo) { eo.style.left = b.x + 'px'; eo.style.top = b.y + 'px'; eo.style.width = SZ + 'px'; eo.style.height = SZ + 'px'; eo.style.display = 'flex'; eo.style.alignItems = 'center'; eo.style.justifyContent = 'center'; eo.style.background = '#fff'; eo.style.borderRadius = '10px'; eo.style.textAlign = 'center'; Array.from(eo.querySelectorAll('p')).forEach(p => { p.style.margin = '0'; p.style.textAlign = 'center'; p.style.textIndent = '0'; }); }
+                    if (rv) { if (my) overlay.append(place(h('div', { class: 'chmark ' + (my === it.letter ? 'ok' : 'bad') }, (my === it.letter ? '✔' : '✘') + ' ' + my), { x: b.x + SZ + 6, y: b.y, w: 90, h: SZ }, 0)); return; }
+                    const sp = place(h('button', { class: 'chspot' + (my ? ' has' : '') }, my || '？'), b, 0);
+                    sp.onclick = ev => {
+                        ev.stopPropagation(); closeP();
+                        pop = h('div', { class: 'chpop' }, CH.letters.map(L => h('button', { class: L === my ? 'on' : '', onclick: e2 => { e2.stopPropagation(); mine[n] = L; chSave(); send(n, L); draw(); } }, L)));
+                        pop.style.left = Math.max(4, Math.min(b.x - 20, 1280 - 440)) + 'px'; pop.style.top = (b.y + b.h + 6) + 'px'; overlay.append(pop);
+                    };
+                    overlay.append(sp);
+                });
+            }
+        }
+        if (CH.kind === 'pick') stage.addEventListener('click', ev => {
+            if (CH.revealed(runner)) return;
+            const o = ev.target.closest && ev.target.closest('[data-id]'); if (!o) return;
+            const op = CH.opts.find(x => x.ids.includes(o.dataset.id)); if (!op) return;
+            ev.stopPropagation(); mine['1'] = op.label; chSave(); send('1', op.label); draw();
+        });
+        stage.addEventListener('click', () => closeP());
+        draw();
+        let sig = '';
+        return setInterval(() => { const s2 = runner.k + ':' + runner.fired.join(','); if (s2 !== sig) { sig = s2; draw(); } }, 400);
+    }
+
     // ---- free slide
     function freeView(slide, opts) {
         const stage = CW.makeStage(project, slide, Object.assign({ mode: 'player', resolve }, opts || {}));
         stage.style.transform = `scale(${SC})`; stage.style.transformOrigin = '0 0';
         const holder = h('div', { class: 'slideview' + (opts && opts.overlay ? ' overlay' : '') }, stage);
         setTimeout(() => { $$('img[data-once]', stage).forEach(im => CW.playOnce(im)); CW.runFx(stage); }, 0);          // the cover animation starts now (and again whenever this page is shown again)
+        if (!embed && !MIRROR && !(opts && opts.overlay)) CW.walkObjs(slide.objects || [], o => { if (!o.bgm || o.keep) return; const a = stage.querySelector('.o[data-id="' + o.id + '"] audio'); if (a) { a.volume = o.vol || .15; a.loop = true; a.play().catch(() => { /* the browser wants a click first */ }); } });          // 背景音：进页自动小声播放，没有图标和播放条，翻页即停
         if (slide.sound && !embed && !MIRROR && !(opts && opts.overlay)) { try { const a = new Audio(resolve(slide.sound)); a.play().catch(() => { /* the browser wants a click first */ }); } catch (e) { /* no sound */ } }          // the sound of the PowerPoint slide transition
-        const runner = new CW.AnimRunner(stage, slide, W, H);
+        const cover = COVER && CW.coverEligible(slide), sel = STUDENT && !MIRROR && !!slide.selfClick;
+        const runner = new CW.AnimRunner(stage, cover ? CW.withoutCover(slide) : slide, W, H);
+        const groups = [];
+        const textBox = p => { const rg = document.createRange(); rg.selectNodeContents(p); const rr = rg.getBoundingClientRect(), pr = p.getBoundingClientRect(), k = (pr.width / (p.offsetWidth || 1)) || 1; return { x: (rr.left - pr.left) / k, w: rr.width / k }; };
+        const paint = () => groups.forEach((g, i) => g.ps.forEach((p, pi) => {
+            p.classList.toggle('cwcov', !g.open); if (g.open) { p.style.backgroundImage = ''; p._scr = ''; return; } if (!p.offsetWidth) return;
+            const tb = textBox(p), key = p.offsetWidth + 'x' + p.offsetHeight + ':' + Math.round(tb.x) + ':' + Math.round(tb.w); if (p._scr === key || tb.w < 2) return; p._scr = key;
+            const pad = Math.max(10, p.offsetHeight * .3), bw = Math.round(tb.w + pad * 2), bh = Math.round(p.offsetHeight * .98);
+            p.style.backgroundImage = scribbleUri(bw, bh, PEN[i % PEN.length], i * 13 + pi + 1); p.style.backgroundSize = bw + 'px ' + bh + 'px'; p.style.backgroundPosition = Math.round(tb.x - pad) + 'px 50%';
+        }));
+        // 挡条按“第几段”挂在文字上；在网页上改过字以后段落元素是新的，要重新认一遍（recover）
+        const findCovers = () => {
+            const open = groups.map(g => g.open); groups.length = 0;
+            slide.anim.filter(e => e.para && e.cls === 'in').forEach(e => {
+                const root = stage.querySelector('[data-id="' + e.obj + '"]'), tx = root && root.querySelector('.tx');
+                const ps = tx ? Array.from(tx.children).filter(c => c.tagName === 'P').slice(e.para[0], e.para[1] + 1) : [];
+                if (ps.length) groups.push({ ps, open: false });
+            });
+            const boxes = new Set(); groups.forEach(g => { const tx = g.ps[0] && g.ps[0].parentNode; if (tx) boxes.add(tx); });          // the lines without an effect start uncovered, but a click can cover them too
+            boxes.forEach(tx => Array.from(tx.children).filter(c => c.tagName === 'P' && c.textContent.trim() && !groups.some(g => g.ps.includes(c))).forEach(c => groups.push({ ps: [c], open: true, extra: true })));
+            open.forEach((v, i) => { if (groups[i]) groups[i].open = v; });
+        };
+        if (cover) {
+            findCovers();
+            paint(); setTimeout(paint, 250); if (document.fonts && document.fonts.ready) document.fonts.ready.then(paint);
+            stage.addEventListener('click', ev => {
+                if (STUDENT && !sel) return;
+                const p = ev.target.closest && ev.target.closest('p'); if (!p || (p.parentNode && p.parentNode.isContentEditable)) return;
+                const g = groups.find(x => x.ps.includes(p)); if (!g) return;
+                ev.stopImmediatePropagation(); g.open = !g.open; paint(); if (ROLE === 'teacher') post();
+            });
+        }
+        if (sel) stage.addEventListener('click', ev => { if (ev.defaultPrevented || runner.trigs.length) return; const g = groups.find(x => !x.open); if (g) { g.open = true; paint(); } else runner.next(); });
+        runner.resolve = resolve; runner.live = !STUDENT || sel; runner.onFire = () => { if (ROLE === 'teacher') post(); };          // click-triggered effects: the teacher's click goes to the students, who only watch
+        if (embed || MIRROR) runner.resolve = null;
+        let chTimer = null;
+        if (STUDENT && !MIRROR && slide.choice) chTimer = choiceUI(stage, slide, runner);
         let audio = null;
         const interactive = slide.objects.some(o => o.quiz || o.cloze);
         if (STUDENT && !MIRROR && interactive && stage._scwin) stage._scwin.classList.add('free');
         // video: the teacher's play / pause / seek goes to the students
         const vids = $$('video', stage);
-        if (STUDENT) vids.forEach(v => { v.controls = false; v.preload = 'metadata'; });
+        if (STUDENT) vids.forEach(v => { v.controls = false; v.preload = 'metadata'; v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); });
         else if (ROLE === 'teacher') vids.forEach(v => {
             const id = v.closest('.o').dataset.id; let last = 0;
-            const send = f => { const n = Date.now(); if (!f && n - last < 2000) return; last = n; videoSync = { id, p: !v.paused, t: +v.currentTime.toFixed(2), r: v.playbackRate, ts: n }; post(); };
+            const send = f => { const n = Date.now(); if (!f && n - last < 2000) return; last = n; videoSync = { id, p: !v.paused, t: +v.currentTime.toFixed(2), r: v.playbackRate, ts: n }; const bx = v.closest('.o'); if (bx.classList.contains('vpop')) videoSync.vis = bx.classList.contains('open'); post(); };
             ['play', 'pause', 'seeked', 'ratechange', 'ended'].forEach(ev => v.addEventListener(ev, () => send(true)));
             v.addEventListener('timeupdate', () => { if (!v.paused) send(false); });
+        });
+        // 弹窗视频（o.pop = 喇叭图标的 id）：点图标弹出并播放，点 × 或再点图标收起；老师的操作同步给学生
+        CW.walkObjs(slide.objects || [], o => {
+            if (o.kind !== 'video' || !o.pop) return;
+            const box = stage.querySelector('.o[data-id="' + o.id + '"]'), icon = stage.querySelector('[data-id="' + o.pop + '"]');
+            const v = box && box.querySelector('video'); if (!v || !icon) return;
+            box.classList.add('vpop');
+            if (MIRROR || (STUDENT && LIVE)) return;
+            const tell = open => { if (ROLE === 'teacher') { videoSync = { id: o.id, p: open, t: +v.currentTime.toFixed(2), r: v.playbackRate, ts: Date.now(), vis: open }; post(); } };
+            const set = open => {
+                box.classList.toggle('open', open);
+                if (open) { v.currentTime = 0; v.play().catch(() => { }); } else v.pause();
+                tell(open);
+            };
+            box.append(h('button', { class: 'vpx', title: '关闭', onclick: e => { e.stopPropagation(); set(false); } }, '×'));
+            icon.style.cursor = 'pointer';
+            icon.addEventListener('click', e => { e.stopPropagation(); set(!box.classList.contains('open')); });
         });
         stage.addEventListener('click', e => {
             const t = e.target;
@@ -270,7 +427,7 @@
             const cz = t.closest('.cz');
             if (cz) { e.stopPropagation(); clozeClick(cz, e); return; }
             const au = t.closest('.o-audio');
-            if (au) { e.stopPropagation(); const ao = (CW.findObj(slide.objects, au.dataset.id) || {}).obj; toggleAudio($('audio', au), '', au.dataset.id); return; }
+            if (au) { e.stopPropagation(); const ao = (CW.findObj(slide.objects, au.dataset.id) || {}).obj; if (ao && ao.tap) { const a = $('audio', au); a.currentTime = 0; a.play().catch(() => {}); if (ROLE === 'teacher') { tapSync = { id: au.dataset.id, ts: Date.now() }; post(); } return; } toggleAudio($('audio', au), '', au.dataset.id); return; }
             if (t.closest('.o-video video') && t.closest('video').controls) { e.stopPropagation(); return; }
             const go = t.closest('[data-go]');
             if (go) { e.stopPropagation(); const k = slides.findIndex(s => s.id === go.dataset.go); if (k >= 0) goTo(k); return; }
@@ -326,7 +483,7 @@
             if (sp.classList.contains('ok') || sp.dataset.locked) return;
             if (STUDENT && CWP.canAnswer && !CWP.canAnswer('c', host.dataset.id + ':' + i)) return;
             const kid = 'c:' + host.dataset.id + ':' + i;
-            const fill = (txt, cls) => { sp.textContent = txt; sp.classList.remove('ok', 'bad', 'sel'); if (cls) sp.classList.add(cls); if (txt && txt !== sp._raw) sp.dataset.v = txt; else delete sp.dataset.v; if (STUDENT && live.sendResp && txt && txt !== sp._raw) live.sendResp(slide.id, kid, txt, 'cloze'); };
+            const fill = (txt, cls) => { sp.textContent = txt; sp.classList.remove('ok', 'bad', 'sel'); if (cls) sp.classList.add(cls); if (txt && txt !== sp._raw) sp.dataset.v = txt; else delete sp.dataset.v; if (STUDENT && live.sendResp && txt && txt !== sp._raw) live.sendResp(slide.id, kid, txt, 'cloze'); if (cfg.cover) markCovers(); };
             const setAns = v => { if (STUDENT) return; (CZ.ans[slide.id] = CZ.ans[slide.id] || {})[kid] = v; saveCz(); };     // the teacher's pick = the right answer
             if (!bank.length) {
                 if (sp.querySelector('input')) return;
@@ -343,6 +500,7 @@
                 onclick: ev => {
                     ev.stopPropagation(); closePop();
                     setAns({ k: b.k, t: b.t }); fill(b.t, 'sel');
+                    if (!STUDENT) { const a = String(ans[i] || ''); CWP.emit('czpick', { key: kid, right: !!a && (String(b.k).toLowerCase() === a.toLowerCase() || b.t === a) }); }
                 },
             }, h('b', null, b.k), ' ' + b.t)));
             document.body.append(pop);
@@ -354,15 +512,18 @@
         }
         if (PRES) setTimeout(() => {
             const sa = czAnswers(slide);
-            $$('.cz', stage).forEach(sp => { const host = sp.closest('.o'), a = sa['c:' + host.dataset.id + ':' + sp.dataset.i]; if (a && a.t) { if (!sp._raw) sp._raw = sp.textContent; sp.textContent = a.t; sp.classList.add('sel'); } });
+            $$('.cz', stage).forEach(sp => { const host = sp.closest('.o'), a = sa['c:' + host.dataset.id + ':' + sp.dataset.i]; if (((CW.findObj(slide.objects, host.dataset.id) || {}).obj || { cloze: {} }).cloze.cover) return; if (a && a.t) { if (!sp._raw) sp._raw = sp.textContent; sp.textContent = a.t; sp.classList.add('sel'); } });
         }, 0);
         if (ROLE === 'teacher' && stage._scwin) { let st = 0; stage._scwin.addEventListener('scroll', () => { clearTimeout(st); st = setTimeout(post, 120); }); }
         return {
             el: holder, runner,
+            recover() { if (!cover) return; findCovers(); paint(); setTimeout(paint, 250); },
             sync(st) {
                 if (!st || st.k == null) return;
                 if (st.k > runner.k) { let n = 0; while (runner.k < st.k && n++ < 50) runner.next(); }
-                else if (st.k < runner.k) runner.reset(st.k, false);
+                else if (st.k < runner.k && !sel) runner.reset(st.k, false);
+                if (st.tr) { if (!sel && runner.fired.some(id => !st.tr.includes(id))) runner.reset(runner.k, false); st.tr.forEach(id => runner.fire(id)); }
+                if (st.cv && groups.length) { st.cv.forEach((v, i) => { if (groups[i]) groups[i].open = sel ? (groups[i].open || !!v) : !!v; }); paint(); }
                 if (st.rv && !stage.dataset.revealed) revealNow(st.rvd || null);
                 else if (!st.rv && stage.dataset.revealed) this.reset();
                 const w = stage._scwin;
@@ -371,16 +532,17 @@
             relayout() { CW.relayoutScroll(stage, slide, false); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => CW.relayoutScroll(stage, slide, false)); },
             scrollBy(dir) { const w = stage._scwin; if (!w || w.scrollHeight <= w.clientHeight + 2) return false; w.scrollBy({ top: dir * 160, behavior: 'smooth' }); return true; },
             quizReveal(data) { if (data === undefined && CWP.quizData) { data = CWP.quizData(slide); CWP.rvd = data; } revealNow(data); }, hasQuiz: slide.objects.some(o => o.quiz), slide,
-            reset() { const had = stage.dataset.revealed; delete stage.dataset.revealed; CWP.rvd = null; $$('.qframe', stage).forEach(x => x.remove()); $$('.cz', stage).forEach(x => { if (x._raw) x.textContent = x._raw; x.classList.remove('ok', 'bad', 'sel'); }); if (had && ROLE === 'teacher') post(); },
-            destroy() { closePop(); if (CZ.rv && CZ.rv.slide === slide.id) CZ.rv = null; $$('audio,video', holder).forEach(m => m.pause()); hideBar(); videoSync = null; },
-            next() { return runner.next(); }, prev() { return runner.prev(); },
-            finish() { runner.finish(); },
-            state: () => { const w = stage._scwin; return { k: runner.k, total: runner.total, rv: !!stage.dataset.revealed, sc: w && w.scrollHeight > w.clientHeight ? +(w.scrollTop / (w.scrollHeight - w.clientHeight)).toFixed(4) : null }; },
+            reset() { const had = stage.dataset.revealed; delete stage.dataset.revealed; CWP.rvd = null; $$('.qframe', stage).forEach(x => x.remove()); $$('.cz', stage).forEach(x => { if (x._raw) x.textContent = x._raw; x.classList.remove('ok', 'bad', 'sel', 'miss'); }); $$('.czmine', stage).forEach(x => x.remove()); if (had && ROLE === 'teacher') post(); },
+            destroy() { if (CWP.chNote) { CWP.chNote = false; CWP.emit('chnote'); } clearInterval(chTimer); closePop(); if (CZ.rv && CZ.rv.slide === slide.id) CZ.rv = null; $$('audio,video', holder).forEach(m => m.pause()); hideBar(); videoSync = null; tapSync = null; hearOff(); },
+            next() { const g = groups.find(x => !x.open); if (g) { g.open = true; paint(); return true; } return runner.next(); },
+            prev() { const g = groups.slice().reverse().find(x => x.open && !x.extra); if (g) { g.open = false; paint(); return true; } return runner.prev(); },
+            finish() { groups.forEach(g => { g.open = true; }); paint(); runner.finish(); },
+            state: () => { const w = stage._scwin; return { cv: groups.map(g => g.open ? 1 : 0), k: runner.k, tr: runner.fired.slice(), total: runner.total, rv: !!stage.dataset.revealed, sc: w && w.scrollHeight > w.clientHeight ? +(w.scrollTop / (w.scrollHeight - w.clientHeight)).toFixed(4) : null }; },
         };
     }
 
     // ---- audio bar (slides up from the bottom, can be collapsed)
-    let barAudio = null, barEl = null;
+    let barAudio = null, barEl = null, barHid = false;
     function toggleAudio(a, icon, id) {
         if (!a) return;
         showBar(a, icon, id);
@@ -388,17 +550,19 @@
     }
     function ensureBar() {
         if (barEl) return barEl;
-        const play = h('button', { class: 'play' }, '▶');
+        const PLAY = '<svg viewBox="0 0 24 24" width="1em" height="1em"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>', PAUSE = '<svg viewBox="0 0 24 24" width="1em" height="1em"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z" fill="currentColor"/></svg>';
+        const play = h('button', { class: 'play' }); play.innerHTML = PLAY;
         const range = h('input', { type: 'range', min: 0, max: 1000, value: 0 });
         const t1 = h('span', null, '0:00'), t2 = h('span', null, '0:00');
-        const speed = h('select', null, [0.75, 0.9, 1, 1.15].map(v => h('option', { value: v, selected: v === 1 }, v + '×')));
+        const SP = [0.75, 0.9, 1, 1.15]; let spi = 2;
+        const speed = h('button', { class: 'btn sm spd', title: '播放速度' }, '1×'); Object.defineProperty(speed, 'value', { get: () => SP[spi], set: v => { const k = SP.indexOf(+v); if (k >= 0) { spi = k; speed.textContent = SP[k] + '×'; } } });
         barEl = h('div', { class: 'pbar' }, play, h('div', { class: 'bar' }, range, h('div', { class: 'tm' }, t1, t2)), speed,
-            h('button', { class: 'btn sm', onclick: () => { if (barAudio) { barAudio.currentTime = 0; barAudio.play(); } } }, '↺'),
-            h('button', { class: 'btn sm', title: '收起播放条', onclick: () => barEl.classList.remove('show') }, '⌄'));
-        barEl._ = { play, range, t1, t2, speed };
+            h('button', { class: 'btn sm rpl', title: '从头播放', onclick: () => { if (barAudio) { barAudio.currentTime = 0; barAudio.play(); } } }, '⟲'),
+            h('button', { class: 'btn sm hid', title: '收起播放条', onclick: () => { barEl.classList.remove('show'); barHid = true; audioPost(true); } }, '⌄'));
+        barEl._ = { play, range, t1, t2, speed, PLAY, PAUSE };
         play.onclick = () => { if (barAudio) { barAudio.paused ? barAudio.play() : barAudio.pause(); } };
         range.oninput = () => { if (barAudio && barAudio.duration) barAudio.currentTime = barAudio.duration * range.value / 1000; };
-        speed.onchange = () => { if (barAudio) { barAudio.playbackRate = +speed.value; audioPost(true); } };
+        speed.onclick = () => { spi = (spi + 1) % SP.length; speed.textContent = SP[spi] + '×'; if (barAudio) { barAudio.playbackRate = SP[spi]; audioPost(true); } };
         $('#app').append(barEl);
         return barEl;
     }
@@ -407,10 +571,10 @@
     function audioPost(force) {
         if (!barAudio) return;
         const now = Date.now(); if (!force && now - lastAuPost < 2000) return; lastAuPost = now;
-        audioSync = { id: barAudioId, p: !barAudio.paused, t: +barAudio.currentTime.toFixed(2), r: barAudio.playbackRate, ts: now }; post();
+        audioSync = { id: barAudioId, p: !barAudio.paused, t: +barAudio.currentTime.toFixed(2), r: barAudio.playbackRate, ts: now, hid: barHid ? 1 : 0 }; post();
     }
-    function showBar(a, icon, id) {
-        const b = ensureBar();
+    function showBar(a, icon, id, hid) {
+        const b = ensureBar(); if (hid === undefined) barHid = false; else barHid = !!hid;
         barAudioId = id || barAudioId;
         b._.play.style.backgroundImage = icon ? 'url("' + icon + '")' : '';
         b._.play.classList.toggle('ico', !!icon);
@@ -419,21 +583,22 @@
             barAudio = a;
             a.ontimeupdate = () => { b._.range.value = a.duration ? a.currentTime / a.duration * 1000 : 0; b._.t1.textContent = fmt(a.currentTime); b._.t2.textContent = fmt(a.duration); if (!a.paused) audioPost(false); };
             a.onseeked = () => audioPost(true);
-            a.onplay = () => { b._.play.textContent = '⏸'; b._.play.classList.add('playing'); audioPost(true); };
-            a.onpause = () => { b._.play.textContent = '▶'; b._.play.classList.remove('playing'); audioPost(true); };
+            a.onplay = () => { b._.play.innerHTML = b._.PAUSE; b._.play.classList.add('playing'); audioPost(true); };
+            a.onpause = () => { b._.play.innerHTML = b._.PLAY; b._.play.classList.remove('playing'); audioPost(true); };
             a.onloadedmetadata = () => { b._.t2.textContent = fmt(a.duration); };
         }
-        requestAnimationFrame(() => b.classList.add('show'));
+        requestAnimationFrame(() => b.classList.toggle('show', !barHid));
     }
     function hideBar() { if (barEl) barEl.classList.remove('show'); if (barAudio) { barAudio.onpause = null; barAudio.pause(); barAudio = null; } audioSync = null; }
     function applyVideo(vd) {
         if (!vd) return;
         const v = $('.o[data-id="' + vd.id + '"] video'); if (!v) return;
+        const vbox = v.closest('.o'); if (vd.vis !== undefined && vbox.classList.contains('vpop')) vbox.classList.toggle('open', !!vd.vis);
         const go = () => {
             const want = vd.p ? vd.t + Math.max(0, Math.min(5, (Date.now() - vd.ts) / 1000)) * (vd.r || 1) : vd.t;
             if (Math.abs(v.currentTime - want) > 1.2) { try { v.currentTime = want; } catch (e) { /* ignore */ } }
             v.playbackRate = vd.r || 1;
-            if (vd.p && v.paused) v.play().catch(() => { v.muted = true; v.play().catch(() => { }); });
+            if (vd.p && v.paused) v.play().catch(() => { v.muted = true; v.play().catch(() => { }); hearBtn(() => { v.muted = false; v.play().catch(() => { }); }); });
             else if (!vd.p && !v.paused) v.pause();
         };
         if (v.readyState < 1) { v.addEventListener('loadedmetadata', go, { once: true }); v.load(); } else go();
@@ -441,15 +606,30 @@
     function applyAudio(au) {
         if (!au) { if (barAudio) hideBar(); return; }
         const a = $('.o[data-id="' + au.id + '"] audio'); if (!a) return;
-        showBar(a, '', au.id);
+        showBar(a, '', au.id, au.hid);
         const go = () => {
             const want = au.p ? au.t + Math.max(0, Math.min(5, (Date.now() - au.ts) / 1000)) * (au.r || 1) : au.t;
             if (Math.abs(a.currentTime - want) > 1.2) { try { a.currentTime = want; } catch (e) { /* ignore */ } }
             a.playbackRate = au.r || 1;
-            if (au.p && a.paused) a.play().catch(() => { });
+            if (au.p && a.paused) a.play().then(hearOff).catch(() => hearBtn(() => a.play().catch(() => { })));
             else if (!au.p && !a.paused) a.pause();
         };
         if (a.readyState < 1) { a.preload = 'metadata'; a.addEventListener('loadedmetadata', go, { once: true }); a.load(); } else go();
+    }
+
+    // ---- 学生端出声
+    const SILENT = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==';
+    const SA = new Audio(); let saOk = false, tapSeen = null, tapFirst = true;
+    function hearOff() { const b = document.getElementById('cwhear'); if (b) b.remove(); }
+    function hearBtn(go) { hearOff(); document.body.append(h('button', { id: 'cwhear', onclick: e => { e.stopPropagation(); hearOff(); go(); } }, '🔊 点这里听声音 · Chạm để nghe')); }
+    if (STUDENT && !MIRROR) document.addEventListener('pointerdown', () => { if (saOk) return; saOk = true; SA.src = SILENT; SA.play().catch(() => { saOk = false; }); }, true);
+    function applyTap(tp) {
+        const first = tapFirst; tapFirst = false;
+        if (!tp || tp.ts === tapSeen) return; tapSeen = tp.ts; if (first) return;          // 刚进课堂时，之前点过的那一下不补播
+        const a = $('.o[data-id="' + tp.id + '"] audio'); if (!a) return;
+        const src = a.currentSrc || a.src; if (!src) return;
+        const go = () => { SA.src = src; SA.play().then(() => { saOk = true; hearOff(); }).catch(() => hearBtn(go)); };
+        go();
     }
 
     // ---- flashcards
@@ -498,6 +678,12 @@
         function flip() { flipped = !flipped; const c = $('.fcard', root); if (c) c.classList.toggle('flip', flipped); post(); }
         function nextCard() { if (view.next()) return; goTo(S.i + 1); }
         function prevCard() { if (view.prev()) return; goTo(S.i - 1, true); }
+        // right (points + next card) / wrong (turn the card over): everybody sees the buttons, only the teacher can press them
+        function judgeBar() {
+            const ok = h('button', { class: 'jok', onclick: () => { if (STUDENT) return; CWP.emit('judge', { ok: 1 }); if (view.next()) { post(); } else goTo(S.i + 1); CWP.emit('advance'); } }, '✔ 对');
+            const no = h('button', { class: 'jno', onclick: () => { if (STUDENT) return; if (!flipped) flip(); } }, '✘ 错');
+            return h('div', { class: 'jb' }, no, ok);
+        }
         function draw() {
             root.innerHTML = '';
             if (!words.length) { root.append(h('div', { class: 'fempty' }, '这一页的闪卡还没有词语。')); return; }
@@ -516,7 +702,7 @@
                 const sc = h('div', { class: 'fcard sent' + (flipped ? ' flip' : ''), onclick: flip }, h('div', { class: 'sbody', style: { '--sz': sz + 'rem' } }, h('div', { class: 'shan', html: lines }), h('div', { class: 'sre', html: '<div class="py">' + esc(w.py || '') + '</div><div class="vi">' + esc(w.vi || '') + '</div>' })));
                 root.style.setProperty('--fz', cfg.size);
                 const scorner = h('div', { class: 'corner' }, spkBtn(String(w.han).replace(/[|｜]/g, '')));
-                root.append(tools, h('div', { class: 'fstage' }, h('button', { class: 'fnav', onclick: prevCard, title: '上一张 ←' }, '‹'), h('div', { class: 'fwrap' }, sc, scorner), h('button', { class: 'fnav', onclick: nextCard, title: '下一张 →' }, '›')));
+                root.append(tools, h('div', { class: 'fstage' }, h('button', { class: 'fnav', onclick: prevCard, title: '上一张 ←' }, '‹'), h('div', { class: 'fwrap' }, sc, scorner), h('button', { class: 'fnav', onclick: nextCard, title: '下一张 →' }, '›')), judgeBar());
                 return;
             }
             const front = h('div', { class: 'fface front', html: faceHtml(w, 'front') });
@@ -525,7 +711,7 @@
             root.style.setProperty('--fz', cfg.size);
             const card = h('div', { class: 'fcard' + (flipped ? ' flip' : ''), onclick: flip }, h('div', { class: 'in' }, front, back));
             if (showSet) root.append(h('div', { class: 'fsetwrap' }, settingsBox()));
-            root.append(tools, h('div', { class: 'fstage' }, h('button', { class: 'fnav', onclick: prevCard, title: '上一张 ←' }, '‹'), h('div', { class: 'fwrap' }, card, corner), h('button', { class: 'fnav', onclick: nextCard, title: '下一张 →' }, '›')));
+            root.append(tools, h('div', { class: 'fstage' }, h('button', { class: 'fnav', onclick: prevCard, title: '上一张 ←' }, '‹'), h('div', { class: 'fwrap' }, card, corner), h('button', { class: 'fnav', onclick: nextCard, title: '下一张 →' }, '›')), judgeBar());
         }
         draw();
         const view = {
@@ -621,7 +807,31 @@
             sec.items.forEach(i => o.append(h('button', { class: 'oi', 'data-i': i, onclick: () => goTo(i) }, h('span', { class: 'ic' }, { flash: '🃏', dialog: '💬' }[slides[i].type] || '▫️'), slideLabel(slides[i], i), h('small', null, i + 1))));
         });
     }
-    function render(opts) {
+    // 动态背景：整课只有一个视频，放在内容层下面，铺满当前页的舞台；换页时不重载，所以不闪
+    let bgVid = null, bgVidFor = null;
+    function syncBgVideo(root) {
+        const st = root.querySelector('.cw-stage'), bg = st && st.querySelector('.cw-bg[data-bgv]');
+        if (!bg) { if (bgVid) bgVid.style.display = 'none'; bgVidFor = null; return; }
+        if (!bgVid) {
+            bgVid = document.createElement('video'); bgVid.muted = true; bgVid.loop = true; bgVid.autoplay = true; bgVid.playsInline = true; bgVid.preload = 'auto';
+            bgVid.style.cssText = 'position:fixed;z-index:1;object-fit:fill;pointer-events:none;';
+            const vw = document.getElementById('view'); vw.parentNode.insertBefore(bgVid, vw);          // 和内容层同一个父级、紧挨在它下面
+            
+        }
+        if (bgVidFor !== bg.dataset.bgv) {
+            bgVidFor = bg.dataset.bgv; bgVid.src = bgVidFor;
+            bgVid.addEventListener('loadedmetadata', () => { try { bgVid.currentTime = (Date.now() / 1000) % (bgVid.duration || 12); } catch (e) { /* ignore */ } bgVid.play().catch(() => {}); }, { once: true });
+        }
+        bgVid.style.display = ''; placeBgVid(st); requestAnimationFrame(() => placeBgVid(st)); setTimeout(() => placeBgVid(st), 250); setTimeout(() => placeBgVid(st), 900);          // 舞台的缩放稍后才定下来
+        if (bgVid.paused) bgVid.play().catch(() => {});
+    }
+    function placeBgVid(st) {
+        // 视频和当前页的舞台用同一套尺寸和缩放（不靠量坐标），舞台缩放变了就跟着变
+        const sync = () => { const c = st.style; Object.assign(bgVid.style, { position: 'absolute', left: (c.left || '0px'), top: (c.top || '0px'), width: c.width, height: c.height, transform: c.transform, transformOrigin: c.transformOrigin || '0 0', margin: c.margin });
+        };          // 视频是整幅竹林（没有窗口形状），窗口滑入淡入时底下就是竹林
+        sync(); if (bgVid._mo) bgVid._mo.disconnect(); bgVid._mo = new MutationObserver(sync); bgVid._mo.observe(st, { attributes: true, attributeFilter: ['style'] });
+        const app = document.getElementById('app'); if (app) app.style.background = '#eef2de';
+    }    function render(opts) {
         opts = opts || {};
         const s = slides[S.i];
         if (cur && cur.destroy) cur.destroy();
@@ -645,27 +855,195 @@
             document.body.classList.add('freemode'); document.body.classList.remove('compmode');
             if (opts.fromEnd) cur.finish();
         }
-        document.body.classList.toggle('hasvid', (s.objects || []).some(o => o.kind === 'video'));          // a video page: the courseware's bar steps aside, so the video's own bar can be used
+        syncBgVideo(root); layoutFxPlay(root, s);
+        document.body.classList.toggle('selfclick', STUDENT && !MIRROR && !!(s.selfClick || s.choice)); document.body.classList.toggle('hasvid', (s.objects || []).some(o => o.kind === 'video'));          // a video page: the courseware's bar steps aside, so the video's own bar can be used
         $('#crumb').innerHTML = (s.section ? `<b>${esc(s.section)}</b> · ` : '') + esc(slideLabel(s, S.i));
         $('#pos').textContent = (S.i + 1) + ' / ' + slides.length;
         $('#progress i').style.width = (S.i / Math.max(1, slides.length - 1) * 100) + '%';
-        $('#prev').disabled = S.i === 0; $('#next').disabled = S.i === slides.length - 1;
+        $('#prev').disabled = !PRES && S.i === 0; $('#next').disabled = !PRES && S.i === slides.length - 1;          // 老师端这里是按步走，首末页上可能还有步骤
         $$('#outline .oi').forEach(b => b.classList.toggle('cur', +b.dataset.i === S.i));
         store.set('pos', S.i);
         const dir = opts.dir || 0;
-        if (dir && olds.length && root.animate) {
-            const opt = { duration: 480, easing: 'cubic-bezier(.65,0,.25,1)', fill: 'backwards' };
-            root.animate([{ transform: 'translateY(' + (dir * 100) + '%)' }, { transform: 'translateY(0)' }], opt);
-            const a = olds.map(o => o.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(' + (-dir * 100) + '%)' }], opt));
-            setTimeout(() => olds.forEach(o => o.remove()), 500);
+        if (dir === 1 && s.morph && olds.length && root.animate && slides[opts.from]) {          // PowerPoint's Morph: what is the same on both pages stays untouched; only what changed glides / fades
+            const ps = slides[opts.from], dur = Math.max(400, (s.morph.dur || 2000)), ease = 'cubic-bezier(.45,0,.25,1)';
+            const dropId = (k, v) => k === 'id' ? undefined : v;
+            const full = o => JSON.stringify(o, dropId), body = o => JSON.stringify(Object.assign({}, o, { x: 0, y: 0, w: 0, h: 0 }), dropId);
+            const sig = o => o.kind === 'image' ? 'i|' + o.src : (o.html != null ? 't|' + String(o.html).replace(/<[^>]*>/g, '') : '');
+            const used = new Set(), pairs = [], newObjs = s.objects || [], oldObjs = ps.objects || [];
+            const take = (test) => newObjs.forEach(o => { if (pairs.some(q => q[1] === o)) return; const m = oldObjs.find(p => !used.has(p.id) && test(p, o)); if (m) { used.add(m.id); pairs.push([m, o]); } });
+            take((p, o) => p.kind === o.kind && full(p) === full(o));                                                                                    // identical: stays
+            take((p, o) => p.kind === o.kind && p.name && p.name === o.name && (o.kind !== 'image' || p.src === o.src));                              // same name: moves / changes
+            take((p, o) => sig(o) && sig(p) === sig(o));                                                                                              // same picture / text: moves
+            const stage = root.querySelector('.stage, .o') && (root.querySelector('.o').parentNode);
+            const O = { duration: dur, easing: ease }, pairedNew = new Set(pairs.map(q => q[1].id));
+            const oldEl = id => olds.map(ol => ol.querySelector('.o[data-id="' + id + '"]')).find(Boolean);
+            pairs.forEach(([p, o]) => {
+                if (full(p) === full(o)) return;                                                                                                          // nothing changes: no animation at all
+                const ne = root.querySelector('.o[data-id="' + o.id + '"]'), oe = oldEl(p.id); if (!ne || !oe) return;
+                const a = oe.getBoundingClientRect(), b = ne.getBoundingClientRect();
+                if (b.width && b.height && (Math.abs(a.left - b.left) > 1 || Math.abs(a.top - b.top) > 1 || Math.abs(a.width - b.width) > 1 || Math.abs(a.height - b.height) > 1)) {
+                    const base = getComputedStyle(ne).transform, bt = base && base !== 'none' ? base + ' ' : '';
+                    ne.style.transformOrigin = '0 0';
+                    ne.animate([{ transform: 'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top) + 'px) scale(' + (a.width / b.width) + ',' + (a.height / b.height) + ') ' + bt }, { transform: bt || 'none' }], Object.assign({ fill: 'backwards' }, O));
+                }
+                if (body(p) !== body(o)) { ne.animate([{ opacity: 0 }, { opacity: 1 }], Object.assign({ fill: 'backwards' }, O)); const c = oe.cloneNode(true); ne.parentNode.insertBefore(c, ne); c.animate([{ opacity: 1 }, { opacity: 0 }], Object.assign({ fill: 'forwards' }, O)); setTimeout(() => c.remove(), dur + 50); }   // content changed: old fades out under the new
+            });
+            newObjs.forEach(o => { if (pairedNew.has(o.id)) return; const e = root.querySelector('.o[data-id="' + o.id + '"]'); if (e) e.animate([{ opacity: 0 }, { opacity: 1 }], Object.assign({ fill: 'backwards' }, O)); });          // new things fade in
+            oldObjs.forEach(p => { if (used.has(p.id)) return; const oe = oldEl(p.id); const first = root.querySelector('.o'); if (!oe || !first) return; const c = oe.cloneNode(true); first.parentNode.insertBefore(c, first); c.animate([{ opacity: 1 }, { opacity: 0 }], Object.assign({ fill: 'forwards' }, O)); setTimeout(() => c.remove(), dur + 50); });          // things that go away fade out
+            olds.forEach(o => o.remove());
+        } else if (dir && olds.length && root.animate && project.meta.fx) {          // 参考课件的切页：背景不动，只有内容框跳
+            fxTurn(root, olds, s, slides[opts.from], dir);
+        } else if (dir && olds.length && root.animate) {
+            // soft fade + a small drift (like the reference courseware): the new page rises into place while the old one dissolves underneath
+            const T = 560, ease = 'cubic-bezier(.22,.8,.26,1)';
+            root.animate([{ opacity: 0, transform: 'translateY(' + (dir * 22) + 'px) scale(.992)' }, { opacity: 1, transform: 'none' }], { duration: T, easing: ease, fill: 'backwards' });
+            olds.forEach(o => o.animate([{ opacity: 1, transform: 'none', offset: 0 }, { opacity: 1, transform: 'none', offset: .3 }, { opacity: 0, transform: 'translateY(' + (-dir * 12) + 'px) scale(.996)', offset: 1 }], { duration: T, easing: 'ease-out', fill: 'forwards' }));
+            setTimeout(() => olds.forEach(o => o.remove()), T + 40);
         } else olds.forEach(o => o.remove());
         post();
         preload(S.i, 4);
         CWP.emit('render');
+        fxRender(opts);
+        keepMusic(s);
     }
-    function goTo(i, fromEnd) { if (i < 0 || i >= slides.length) return; const dir = i === S.i ? 0 : (i > S.i ? 1 : -1); S.i = i; render({ fromEnd, dir }); closeOutline(); }
+    // 一组主题页共用的背景音（o.bgm + o.keep）：翻到同组的页接着放，不从头来；离开这几页就停
+    let music = null;
+    function keepMusic(slide) {
+        if (embed || MIRROR) return;
+        let b = null; CW.walkObjs(slide.objects || [], o => { if (o.kind === 'audio' && o.bgm && o.keep) b = o; });
+        if (music && (!b || music.src !== b.src)) { music.a.pause(); music = null; }
+        if (!b) return;
+        if (!music) { const a = new Audio(resolve(b.src)); a.loop = true; a.volume = b.vol || .15; music = { src: b.src, a }; }
+        const go = () => { if (music && music.a.paused) music.a.play().catch(() => { document.addEventListener('pointerdown', go, { once: true }); }); };          // the browser wants a click first
+        go();
+    }
+    function goTo(i, fromEnd) { if (i < 0 || i >= slides.length) return; const dir = i === S.i ? 0 : (i > S.i ? 1 : -1), from = S.i; S.i = i; render({ fromEnd, dir, from }); closeOutline(); }
     function next() { if (cur && cur.next && cur.next()) { post(); CWP.emit('advance'); return; } if (S.i < slides.length - 1) goTo(S.i + 1); }
     function prev() { if (cur && cur.prev && cur.prev()) { post(); return; } if (S.i > 0) goTo(S.i - 1, true); }
+    /* lesson-fx */
+    let fxAc = null, fxPop = null, fxWatch = null;
+    const fxNote = (f, t, dur, type, vol, to) => { const o = fxAc.createOscillator(), g = fxAc.createGain(), at = fxAc.currentTime + t; o.type = type; o.frequency.setValueAtTime(f, at); if (to) o.frequency.exponentialRampToValueAtTime(to, at + dur); g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + .012); g.gain.exponentialRampToValueAtTime(.0001, at + dur); o.connect(g).connect(fxAc.destination); o.start(at); o.stop(at + dur + .03); };
+    function fxSound(name) {
+        if (embed || MIRROR) return;
+        try {
+            fxAc = fxAc || new AudioContext(); if (fxAc.state === 'suspended') fxAc.resume();
+            if (name === 'page') fxNote(300, 0, .16, 'sine', .07, 620);
+            else if (name === 'win') { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => fxNote(f, i * .13, .26, 'triangle', .14)); for (let i = 0; i < 220; i++) fxNote(1200 + Math.random() * 2600, .5 + Math.random() * 2.2, .03, 'square', .01); }
+        } catch (e) { /* no sound */ }
+    }
+    function fxConfetti() {
+        const cv = h('canvas', { class: 'fxconf', width: 1920, height: 1080 }), g = cv.getContext('2d');
+        const col = ['#d85a4a', '#e0b12b', '#2f8f83', '#3b6fb6', '#8a5fb0', '#f08fb0'];
+        const bits = Array.from({ length: 260 }, () => ({ x: Math.random() * 1920, y: -30 - Math.random() * 1000, vy: 3 + Math.random() * 4, a: Math.random() * 6, va: .05 + Math.random() * .15, s: 10 + Math.random() * 12, c: col[Math.random() * col.length | 0] }));
+        $('#app').append(cv);
+        const sid = slides[S.i].id;
+        const tick = () => {
+            if (!cv.isConnected || slides[S.i].id !== sid) { cv.remove(); return; }
+            g.clearRect(0, 0, 1920, 1080); let live = 0;
+            bits.forEach(b => { if (b.y > 1100) return; live++; b.y += b.vy; b.a += b.va; b.x += Math.sin(b.a) * 2; g.save(); g.translate(b.x, b.y); g.rotate(b.a); g.fillStyle = b.c; g.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2 * Math.abs(Math.cos(b.a * 1.7)) + 1); g.restore(); });
+            if (live) requestAnimationFrame(tick); else cv.remove();
+        };
+        tick();
+    }
+    // 一起听课文：播放条出现时弹出插图和下一页的问题，收起时一起消失
+    function fxListen() {
+        const s = slides[S.i]; let pic = null; CW.walkObjs(s.objects || [], o => { if (o.listenPop) pic = o; });
+        const on = !!(pic && barEl && barEl.classList.contains('show'));
+        if (!on) { if (fxPop) { fxPop.remove(); fxPop = null; } return; }
+        if (fxPop && fxPop.dataset.s === s.id) return;
+        if (fxPop) fxPop.remove();
+        let qs = [];
+        const nx = slides[S.i + 1];
+        if (nx) CW.walkObjs(nx.objects || [], o => { const m = o.kind === 'html' && /window\.__MODE="quiz"[\s\S]*?window\.__X=(\{[\s\S]*?\});window\.__FRAME/.exec(o.html || ''); if (m) try { qs = JSON.parse(m[1]).qs; } catch (e) { /* ignore */ } });
+        if (pic.qs) qs = pic.qs;          // 下一页不是选择题时（课文一），题目直接写在插图上
+        fxPop = h('div', { class: 'fxlisten' }, h('img', { src: resolve(pic.src) }), ...qs.map((q, i) => h('div', { class: 'fxq k' + (i % 6 + 1) }, h('b', null, h('span', { class: 'fxn' }, (i + 1) + '.'), ...(q.qt ? q.qt.map(k => k.z != null ? h('ruby', null, k.z, h('rt', null, k.p || '')) : document.createTextNode(k.t)) : [q.q])))));
+        fxPop.dataset.s = s.id; $('#app').append(fxPop);
+    }
+    function fxRender(opts) {
+        if (!project.meta.fx) return;
+        const st = project.meta.stations || [], box = $('#progress .fxline');
+        if (box) {
+            const pos = st.map(x => slides.findIndex(s => s.id === x.id));
+            let k = 0; pos.forEach((p, i) => { if (p >= 0 && p <= S.i) k = i; });
+            const a = pos[k], b = k + 1 < pos.length ? pos[k + 1] : slides.length - 1;
+            const frac = (k + (b > a ? Math.min(1, (S.i - a) / (b - a)) : 0)) / Math.max(1, st.length - 1);
+            const pct = Math.min(100, frac * 100);
+            box.querySelector('.done').style.width = pct + '%'; box.querySelector('.fish').style.left = pct + '%';
+            box.querySelectorAll('.stn').forEach((e, i) => { e.classList.toggle('past', i < k); e.classList.toggle('now', i === k); });
+        }
+        if (!fxWatch) { fxWatch = new MutationObserver(() => fxListen()); fxWatch.observe($('#app'), { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] }); }
+        fxListen();
+        fxWaves();
+        if (opts.dir) fxSound('page');
+        if (slides[S.i].celebrate && opts.dir) { fxConfetti(); fxSound('win'); }
+    }
+    const fxLayout = sl => (CW.layoutOf(project, sl) || {}).objects || [];
+    const fxPanel = o => o.kind === 'box' && o.w > 1000 && o.w < 1279 && o.h > 500;          // 米色内容框
+    const fxFrame = sl => fxLayout(sl).filter(o => !fxPanel(o)).map(o => [o.kind, o.src || '', Math.round(o.x), Math.round(o.y), Math.round(o.w), Math.round(o.h), o.fill || ''].join()).sort().join(';');
+    const fxBaked = sl => (sl.objects || []).some(o => o.w >= 1200 && o.h >= 650 && (o.kind === 'image' || o.kind === 'video' || (o.kind === 'html' && /__BG="data:/.test(o.html || ''))));          // 背景画在整页图片 / 网页里
+    // 版式自带的进场动画（PowerPoint 版式里的动画：荷花图飞入、圆圈放大再弹一下……），project.meta.layoutFx[版式名] = [{ id, kind:'fly'|'pop', from:'r|l|t|b', delay, dur }]
+    const lfxList = sl => (project.meta.layoutFx && project.meta.layoutFx[sl.layout]) || [];
+    function layoutFxPlay(root, sl) {
+        const list = lfxList(sl), st = root.querySelector('.cw-stage'); if (!list.length || !st) return;
+        const W = project.W || 1280, H = project.H || 720;
+        list.forEach(f => {
+            const e = st.querySelector('.o[data-id="' + f.id + '"]'); if (!e) return;
+            const x = parseFloat(e.style.left) || 0, y = parseFloat(e.style.top) || 0, w = parseFloat(e.style.width) || 0, h = parseFloat(e.style.height) || 0, o = { duration: f.dur || 1500, delay: f.delay || 0, fill: 'backwards' };
+            if (f.kind === 'fly') {
+                const d = { r: [W - x, 0], l: [-(x + w), 0], t: [0, -(y + h)], b: [0, H - y] }[f.from || 'b'];
+                e.animate([{ translate: d[0] + 'px ' + d[1] + 'px' }, { translate: '0 0' }], Object.assign(o, { easing: 'cubic-bezier(.25,.1,.25,1)' }));
+            } else if (f.kind === 'pop') {          // 出现并从无到有放大，再轻轻弹一下
+                e.animate([{ scale: 0, opacity: 0 }, { scale: 1, opacity: 1 }], { duration: f.dur || 500, delay: f.delay || 0, fill: 'backwards', easing: 'ease-out' });
+                e.animate([{ scale: 1 }, { scale: 1.1, offset: .5 }, { scale: 1 }], { duration: 500, delay: (f.delay || 0) + (f.dur || 500) + 100, easing: 'ease-in-out' });
+            }
+        });
+    }
+    function fxTurn(root, olds, sl, from, dir) {
+        const lay = fxLayout(sl), stage = root.querySelector('.cw-stage');
+        const box = stage && from && lay.some(fxPanel) && !fxBaked(sl) && !fxBaked(from) && fxFrame(sl) === fxFrame(from);
+        if (!box) {          // 背景不同或烤在图里：原地淡入，不移动
+            root.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, easing: 'ease', fill: 'backwards' });
+            setTimeout(() => olds.forEach(o => o.remove()), 390);
+            return;
+        }
+        olds.forEach(o => o.remove());
+        const vid = !!(project.meta.bgVideo && project.meta.bgVideo.src);          // 有动态背景：整个窗口（外框、页眉、图标、内容框）一起动，只有背景留在原地
+        const own = new Set(lfxList(sl).map(f => f.id));          // 版式里带自己进场动画的图（荷花等）不跟着窗口滑
+        const still = new Set(vid ? lay.filter(o => own.has(o.id)).map(o => o.id) : lay.filter(o => !fxPanel(o)).map(o => o.id)), panel = new Set((vid ? lay : lay.filter(fxPanel)).map(o => o.id));
+        if (vid) {          // 和参考课件一样：新页整体从旁边滑进来并淡入（.5s ease），背景不动
+            Array.from(stage.children).filter(e => !e.classList.contains('cw-bg') && !still.has(e.dataset.id)).forEach(e => e.animate([{ translate: '120px 0', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 500, easing: 'ease', fill: 'backwards' }));
+            return;
+        }
+        Array.from(stage.children).filter(e => !e.classList.contains('cw-bg') && !still.has(e.dataset.id)).forEach(e => e.animate([Object.assign({ translate: (dir * 110) + 'px 0', offset: 0 }, panel.has(e.dataset.id) ? {} : { opacity: 0 }), { translate: '0 0', offset: 1 }], { duration: 500, easing: 'ease', fill: 'backwards' }));          // 内容框不变透明，下面的浪花不会透上来
+    }
+    // 浪花：轻轻起伏，同时一直向左漂。左右两张是互为镜像的一对，向右再接一对，走完一对的宽度正好接回原样；换页时接着原来的节奏
+    function fxWaves() {
+        const list = $$('#view .cw-stage > .o.decor.o-image').filter(e => parseFloat(e.style.top) > 400 && parseFloat(e.style.width) > 500 && !e.classList.contains('fxwave'));
+        if (!list.length) return;
+        const lefts = list.map(e => parseFloat(e.style.left) || 0), pair = list.length === 2 && Math.abs(lefts[1] - lefts[0]) > 300;
+        const period = pair ? Math.round(Math.abs(lefts[1] - lefts[0]) * 2) : 0, now = performance.now();
+        const run = (e, drift) => { e.classList.add('fxwave'); if (drift) { e.classList.add('fxdrift'); e.style.setProperty('--fxp', -period + 'px'); } e.style.animationDelay = -(now % 6400) + 'ms' + (drift ? ', ' + -(now % 36000) + 'ms' : ''); };
+        list.forEach((e, k) => {
+            if (pair) { const c = e.cloneNode(true); c.removeAttribute('data-id'); c.classList.add('fxclone'); c.style.left = (lefts[k] + period) + 'px'; e.after(c); run(c, true); }
+            run(e, pair);
+        });
+    }
+    function fxBoot() {
+        if (!project.meta.fx) return;
+        document.body.classList.add('lessonfx');          // 页眉只对学生和讲者视图隐藏（见下面 STUDENT / PRES），老师浏览页照常显示
+        if (project.meta.bar && project.meta.bar.ink) document.body.classList.add('inkbar');          // 水墨模版：听课文弹窗也换色（老师端同样）
+        if (PRES) return;          // 老师端保留原来的进度条（没有节点）
+        document.body.classList.add('fxst');
+        const st = project.meta.stations || [], p = $('#progress');
+        p.innerHTML = '<div class="fxline"><div class="rail"><div class="done"></div></div><span class="fish"></span></div>';
+        p.onclick = null;
+        const line = p.firstChild;
+        const bar = project.meta.bar;          // 本课件自选的进度条：{ icon: 图片, ink: 水墨色 }；不写就是锦鲤
+        if (bar) {
+            if (bar.icon) { const f = line.querySelector('.fish'); f.classList.add('pic'); f.style.backgroundImage = 'url("' + bar.icon + '")'; }
+        }
+        st.forEach((x, i) => line.append(h('button', { class: 'stn', style: 'left:' + (i / Math.max(1, st.length - 1) * 100) + '%', onclick: () => { const k = slides.findIndex(s => s.id === x.id); if (k >= 0) goTo(k); } }, h('i', null, x.name))));
+    }
     function toggleOutline() { $('#outline').classList.toggle('on'); }
     function closeOutline() { $('#outline').classList.remove('on'); }
     function setTopHidden(on) { document.body.classList.toggle('notop', !!on || embed); if (!embed) store.set('hideTop', !!on); }
@@ -675,10 +1053,11 @@
     function applyScale() {
         const app = $('#app'), box = $('#appbox'); if (!app) return;
         if (PRES) { const ps = $('#pstage'); if (ps) { const w = ps.clientWidth, hh = ps.clientHeight, s = Math.min(w / APP_W, hh / APP_H); box.style.width = w + 'px'; box.style.height = hh + 'px'; app.style.transform = 'translate(' + (w - APP_W * s) / 2 + 'px,' + (hh - APP_H * s) / 2 + 'px) scale(' + s + ')'; app.dataset.scale = s; return; } }
+        const AH = STUDENT && !embed ? APP_H + 70 : APP_H;          // students: the bar is its own 70px strip under the 1920x1080 picture
         const fs = isFullScreen();
         document.body.classList.toggle('fs', fs);
-        if (fs) { const s = Math.min(innerWidth / APP_W, innerHeight / APP_H); box.style.width = innerWidth + 'px'; box.style.height = innerHeight + 'px'; app.style.transform = 'translate(' + (innerWidth - APP_W * s) / 2 + 'px,' + (innerHeight - APP_H * s) / 2 + 'px) scale(' + s + ')'; }
-        else { const s = document.documentElement.clientWidth / APP_W; box.style.width = APP_W * s + 'px'; box.style.height = APP_H * s + 'px'; app.style.transform = 'scale(' + s + ')'; }
+        if (fs) { const s = Math.min(innerWidth / APP_W, innerHeight / AH); box.style.width = innerWidth + 'px'; box.style.height = innerHeight + 'px'; app.style.transform = 'translate(' + (innerWidth - APP_W * s) / 2 + 'px,' + (innerHeight - AH * s) / 2 + 'px) scale(' + s + ')'; }
+        else { const s = document.documentElement.clientWidth / APP_W; box.style.width = APP_W * s + 'px'; box.style.height = AH * s + 'px'; app.style.transform = 'scale(' + s + ')'; }
     }
 
     // ------------------------------------------------------------ teacher view
@@ -727,12 +1106,24 @@
             const host = sp.closest('.o'), a = rv.ans['c:' + host.dataset.id + ':' + sp.dataset.i]; if (!a || !a.t) return;
             if (!sp._raw) sp._raw = sp.textContent;
             const mine = sp.dataset.v, plain = STUDENT && !MIRROR;
-            if (plain && mine && mine !== a.t) { sp.textContent = mine; sp.classList.remove('sel', 'ok'); sp.classList.add('bad'); sp.title = '正确答案：' + a.t; }
-            else { sp.textContent = a.t; sp.classList.remove('sel', 'bad'); sp.classList.add('ok'); }
+            if (plain && mine && mine !== a.t) { sp.textContent = ''; sp.append(h('s', null, mine), h('b', null, a.t)); sp.classList.remove('sel', 'ok'); sp.classList.add('bad'); sp.title = '正确答案：' + a.t; }          // wrong: the student's pick is struck through, the right answer stands next to it
+            else { sp.textContent = a.t; sp.classList.remove('sel', 'bad'); sp.classList.add('ok'); sp.classList.toggle('miss', plain && !mine); }          // not answered: the answer with a dashed frame
             sp.dataset.locked = '1';
         });
     }
-    CWP.applyCz = applyCz; CWP.czAnswersOf = czAnswers;
+    // a blank with cloze.cover = the answer box the teacher brings in by clicking (PowerPoint's animation): the student's own pick is judged inside that box, as it hides the blank
+    function markCovers() {
+        const sl = slides[S.i]; if (!sl || !STUDENT || MIRROR) return;
+        const ans = czAnswers(sl);
+        $$('.cz').forEach(sp => {
+            const host = sp.closest('.o'), o = (CW.findObj(sl.objects, host.dataset.id) || {}).obj; if (!o || !o.cloze || !o.cloze.cover) return;
+            const p = $('.o[data-id="' + o.cloze.cover + '"] .tx p'); if (!p) return;
+            $$('.czmine', p).forEach(x => x.remove());
+            const a = ans['c:' + o.id + ':' + sp.dataset.i], mine = sp.dataset.v; if (!a || !a.t || !mine) return;
+            if (mine === a.t) p.append(h('span', { class: 'czmine good' }, ' ✔')); else p.prepend(h('s', { class: 'czmine' }, mine));
+        });
+    }
+    CWP.applyCz = applyCz; CWP.czAnswersOf = czAnswers; CWP.markCovers = markCovers;
     CWP.czPublish = () => { const sl = slides[S.i]; if (!sl || ROLE !== 'teacher') return; CZ.rv = { slide: sl.id, ans: czAnswers(sl) }; applyCz(CZ.rv); post(); };
     CWP.czPublished = () => !!(CZ.rv && slides[S.i] && CZ.rv.slide === slides[S.i].id);
     let pendingHv = null, pendingHq = null;
@@ -757,29 +1148,38 @@
             CWP.emit('htmlready');
             return;
         }
-        if (m.k === 'quiz') { fr._quiz = m.qs; return; }
+        if (m.k === 'quiz') {
+            fr._quiz = m.qs;
+            const d = ROLE === 'teacher' && fr.contentDocument;          // 老师在自己屏幕上点了哪个选项
+            if (d && !d.__pick) { d.__pick = 1; d.addEventListener('click', ev => { const op = ev.target.closest && ev.target.closest('.op'), card = op && op.closest('.qc'); if (card) CWP.emit('quizpick', { q: +card.dataset.q, o: +op.dataset.o }); }, true); }
+            return;
+        }
         if (m.k === 'ans' && STUDENT && !MIRROR) {
             const key = String(m.q + 1);
             if (CWP.canAnswer && !CWP.canAnswer('q', key)) { e.source.postMessage({ cwb: 1, k: 'deny', q: m.q }, '*'); return; }
             if (live.sendResp) live.sendResp(slides[S.i].id, 'q:' + key, String.fromCharCode(65 + m.o), 'quiz');
             return;
         }
+        if (m.k === 'rep') { if (STUDENT && !MIRROR && live.sendResp) live.sendResp(slides[S.i].id, 'l:' + m.key, m.val, 'lesson'); if (ROLE === 'teacher') CWP.emit('lessonpick', { key: m.key, val: m.val }); return; }          // 课堂小练习：学生做的答案交给老师端
+        if (m.k === 'items') { fr._items = m.list; return; }
         if (ROLE !== 'teacher') return;
         if (m.k === 'rev') { CWP.htmlQuizReveal(); return; }
         if (m.k === 'ev' && HV.ev.length < 2500) { HV.ev.push(m.e); post(); }
         else if (m.k === 'nav' && m.a === 'next') CWP.emit('advance');
+        else if (m.k === 'nav' && m.a === 'ok') { CWP.emit('judge', { ok: 1 }); CWP.emit('advance'); }
     });
     // teacher: show the quiz answers on every screen, with each student's avatar under the option they chose and the share of right answers
     CWP.htmlQuizReveal = () => {
         const fr = htmlFrame(); if (!fr || !fr._quiz || HQ.data) return;
         const sl = slides[S.i]; HQ.id = sl.id;
         HQ.data = CWP.htmlQuizData ? CWP.htmlQuizData(sl, fr._quiz) : {};
-        fr.contentWindow.postMessage({ cwb: 1, k: 'reveal', data: HQ.data }, '*'); post();
+        fr.contentWindow.postMessage({ cwb: 1, k: 'reveal', data: HQ.data }, '*'); post(); CWP.emit('quizreveal');
     };
     CWP.htmlQuizInfo = () => { const fr = htmlFrame(); return fr && fr._quiz ? fr._quiz : null; };
     CWP.htmlQuizDone = () => !!HQ.data;
+    CWP.htmlItems = () => { const fr = htmlFrame(); return (fr && fr._items) || null; };
     CWP.htmlSend = msg => { const fr = htmlFrame(); if (fr && fr._ready) fr.contentWindow.postMessage(Object.assign({ cwb: 1 }, msg), '*'); };
-    const fullState = () => Object.assign({}, (cur && cur.state && cur.state()) || {}, { cz: CZ.rv, hq: HQ.data ? { id: HQ.id, data: HQ.data } : null, hv: HV.id ? { id: HV.id, ev: HV.ev } : null, m: modalSync, au: audioSync, vd: videoSync, rvd: CWP.rvd, tn: CWP.turn || null, fl: CWP.fills || null, cl: CWP.cls || null });
+    const fullState = () => Object.assign({}, (cur && cur.state && cur.state()) || {}, { cz: CZ.rv, hq: HQ.data ? { id: HQ.id, data: HQ.data } : null, hv: HV.id ? { id: HV.id, ev: HV.ev } : null, m: modalSync, au: audioSync, vd: videoSync, tp: tapSync, rvd: CWP.rvd, tn: CWP.turn || null, fl: CWP.fills || null, cl: CWP.cls || null });
 
     // ------------------------------------------------------------ live class (课堂): teacher writes the state, students follow
     const live = { ref: null, timer: null, db: null, user: null, session: null, members: {}, resp: {}, sendResp: null };
@@ -792,19 +1192,18 @@
     function liveApply(state) {
         if (!state || !STUDENT) return;
         if (state.i !== S.i) goTo(state.i);
-        setTimeout(() => { const st = state.st || {}; if (cur && cur.sync) cur.sync(st); applyModal(st.m); applyAudio(st.au); applyVideo(st.vd); applyHtml(st.hv, st.hq || null); applyCz(st.cz); CWP.emit('applied', st); }, 80);
+        setTimeout(() => { const st = state.st || {}; if (cur && cur.sync) cur.sync(st); applyModal(st.m); applyAudio(st.au); applyVideo(st.vd); applyTap(st.tp); applyHtml(st.hv, st.hq || null); applyCz(st.cz); CWP.emit('applied', st); }, 80);
     }
     async function liveInit() {
         if (MIRROR && lc) { lc.onmessage = e => { const m = e.data || {}; if (m.t === 'state') liveApply(m.state); else CWP.emit('msg', m); }; try { lc.postMessage({ t: 'hello' }); } catch (e) { /* ignore */ } return; }
         if (!LIVE) return;
         const load = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('load ' + src)); document.head.append(s); });
         try {
-            await load('../../js/config.js');
+            if (!window.HSK_CONFIG) await load('../../js/config.js');
             const C = window.HSK_CONFIG; if (!C || !C.firebase) return;
             const base = 'https://www.gstatic.com/firebasejs/10.12.2/';
-            await load(base + 'firebase-app-compat.js');
-            await Promise.all([load(base + 'firebase-auth-compat.js'), load(base + 'firebase-firestore-compat.js')]);
-            firebase.initializeApp(C.firebase);
+            if (!window.firebase) { await load(base + 'firebase-app-compat.js'); await Promise.all([load(base + 'firebase-auth-compat.js'), load(base + 'firebase-firestore-compat.js')]); }
+            if (!firebase.apps.length) firebase.initializeApp(C.firebase);
             await new Promise(r => { const u = firebase.auth().onAuthStateChanged(() => { u(); r(); }); });
             live.db = firebase.firestore(); live.user = firebase.auth().currentUser;
             live.ref = live.db.collection('live').doc(LIVE);
@@ -867,6 +1266,9 @@
         buildOutline();
         $('#prev').onclick = () => (cur && cur.sectionNav ? goTo(S.i - 1) : prev());
         $('#next').onclick = () => (cur && cur.sectionNav ? goTo(S.i + 1) : next());
+        CW.spkWatch(document.body);
+        fxBoot();
+        // 课件里这条是“上一步 / 下一步”；老师端最下面那条才是换页
         $('#bTop').onclick = () => setTopHidden(true); $('#topShow').onclick = () => setTopHidden(false); setTopHidden(store.get('hideTop', false));
         $('#bOutline').onclick = toggleOutline; $('#bTeacher').onclick = () => { const u = new URL(location.href); u.searchParams.set('presenter', '1'); window.open(u.href, 'cw_presenter'); }; $('#bHelp').onclick = openHelp;
         $('#bFull').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); };
