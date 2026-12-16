@@ -770,15 +770,15 @@
     }
     // all pages: like PowerPoint's slide sorter (sections on the left, thumbnails on the right)
     function openGrid() {
-        $$('.sorter').forEach(e => e.remove()); const root = document.body;          // 盖在整个窗口上：放在课件框里会盖不满，还会把课件框滚上去
-        let ov = null; const close = () => { if (ov) ov.remove(); document.removeEventListener('keydown', onKey, true); };
+        const root = $('#modal-root'); root.innerHTML = '';
+        let ov = null; const close = () => { root.innerHTML = ''; document.removeEventListener('keydown', onKey, true); };
         const onKey = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
         document.addEventListener('keydown', onKey, true);
         const secs = []; let last = null;
         slides.forEach((s, i) => { const name = s.section || '（未分节）'; if (!last || last.name !== name) { last = { name, items: [] }; secs.push(last); } last.items.push(i); });
         const nav = h('nav', { class: 'so-nav' }, h('h3', null, '分节'), secs.map((sc, k) => h('button', { 'data-k': k, onclick: () => { $$('.so-nav button', root).forEach(b => b.classList.toggle('on', +b.dataset.k === k)); const t = $('#so-sec-' + k, root); if (t) toView(t, 0); } }, sc.name)));
         const main = h('div', { class: 'so-main' });
-        const toView = (el, mid) => { main.scrollTop += el.getBoundingClientRect().top - main.getBoundingClientRect().top - (mid ? (main.clientHeight - el.offsetHeight) / 2 : 0); };          // 只滚缩略图列表
+        const toView = (el, mid) => { const m = main.getBoundingClientRect(), z = (m.height / main.offsetHeight) || 1; main.scrollTop += (el.getBoundingClientRect().top - m.top) / z - (mid ? (main.clientHeight - el.offsetHeight) / 2 : 0); };          // 只滚缩略图列表
         const W0 = project.meta.W, sc0 = 300 / W0, pending = [];
         secs.forEach((sc, k) => {
             const grid = h('div', { class: 'so-grid' });
