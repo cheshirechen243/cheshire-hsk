@@ -547,6 +547,14 @@ body.student .fxline .stn i{color:#f3e4c8}.fxline .stn.now i{font-weight:bold;co
 /* 新版课件的底部条：米色底、金线，不用黑底 */
 body.student.lessonfx #dock{background:#faf7f4 !important;border-top:3px solid #e2b866 !important}
 body.student.lessonfx .fxline .stn i{color:#8a6a50}body.student.lessonfx .fxline .stn.now i{color:#2577b5}
+/* 自选进度条（meta.bar）：水墨色 + 自己的图标 */
+.fxline .fish.pic{width:3.4rem;height:2.9rem;top:-1rem;margin-left:-1.7rem;transform:none;background-size:contain;background-repeat:no-repeat;background-position:center}
+body.inkbar .fxline .rail{background:rgba(70,64,58,.18)}
+body.inkbar .fxline .done{background:linear-gradient(90deg,#e3ded6,#a7a099 35%,#5d5751 70%,#1f1b19)}
+body.inkbar .fxline .stn{border-color:#8a847d;background:#faf7f4}
+body.inkbar .fxline .stn.past{background:#8a847d}
+body.inkbar .fxline .stn.now{background:#26211e;border-color:#cfc8bf}
+body.inkbar.student.lessonfx .fxline .stn.now i{color:#1f1b19}
 body.student.lessonfx #ssc{color:#5F2C16}
 body.student.lessonfx #scdv{color:#5F2C16}
 body.student.lessonfx #sbub.def{color:#8a7a6c}
@@ -581,3 +589,26 @@ body #qpop textarea,body #qpop textarea::placeholder{font-family:'[UEE] TuffW01-
 .o-video.vpop{display:none!important}
 .o-video.vpop.open{display:block!important;z-index:60;border-radius:18px;box-shadow:0 0 0 8px #fff,0 18px 60px rgba(0,0,0,.45);background:#000}
 .o-video.vpop .vpx{position:absolute;right:12px;top:12px;width:52px;height:52px;border:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:34px;line-height:52px;padding:0;cursor:pointer;z-index:2;pointer-events:auto}
+
+/* 水墨模版的听课文弹窗：宣纸底、赭石边，题目框和练习卡片一个色 */
+body.inkbar .fxlisten{background:#faf5ec;border:5px solid #7a4a2e;box-shadow:0 0 0 3px #faf5ec inset,0 20px 60px rgba(50,30,18,.35)}
+body.inkbar .fxq,body.inkbar .fxq.k1,body.inkbar .fxq.k2{color:#d8c2a4;border-width:3px;background:#fffdf8}
+body.inkbar .fxq.k2{background:#f4e8d8}
+body.inkbar .fxq b{color:#4a2a1a}
+body.inkbar .fxq .fxn{color:#a84a24}
+body.inkbar .fxq rt{color:#8a6a50}
+
+/* 收起的播放条完全看不见（原来在有些屏幕上会从底栏后面露出一截） */
+.pbar:not(.show){visibility:hidden;pointer-events:none;transition:transform .5s cubic-bezier(.2,.8,.2,1),visibility 0s linear .5s;}
+/* 学生端倒计时：字上下居中；“时间到”红底白字 */
+body.student #scdv{display:flex !important;align-items:center;justify-content:center;gap:.3rem;line-height:1;height:2.2rem;padding:0 .4rem;align-self:center;}
+body.student #scdv.end,body.student.lessonfx #scdv.end{color:#fff;}
+
+/* 叶子进度条（meta.bar.theme = 'leaf'）：渐变深绿 */
+body.leafbar .fxline .rail{background:rgba(58,96,38,.18)}
+body.leafbar .fxline .done{background:linear-gradient(90deg,#d7e9bf,#86ae60 40%,#3f6e2e 72%,#1d3b17)}
+body.leafbar .fxline .stn{border-color:#5b8f3a;background:#f8fbf2}
+body.leafbar .fxline .stn.past{background:#6f9a4e}
+body.leafbar .fxline .stn.now{background:#1f3f19;border-color:#cfe3b5}
+body.leafbar .fxline .stn.now i,body.leafbar.student.lessonfx .fxline .stn.now i{color:#2f5a1f}
+body.leafbar .fxline .fish.pic{width:4.4rem;height:2.4rem;top:-.95rem;margin-left:-2.4rem;transform:rotate(-6deg)}
