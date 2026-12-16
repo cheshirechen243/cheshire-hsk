@@ -1039,8 +1039,9 @@
         p.innerHTML = '<div class="fxline"><div class="rail"><div class="done"></div></div><span class="fish"></span></div>';
         p.onclick = null;
         const line = p.firstChild;
-        const bar = project.meta.bar;          // 本课件自选的进度条：{ icon: 图片, ink: 水墨色 }；不写就是锦鲤
+        const bar = project.meta.bar;          // theme:'leaf' = 叶子 + 深绿渐变； 本课件自选的进度条：{ icon: 图片, ink: 水墨色 }；不写就是锦鲤
         if (bar) {
+            if (bar.theme === 'leaf') document.body.classList.add('leafbar');
             if (bar.icon) { const f = line.querySelector('.fish'); f.classList.add('pic'); f.style.backgroundImage = 'url("' + bar.icon + '")'; }
         }
         st.forEach((x, i) => line.append(h('button', { class: 'stn', style: 'left:' + (i / Math.max(1, st.length - 1) * 100) + '%', onclick: () => { const k = slides.findIndex(s => s.id === x.id); if (k >= 0) goTo(k); } }, h('i', null, x.name))));
