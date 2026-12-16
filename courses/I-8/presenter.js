@@ -438,7 +438,7 @@
     // 语法快答、连词成句、填空题：答对自动 +5（每人每题只加一次；刷新讲者视图也不重复加）
     const paid5 = new Set((() => { try { return JSON.parse(sessionStorage.getItem('cw_paid5') || '[]'); } catch (e) { return []; } })());
     function pay5(key, email) { if (!email || paid5.has(key)) return; paid5.add(key); try { sessionStorage.setItem('cw_paid5', JSON.stringify(Array.from(paid5))); } catch (e) { /* ignore */ } addScore(email, 5); }
-    const rightLesson = (key, val) => /^(选择题|舞狮)/.test(key) && / ✓$/.test(String(val));
+    const rightLesson = (key, val) => /^(选择题|舞狮|连词)/.test(key) && / ✓$/.test(String(val));
     function checkRight() {          // 学生在自己设备上答的：快答 / 连词当场判；填空公布答案后判
         if (!PRES || !project.meta.fx) return; const sl = slides[P.S]; if (!sl) return;
         const mine = allResp().filter(r => r.slide === sl.id);

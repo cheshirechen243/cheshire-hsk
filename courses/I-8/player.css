@@ -603,3 +603,12 @@ body.inkbar .fxq rt{color:#8a6a50}
 /* 学生端倒计时：字上下居中；“时间到”红底白字 */
 body.student #scdv{display:flex !important;align-items:center;justify-content:center;gap:.3rem;line-height:1;height:2.2rem;padding:0 .4rem;align-self:center;}
 body.student #scdv.end,body.student.lessonfx #scdv.end{color:#fff;}
+
+/* 叶子进度条（meta.bar.theme = 'leaf'）：渐变深绿 */
+body.leafbar .fxline .rail{background:rgba(58,96,38,.18)}
+body.leafbar .fxline .done{background:linear-gradient(90deg,#d7e9bf,#86ae60 40%,#3f6e2e 72%,#1d3b17)}
+body.leafbar .fxline .stn{border-color:#5b8f3a;background:#f8fbf2}
+body.leafbar .fxline .stn.past{background:#6f9a4e}
+body.leafbar .fxline .stn.now{background:#1f3f19;border-color:#cfe3b5}
+body.leafbar .fxline .stn.now i,body.leafbar.student.lessonfx .fxline .stn.now i{color:#2f5a1f}
+body.leafbar .fxline .fish.pic{width:4.4rem;height:2.4rem;top:-.95rem;margin-left:-2.4rem;transform:rotate(-6deg)}
