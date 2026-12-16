@@ -668,6 +668,16 @@
         if (simOn) { const sl2 = slides[P.S];          // 课堂小练习（快速选择、连词成句）：模拟学生也交答案
             SIMS.forEach((s, k) => setTimeout(() => { if (slides[P.S] !== sl2) return; (P.htmlItems && P.htmlItems() || []).forEach(it => { const key = 'l:' + it.key; if (simResp.some(r => r.email === s.email && r.slide === sl2.id && r.key === key)) return; simResp.push({ slide: sl2.id, key, val: it.vals[Math.floor(Math.random() * it.vals.length)], email: s.email, name: s.name, ts: Date.now(), type: 'lesson' }); }); renderSide(); }, 1800 + k * 900));
         }
+        const ch0 = simOn && CW.choiceOf(slides[P.S]);
+        if (ch0) {          // 看图点选页（选择 / 连线）：模拟学生也点答案
+            const sl3 = slides[P.S];
+            SIMS.forEach((s, k) => setTimeout(() => {
+                if (slides[P.S] !== sl3) return;
+                (ch0.kind === 'pick' ? [{ key: 'q:1', vals: ch0.opts.map(o => o.label) }] : ch0.items.map((it, i) => ({ key: 'q:' + (i + 1), vals: ch0.letters }))).forEach(q => { if (simResp.some(r => r.email === s.email && r.slide === sl3.id && r.key === q.key)) return; simResp.push({ slide: sl3.id, key: q.key, val: q.vals[Math.floor(Math.random() * q.vals.length)], email: s.email, name: s.name, ts: Date.now(), type: 'pick' }); });
+                renderSide(); checkAuto();
+            }, 2000 + k * 1500));
+            return;
+        }
         if (simOn && $('#view .cw-stage .cz') && (pageMode[(slides[P.S] || {}).id] || 'class') !== 'order') {        // fill-in-the-blank page: the simulated students fill the blanks too
             const sl1 = slides[P.S];
             SIMS.forEach((s, k) => setTimeout(() => {
@@ -853,6 +863,18 @@
             const has = !!$('#view .cw-stage .cz'); bx.innerHTML = '';
             if (has) bx.append(h('button', { class: 'btn sm', title: '你在讲者视图选的就是正确答案；公布后学生那边显示对错', onclick: () => { P.czPublish(); renderSide(); } }, P.czPublished() ? '✓ 已公布填空答案' : '公布填空答案（学生那边显示对错）'));
         }, 'czbtn');
+        safe(() => {                       // 看图点选页：每个学生点了什么
+            let bx = $('#pchans'); if (!bx) { bx = h('div', { id: 'pchans', style: { margin: '6px 0 10px' } }); const a = $('#pcz'); if (a) a.after(bx); }
+            const sl = slides[P.S], ch = CW.choiceOf(sl); bx.innerHTML = '';
+            if (!ch) return;
+            bx.append(h('h4', null, '学生的点选答案'));
+            (ch.kind === 'pick' ? [{ key: 'q:1', right: (ch.opts.find(o => o.ok) || {}).label }] : ch.items.map((it, i) => ({ key: 'q:' + (i + 1), right: it.letter, n: (i + 1) + '. ' }))).forEach(q => {
+                const groups = {}; respFor(sl.id, q.key).forEach(r => { (groups[r.val] = groups[r.val] || []).push(avOf(r.email)); });
+                bx.append(h('div', { class: 'czrow' }, q.n ? h('b', null, q.n) : null,
+                    Object.keys(groups).length ? Object.keys(groups).map(v => h('span', { class: 'czg ' + (v === q.right ? 'ok' : 'no') }, v + ' ', groups[v].map(av => h('img', { src: P.avatarUrl(av), alt: '' })))) : h('i', null, '还没有人答'),
+                    h('span', { class: 'czr' }, '　✓ ' + q.right)));
+            });
+        }, 'chans');
         safe(() => {                       // what every student answered in each blank (grouped by answer, with the avatars)
             let bx = $('#pczans'); if (!bx) { bx = h('div', { id: 'pczans', style: { margin: '6px 0 10px' } }); const a = $('#pcz'); if (a) a.after(bx); }
             const stage = $('#view .cw-stage'), czs = stage ? $$('.cz', stage) : []; bx.innerHTML = '';
