@@ -770,14 +770,15 @@
     }
     // all pages: like PowerPoint's slide sorter (sections on the left, thumbnails on the right)
     function openGrid() {
-        const root = $('#modal-root'); root.innerHTML = '';
-        const close = () => { root.innerHTML = ''; document.removeEventListener('keydown', onKey, true); };
+        $$('.sorter').forEach(e => e.remove()); const root = document.body;          // 盖在整个窗口上：放在课件框里会盖不满，还会把课件框滚上去
+        let ov = null; const close = () => { if (ov) ov.remove(); document.removeEventListener('keydown', onKey, true); };
         const onKey = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
         document.addEventListener('keydown', onKey, true);
         const secs = []; let last = null;
         slides.forEach((s, i) => { const name = s.section || '（未分节）'; if (!last || last.name !== name) { last = { name, items: [] }; secs.push(last); } last.items.push(i); });
-        const nav = h('nav', { class: 'so-nav' }, h('h3', null, '分节'), secs.map((sc, k) => h('button', { 'data-k': k, onclick: () => { $$('.so-nav button', root).forEach(b => b.classList.toggle('on', +b.dataset.k === k)); const t = $('#so-sec-' + k, root); if (t) t.scrollIntoView({ block: 'start', behavior: 'smooth' }); } }, sc.name)));
+        const nav = h('nav', { class: 'so-nav' }, h('h3', null, '分节'), secs.map((sc, k) => h('button', { 'data-k': k, onclick: () => { $$('.so-nav button', root).forEach(b => b.classList.toggle('on', +b.dataset.k === k)); const t = $('#so-sec-' + k, root); if (t) toView(t, 0); } }, sc.name)));
         const main = h('div', { class: 'so-main' });
+        const toView = (el, mid) => { main.scrollTop += el.getBoundingClientRect().top - main.getBoundingClientRect().top - (mid ? (main.clientHeight - el.offsetHeight) / 2 : 0); };          // 只滚缩略图列表
         const W0 = project.meta.W, sc0 = 300 / W0, pending = [];
         secs.forEach((sc, k) => {
             const grid = h('div', { class: 'so-grid' });
@@ -788,9 +789,9 @@
             });
             main.append(h('h4', { id: 'so-sec-' + k }, sc.name), grid);
         });
-        const ov = h('div', { class: 'sorter' }, nav, main, h('button', { class: 'so-x', onclick: close, title: '关闭 Esc' }, '✕'));
+        ov = h('div', { class: 'sorter' }, nav, main, h('button', { class: 'so-x', onclick: close, title: '关闭 Esc' }, '✕'));
         root.append(ov);
-        const cur = $('.so-th.cur', ov); if (cur) cur.scrollIntoView({ block: 'center' });
+        const cur = $('.so-th.cur', ov); if (cur) toView(cur, 1);
         (function step() { for (let n = 0; n < 6 && pending.length; n++) pending.shift()(); if (pending.length) setTimeout(step, 10); })();
     }
 
