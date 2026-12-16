@@ -1,7 +1,7 @@
 /* 课件解锁：课件内容（lesson.enc）是密文，要登录、并且是班级学生（或老师）才拿得到钥匙。
    钥匙放在 Firestore 的 courseKeys/<课号>：老师第一次打开某一课时，由老师的浏览器自动放进去。 */
 (function () {
-    var ID = 'I-6', V = '1797225465529', SCRIPTS = ["core.js?v=1797225465529","anim.js?v=1797225465529","player.js?v=1797225465529","presenter.js?v=1797225465529"];
+    var ID = 'I-6', V = '1797428323725', SCRIPTS = ["core.js?v=1797428323725","anim.js?v=1797428323725","player.js?v=1797428323725","presenter.js?v=1797428323725"];
     var CK = 'cwk_' + ID;
     function say(html) {
         var d = document.getElementById('cw-unlock');
