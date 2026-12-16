@@ -62,7 +62,7 @@ body.editing .o-box > .tx{outline:2px dashed #BD582C;outline-offset:-2px;cursor:
 .par{display:flex;align-items:center;gap:6px;font-size:13px;padding:2px 0;border-bottom:1px solid #43372d;} .par img{width:26px;height:26px;object-fit:contain;} .par .pk{color:#cbb994;} .par .pv{margin-left:auto;color:#fff;font-weight:700;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 #pnotes textarea{background:#241d18;color:#fff;border:1px solid #6b5a49;border-radius:6px;}
 /* full-screen slide sorter */
-.sorter{position:fixed;inset:0;z-index:1000;background:#1c1c1c;display:grid;grid-template-columns:300px 1fr;grid-template-rows:minmax(0,1fr);overflow:hidden;color:#eee;font-family:'Segoe UI','Microsoft YaHei',sans-serif;}
+.sorter{position:fixed;inset:0;z-index:90;background:#1c1c1c;display:grid;grid-template-columns:300px 1fr;grid-template-rows:minmax(0,1fr);overflow:hidden;color:#eee;font-family:'Segoe UI','Microsoft YaHei',sans-serif;}
 .so-nav{background:#262626;overflow:auto;padding:18px 0;} .so-nav h3{margin:0 0 14px 22px;font-size:26px;font-weight:600;} .so-nav button{display:block;width:calc(100% - 24px);margin:0 12px 6px;text-align:left;padding:14px 18px;border:0;border-radius:6px;background:transparent;color:#eee;font-size:22px;cursor:pointer;} .so-nav button:hover{background:#3a3a3a;} .so-nav button.on{background:#F0764B;color:#fff;}
 .so-main{overflow:auto;padding:16px 26px 60px;} .so-main h4{margin:20px 0 10px;font-size:22px;font-weight:600;color:#ddd;}
 .so-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:26px 22px;} .so-th{cursor:pointer;} .so-img{position:relative;width:300px;height:169px;overflow:hidden;border:3px solid transparent;border-radius:3px;background:#fff;} .so-th:hover .so-img{border-color:#888;} .so-th.cur .so-img{border-color:#F0764B;} .so-num{font-size:22px;color:#ddd;margin-top:4px;} .so-th.cur .so-num{color:#F0764B;font-weight:700;}
@@ -174,3 +174,5 @@ body.student .pbar{bottom:86px !important}
 
 /* 提问：问题一行，按钮另起一行 */
 .pqi .pqt{flex:1 1 100%}
+/* 课件区不许被任何定位动作往上滚（否则画面上移、底下露出浅色块） */
+body.presenter #pstage,body.presenter #appbox,body.presenter #app{overflow:clip;}
