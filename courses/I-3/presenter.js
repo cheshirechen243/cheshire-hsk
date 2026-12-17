@@ -685,7 +685,7 @@
                 $$('#view .cw-stage .cz').forEach(sp => {
                     const host = sp.closest('.o'), key = 'c:' + host.dataset.id + ':' + sp.dataset.i;
                     if (simResp.some(r => r.email === s.email && r.slide === sl1.id && r.key === key)) return;
-                    const o = (CW.findObj(sl1.objects, host.dataset.id) || {}).obj, bank = (o && o.cloze && o.cloze.bank) || [];
+                    const o = (CW.findObj(sl1.objects, host.dataset.id) || {}).obj, bank = (o && o.cloze && o.cloze.bank && o.cloze.bank.length) ? o.cloze.bank : CW.bankFromBoxes(sl1);
                     const val = bank.length ? bank[Math.floor(Math.random() * bank.length)].t : '（模拟回答）';
                     simResp.push({ slide: sl1.id, key, val, email: s.email, name: s.name, ts: Date.now(), type: 'cloze' });
                 });
