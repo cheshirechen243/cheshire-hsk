@@ -478,7 +478,8 @@
         // ---- fill-in-the-blank: box with cloze{bank:[{k,t}],ans:[...]}
         function clozeClick(sp, ev0) {
             const host = sp.closest('.o'); const o = (CW.findObj(slide.objects, host.dataset.id) || {}).obj; if (!o) return;
-            const cfg = o.cloze || {}, bank = cfg.bank || [], ans = cfg.ans || [], i = +sp.dataset.i;
+            const cfg = o.cloze || {}, ans = cfg.ans || [], i = +sp.dataset.i;
+            const bank = (cfg.bank && cfg.bank.length) ? cfg.bank : CW.bankFromBoxes(slide);          // 页面上有 A–E 选项框就让学生点选，不打字
             if (!sp._raw) sp._raw = sp.textContent;
             if (sp.classList.contains('ok') || sp.dataset.locked) return;
             if (STUDENT && CWP.canAnswer && !CWP.canAnswer('c', host.dataset.id + ':' + i)) return;
