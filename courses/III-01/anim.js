@@ -98,6 +98,17 @@
     // ---- "choose the answer" pages made with PowerPoint effects: the students pick for themselves, the teacher sees the picks, and when the teacher shows the answer every student sees whether theirs was right
     //   pick  = options that are clicked (each with a click trigger; the right one makes the answer appear), or two pictures + words and a click that reveals the answer
     //   match = single letters (A-F) that wipe in one by one over a picture: the students choose a letter for each place
+    // 填空页上的选项框（“A 哪”“B 吗”…，至少从 A 起连着三个）= 可点选的词库
+    CW.bankFromBoxes = slide => {
+        const bank = [];
+        (slide.objects || []).forEach(o => {
+            if (o.cloze || !o.html || o.kind === 'html') return;
+            const m = /^([A-F])(?:\s+|[.、．]\s*)([^：:]{1,20})$/.exec(String(o.html).replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim());
+            if (m) bank.push({ k: m[1], t: m[2].trim() });
+        });
+        bank.sort((a, b) => a.k.localeCompare(b.k));
+        return bank.length >= 3 && bank.every((b, i) => b.k === 'ABCDEF'[i]) ? bank : [];
+    };
     CW.choiceOf = slide => {
         if (!slide || slide.type !== 'free') return null;
         const objs = []; CW.walkObjs(slide.objects || [], o => objs.push(o));
