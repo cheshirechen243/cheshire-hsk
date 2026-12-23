@@ -796,17 +796,44 @@
     }
 
     // ------------------------------------------------------------ shell
-    function sectionsOf() {
-        const out = []; let last = null;
-        slides.forEach((s, i) => { const sec = s.section || ''; if (!last || last.name !== sec) { last = { name: sec, items: [] }; out.push(last); } last.items.push(i); });
+    // 目录只列环节入口（封面 / 目标 / 热身 / 复习 / 生词 / 课文 / 语法 / 练习 / 总结），不列每一页
+    function tocOf(list) {
+        const plain = s => (s.objects || []).filter(o => o.kind === 'box' && o.html).map(o => o.html.replace(/<style[\s\S]*?<\/style>|<[^>]+>/g, '')).join(' ').replace(/&#8203;|&nbsp;|​/g, '');
+        let seenWord = false, seenSum = false;
+        const cat = list.map((s, i) => {
+            const tag = String(s.tag || ''), t = (s.name || '') + ' ' + (s.section || '') + ' ' + plain(s), head = t.slice(0, 80);
+            if (i === 0) return '封面';
+            if (seenSum) return '总结';
+            if (/html:lesson/.test(tag) || /总结|Tổng kết/i.test(head)) { seenSum = true; return '总结'; }
+            if (s.vocab || /vocab/.test(tag)) { seenWord = true; return '生词'; }
+            if (s.type === 'flash' || /flash/.test(tag)) return seenWord ? '生词' : '复习';
+            if (/listen|quiz|dialog/.test(tag) || s.type === 'dialog' || /听课文|课文\s*\d/.test(head)) return '课文';
+            if (/目标|Mục tiêu/i.test(head)) return '目标';
+            if (/热身|Khởi động/i.test(head)) return '热身';
+            if (/复习|Ôn tập|Ôn lại/i.test(head)) return '复习';
+            if (/练习|Luyện tập|Điền từ|选词|连词成句|Sắp xếp/i.test(head)) return '练习';
+            if (/语法|Ngữ pháp|Cụm |Câu |Vị trí|Cấu trúc|Cách dùng|Bổ ngữ|Trợ từ|Phó từ|Giới từ|Đại từ|Động từ|Lượng từ|完成句子/i.test(head)) return '语法';
+            return '';          // 只有图片的分隔页等：跟后面的环节走
+        });
+        // 没认出来的页：是整页固定画面（分隔页）就算进后面的环节，否则跟前面
+        for (let i = cat.length - 2; i > 0; i--) if (!cat[i] && (list[i].fixed || list[i].shot)) cat[i] = cat[i + 1];
+        for (let i = 1; i < cat.length; i++) if (!cat[i]) cat[i] = cat[i - 1] === '封面' ? '热身' : cat[i - 1];
+        const out = [];
+        cat.forEach((name, i) => { const last = out[out.length - 1]; if (last && last.name === name) last.end = i; else out.push({ name, i, end: i }); });
+        // 练习中间夹着的一两页生词 / 课文样子的题目页，仍算练习
+        for (let k = out.length - 2; k > 0; k--) if (/^(生词|课文)$/.test(out[k].name) && out[k].end - out[k].i < 2 && out[k - 1].name === '练习') {
+            let n = k + 1; while (n < out.length && /^(生词|课文)$/.test(out[n].name) && out[n].end - out[n].i < 2) n++;
+            if (n < out.length && out[n].name === '练习') { out[k - 1].end = out[n].end; out.splice(k, n - k + 1); }
+        }
+        if (!out.some(x => x.name === '目标') && /目标/.test(String((list[0] || {}).name || ''))) out[0].title = '封面 · 目标';
+        const total = {}, seq = {}; out.forEach(x => { total[x.name] = (total[x.name] || 0) + 1; });
+        out.forEach(x => { seq[x.name] = (seq[x.name] || 0) + 1; x.label = x.title ? x.title : total[x.name] > 1 ? x.name + ' ' + seq[x.name] : x.name; });
         return out;
     }
     function buildOutline() {
         const o = $('#outline'); o.innerHTML = '';
-        sectionsOf().forEach(sec => {
-            if (sec.name) o.append(h('h3', null, sec.name));
-            sec.items.forEach(i => o.append(h('button', { class: 'oi', 'data-i': i, onclick: () => goTo(i) }, h('span', { class: 'ic' }, { flash: '🃏', dialog: '💬' }[slides[i].type] || '▫️'), slideLabel(slides[i], i), h('small', null, i + 1))));
-        });
+        const ic = { '封面': '🏠', '目标': '🎯', '热身': '🔥', '复习': '🔁', '生词': '📖', '课文': '💬', '语法': '🧩', '练习': '✏️', '总结': '⭐' };
+        tocOf(slides).forEach(x => o.append(h('button', { class: 'oi', 'data-i': x.i, 'data-end': x.end, onclick: () => goTo(x.i) }, h('span', { class: 'ic' }, ic[x.name] || '▫️'), x.label, h('small', null, x.i + 1))));
     }
     // 动态背景：整课只有一个视频，放在内容层下面，铺满当前页的舞台；换页时不重载，所以不闪
     let bgVid = null, bgVidFor = null;
@@ -862,7 +889,7 @@
         $('#pos').textContent = (S.i + 1) + ' / ' + slides.length;
         $('#progress i').style.width = (S.i / Math.max(1, slides.length - 1) * 100) + '%';
         $('#prev').disabled = !PRES && S.i === 0; $('#next').disabled = !PRES && S.i === slides.length - 1;          // 老师端这里是按步走，首末页上可能还有步骤
-        $$('#outline .oi').forEach(b => b.classList.toggle('cur', +b.dataset.i === S.i));
+        $$('#outline .oi').forEach(b => b.classList.toggle('cur', S.i >= +b.dataset.i && S.i <= +b.dataset.end));
         store.set('pos', S.i);
         const dir = opts.dir || 0;
         if (dir === 1 && s.morph && olds.length && root.animate && slides[opts.from]) {          // PowerPoint's Morph: what is the same on both pages stays untouched; only what changed glides / fades
