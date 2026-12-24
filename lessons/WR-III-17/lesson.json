@@ -1,0 +1,44 @@
+{
+ "id": "WR-III-17",
+ "no": 17,
+ "title": "我要多向认真的人学习",
+ "titleVi": "Tôi muốn học hỏi nhiều hơn từ những người nghiêm túc",
+ "hw": true,
+ "task": true,
+ "open": true,
+ "taskName": "练写",
+ "code": "III-17 练写",
+ "layout": "task",
+ "audio": [],
+ "pages": [],
+ "intro": "In file PDF ra luyện viết, hoặc viết vào vở chữ mễ / vở ô ly. Viết xong chụp ảnh và nộp ở dưới.<br><span class=\"zh\">打印练字 PDF 来写，或写在米字格本上。写完拍照交上来。</span>",
+ "download": {
+  "href": "worksheets/HSKIII-17.pdf",
+  "label": "📄 练字表 Worksheet · HSKIII-17.pdf"
+ },
+ "preview": [
+  "worksheets/HSKIII-17/HSKIII-17-1.jpg",
+  "worksheets/HSKIII-17/HSKIII-17-2.jpg",
+  "worksheets/HSKIII-17/HSKIII-17-3.jpg",
+  "worksheets/HSKIII-17/HSKIII-17-4.jpg",
+  "worksheets/HSKIII-17/HSKIII-17-5.jpg",
+  "worksheets/HSKIII-17/HSKIII-17-6.jpg"
+ ],
+ "fields": [
+  {
+   "id": "p1",
+   "type": "photo",
+   "page": 1,
+   "rect": [
+    0,
+    0.01,
+    1,
+    0
+   ],
+   "name": "手写照片",
+   "label": "Ảnh bài viết · 手写照片（可以选多张）",
+   "points": 10,
+   "max": 8
+  }
+ ]
+}

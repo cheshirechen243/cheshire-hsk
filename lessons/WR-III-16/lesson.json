@@ -1,0 +1,44 @@
+{
+ "id": "WR-III-16",
+ "no": 16,
+ "title": "我听说有的熊猫出国了",
+ "titleVi": "Tôi nghe nói có một số gấu trúc đã ra nước ngoài",
+ "hw": true,
+ "task": true,
+ "open": true,
+ "taskName": "练写",
+ "code": "III-16 练写",
+ "layout": "task",
+ "audio": [],
+ "pages": [],
+ "intro": "In file PDF ra luyện viết, hoặc viết vào vở chữ mễ / vở ô ly. Viết xong chụp ảnh và nộp ở dưới.<br><span class=\"zh\">打印练字 PDF 来写，或写在米字格本上。写完拍照交上来。</span>",
+ "download": {
+  "href": "worksheets/HSKIII-16.pdf",
+  "label": "📄 练字表 Worksheet · HSKIII-16.pdf"
+ },
+ "preview": [
+  "worksheets/HSKIII-16/HSKIII-16-1.jpg",
+  "worksheets/HSKIII-16/HSKIII-16-2.jpg",
+  "worksheets/HSKIII-16/HSKIII-16-3.jpg",
+  "worksheets/HSKIII-16/HSKIII-16-4.jpg",
+  "worksheets/HSKIII-16/HSKIII-16-5.jpg",
+  "worksheets/HSKIII-16/HSKIII-16-6.jpg"
+ ],
+ "fields": [
+  {
+   "id": "p1",
+   "type": "photo",
+   "page": 1,
+   "rect": [
+    0,
+    0.01,
+    1,
+    0
+   ],
+   "name": "手写照片",
+   "label": "Ảnh bài viết · 手写照片（可以选多张）",
+   "points": 10,
+   "max": 8
+  }
+ ]
+}

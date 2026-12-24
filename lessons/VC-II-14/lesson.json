@@ -1,0 +1,40 @@
+{
+ "id": "VC-II-14",
+ "no": 14,
+ "title": "一个人过年多没意思啊",
+ "titleVi": "Một mình đón Tết thật chán",
+ "hw": true,
+ "task": true,
+ "open": true,
+ "course": "HSK2",
+ "taskName": "复习词汇",
+ "code": "II-14 词汇",
+ "layout": "task",
+ "audio": [],
+ "pages": [],
+ "intro": "Ôn tập từ vựng bài 14.<br><span class=\"zh\">复习本课生词。</span>",
+ "selfStudy": [
+  {
+   "name": "Purpleculture",
+   "url": ""
+  }
+ ],
+ "fields": [
+  {
+   "id": "l1",
+   "type": "link",
+   "page": 1,
+   "rect": [
+    0,
+    0.01,
+    1,
+    0
+   ],
+   "name": "Blooket",
+   "key": "blooket",
+   "label": "Blooket · Nhiệm vụ có hạn nộp · 限时任务",
+   "url": "",
+   "points": 10
+  }
+ ]
+}

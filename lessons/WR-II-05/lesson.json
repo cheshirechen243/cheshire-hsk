@@ -1,0 +1,43 @@
+{
+ "id": "WR-II-05",
+ "no": 5,
+ "title": "第一次去中国朋友家",
+ "titleVi": "Lần đầu đến nhà bạn người Trung Quốc",
+ "hw": true,
+ "task": true,
+ "open": true,
+ "course": "HSK2",
+ "taskName": "练写",
+ "code": "II-5 练写",
+ "layout": "task",
+ "audio": [],
+ "pages": [],
+ "intro": "In file PDF ra luyện viết, hoặc viết vào vở chữ mễ / vở ô ly. Viết xong chụp ảnh và nộp ở dưới.<br><span class=\"zh\">打印练字 PDF 来写，或写在米字格本上。写完拍照交上来。</span>",
+ "download": {
+  "href": "worksheets/HSKII-5.pdf",
+  "label": "📄 练字表 Worksheet · HSKII-5.pdf"
+ },
+ "preview": [
+  "worksheets/HSKII-5/HSKII-5-1.jpg",
+  "worksheets/HSKII-5/HSKII-5-2.jpg",
+  "worksheets/HSKII-5/HSKII-5-3.jpg",
+  "worksheets/HSKII-5/HSKII-5-4.jpg"
+ ],
+ "fields": [
+  {
+   "id": "p1",
+   "type": "photo",
+   "page": 1,
+   "rect": [
+    0,
+    0.01,
+    1,
+    0
+   ],
+   "name": "手写照片",
+   "label": "Ảnh bài viết · 手写照片（可以选多张）",
+   "points": 10,
+   "max": 8
+  }
+ ]
+}

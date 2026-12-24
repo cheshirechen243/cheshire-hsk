@@ -1,0 +1,44 @@
+{
+ "id": "WR-III-09",
+ "no": 9,
+ "title": "打不好没关系",
+ "titleVi": "Chơi không giỏi cũng không sao",
+ "hw": true,
+ "task": true,
+ "open": true,
+ "taskName": "练写",
+ "code": "III-9 练写",
+ "layout": "task",
+ "audio": [],
+ "pages": [],
+ "intro": "In file PDF ra luyện viết, hoặc viết vào vở chữ mễ / vở ô ly. Viết xong chụp ảnh và nộp ở dưới.<br><span class=\"zh\">打印练字 PDF 来写，或写在米字格本上。写完拍照交上来。</span>",
+ "download": {
+  "href": "worksheets/HSKIII-9.pdf",
+  "label": "📄 练字表 Worksheet · HSKIII-9.pdf"
+ },
+ "preview": [
+  "worksheets/HSKIII-9/HSKIII-9-1.jpg",
+  "worksheets/HSKIII-9/HSKIII-9-2.jpg",
+  "worksheets/HSKIII-9/HSKIII-9-3.jpg",
+  "worksheets/HSKIII-9/HSKIII-9-4.jpg",
+  "worksheets/HSKIII-9/HSKIII-9-5.jpg",
+  "worksheets/HSKIII-9/HSKIII-9-6.jpg"
+ ],
+ "fields": [
+  {
+   "id": "p1",
+   "type": "photo",
+   "page": 1,
+   "rect": [
+    0,
+    0.01,
+    1,
+    0
+   ],
+   "name": "手写照片",
+   "label": "Ảnh bài viết · 手写照片（可以选多张）",
+   "points": 10,
+   "max": 8
+  }
+ ]
+}

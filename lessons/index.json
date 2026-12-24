@@ -1,959 +1,2075 @@
 {
- "lessons": [
-  {
-   "id": "L01",
-   "no": 1,
-   "title": "我们去机场接你们",
-   "subtitle": "We will pick you up at the airport",
-   "open": true,
-   "titleVi": "Chúng tôi sẽ ra sân bay đón các bạn"
-  },
-  {
-   "id": "L02",
-   "no": 2,
-   "title": "你们想吃什么就点什么",
-   "subtitle": "You can order whatever you feel like",
-   "open": true,
-   "titleVi": "Các bạn muốn ăn gì thì gọi món đó"
-  },
-  {
-   "id": "L03",
-   "no": 3,
-   "title": "这个小区挺好的",
-   "subtitle": "This neighborhood is quite nice",
-   "open": true,
-   "titleVi": "Khu dân cư này khá tốt"
-  },
-  {
-   "id": "L04",
-   "no": 4,
-   "title": "这家宾馆跟别的都不一样",
-   "subtitle": "This hotel is unlike any other",
-   "open": true,
-   "titleVi": "Khách sạn này không giống những nơi khác"
-  },
-  {
-   "id": "L05",
-   "no": 5,
-   "title": "这样的照片才好看",
-   "subtitle": "Photos like these are better",
-   "open": true,
-   "titleVi": "Ảnh như thế này mới đẹp"
-  },
-  {
-   "id": "L06",
-   "no": 6,
-   "title": "高铁上还可以点外卖",
-   "subtitle": "You can even order takeout on a high-speed train",
-   "open": true,
-   "titleVi": "Trên tàu cao tốc còn có thể đặt đồ ăn mang đi"
-  },
-  {
-   "id": "L07",
-   "no": 7,
-   "title": "那条裙子比短裤更合适",
-   "subtitle": "That skirt fits better than the shorts",
-   "open": true,
-   "titleVi": "Chiếc váy kia hợp hơn chiếc quần short"
-  },
-  {
-   "id": "L08",
-   "no": 8,
-   "title": "今天我出院了",
-   "subtitle": "Today I was discharged from the hospital",
-   "open": true,
-   "titleVi": "Hôm nay tôi xuất viện rồi"
-  },
-  {
-   "id": "L09",
-   "no": 9,
-   "title": "打不好没关系",
-   "subtitle": "It's fine if you don't play well",
-   "open": true,
-   "titleVi": "Chơi không giỏi cũng không sao"
-  },
-  {
-   "id": "L10",
-   "no": 10,
-   "title": "你明天再把书还给我",
-   "subtitle": "You can return the book to me tomorrow",
-   "open": true,
-   "titleVi": "Ngày mai bạn hãy trả sách lại cho tôi"
-  },
-  {
-   "id": "L11",
-   "no": 11,
-   "title": "看来我没办法解决这个问题",
-   "subtitle": "It seems I can't solve this problem",
-   "open": true,
-   "titleVi": "Xem ra tôi không có cách giải quyết vấn đề này"
-  },
-  {
-   "id": "L12",
-   "no": 12,
-   "title": "这个季节天气变化很快",
-   "subtitle": "The weather changes rapidly in this season",
-   "open": true,
-   "titleVi": "Thời tiết mùa này thay đổi rất nhanh"
-  },
-  {
-   "id": "L13",
-   "no": 13,
-   "title": "我的新邻居来自英国",
-   "subtitle": "My new neighbors come from the UK",
-   "open": true,
-   "titleVi": "Hàng xóm mới của tôi đến từ nước Anh"
-  },
-  {
-   "id": "L14",
-   "no": 14,
-   "title": "这本书被别人借走了",
-   "subtitle": "This book was borrowed by someone",
-   "open": true,
-   "titleVi": "Cuốn sách này bị người khác mượn mất rồi"
-  },
-  {
-   "id": "L15",
-   "no": 15,
-   "title": "我是半个南京人",
-   "subtitle": "I'm half a Nanjinger",
-   "open": true,
-   "titleVi": "Tôi là nửa người Nam Kinh"
-  },
-  {
-   "id": "L16",
-   "no": 16,
-   "title": "我听说有的熊猫出国了",
-   "subtitle": "I heard some pandas went abroad",
-   "open": true,
-   "titleVi": "Tôi nghe nói có một số gấu trúc đã ra nước ngoài"
-  },
-  {
-   "id": "L17",
-   "no": 17,
-   "title": "我要多向认真的人学习",
-   "subtitle": "I should learn from serious people",
-   "open": true,
-   "titleVi": "Tôi muốn học hỏi nhiều hơn từ những người nghiêm túc"
-  },
-  {
-   "id": "L18",
-   "no": 18,
-   "title": "我学会了包饺子",
-   "subtitle": "I've learned how to make jiaozi",
-   "open": true,
-   "titleVi": "Tôi đã học được cách gói sủi cảo"
-  },
-  {
-   "id": "MOCK",
-   "no": 19,
-   "label": "模拟测试",
-   "title": "HSK 三级模拟试卷",
-   "titleVi": "Đề thi thử HSK 3",
-   "subtitle": "HSK Mock Test (Level 3)",
-   "open": true
-  },
-  {
-   "id": "H1-L01",
-   "course": "HSK1",
-   "no": 1,
-   "title": "AI小语,你好!",
-   "titleVi": "AI Tiểu Ngữ, xin chào!",
-   "subtitle": "Hello, AI Xiaoyu!",
-   "open": true
-  },
-  {
-   "id": "H1-L02",
-   "course": "HSK1",
-   "no": 2,
-   "title": "我叫李文",
-   "titleVi": "Tôi tên là Lý Văn",
-   "subtitle": "My name is Li Wen",
-   "open": true
-  },
-  {
-   "id": "H1-L03",
-   "course": "HSK1",
-   "no": 3,
-   "title": "我是中国人",
-   "titleVi": "Tôi là người Trung Quốc",
-   "subtitle": "I'm Chinese",
-   "open": true
-  },
-  {
-   "id": "H1-L04",
-   "course": "HSK1",
-   "no": 4,
-   "title": "我有两个孩子",
-   "titleVi": "Tôi có hai đứa con",
-   "subtitle": "I have two children",
-   "open": true
-  },
-  {
-   "id": "H1-L05",
-   "course": "HSK1",
-   "no": 5,
-   "title": "今天我休息",
-   "titleVi": "Hôm nay tôi nghỉ",
-   "subtitle": "I'm off today",
-   "open": true
-  },
-  {
-   "id": "H1-L06",
-   "course": "HSK1",
-   "no": 6,
-   "title": "你的手机号是多少?",
-   "titleVi": "Số điện thoại của bạn là bao nhiêu?",
-   "subtitle": "What's your cell phone number?",
-   "open": true
-  },
-  {
-   "id": "H1-L07",
-   "course": "HSK1",
-   "no": 7,
-   "title": "我晚上六点半下班",
-   "titleVi": "Sáu rưỡi tối tôi tan làm",
-   "subtitle": "I'll finish work at 6:30 in the evening",
-   "open": true
-  },
-  {
-   "id": "H1-L08",
-   "course": "HSK1",
-   "no": 8,
-   "title": "我爸爸也在医院工作",
-   "titleVi": "Bố tôi cũng làm việc ở bệnh viện",
-   "subtitle": "My father also works at a hospital",
-   "open": true
-  },
-  {
-   "id": "H1-L09",
-   "course": "HSK1",
-   "no": 9,
-   "title": "我明天上午在学校学习",
-   "titleVi": "Sáng mai tôi học ở trường",
-   "subtitle": "I'll be studying at school tomorrow morning",
-   "open": true
-  },
-  {
-   "id": "H1-L10",
-   "course": "HSK1",
-   "no": 10,
-   "title": "这儿的苹果真便宜!",
-   "titleVi": "Táo ở đây rẻ thật!",
-   "subtitle": "The apples here are really affordable!",
-   "open": true
-  },
-  {
-   "id": "H1-L11",
-   "course": "HSK1",
-   "no": 11,
-   "title": "我读大学呢",
-   "titleVi": "Tôi đang học đại học",
-   "subtitle": "I'm studying at university",
-   "open": true
-  },
-  {
-   "id": "H1-L12",
-   "course": "HSK1",
-   "no": 12,
-   "title": "昨天下雪了",
-   "titleVi": "Hôm qua có tuyết rơi",
-   "subtitle": "It snowed yesterday",
-   "open": true
-  },
-  {
-   "id": "H1-L13",
-   "course": "HSK1",
-   "no": 13,
-   "title": "请给我一杯茶",
-   "titleVi": "Làm ơn cho tôi một tách trà",
-   "subtitle": "I'll have a cup of tea, please",
-   "open": true
-  },
-  {
-   "id": "H1-L14",
-   "course": "HSK1",
-   "no": 14,
-   "title": "我看了一个电影",
-   "titleVi": "Tôi đã xem một bộ phim",
-   "subtitle": "I watched a movie",
-   "open": true
-  },
-  {
-   "id": "H1-L15",
-   "course": "HSK1",
-   "no": 15,
-   "title": "大兴机场见!",
-   "titleVi": "Hẹn gặp ở sân bay Đại Hưng!",
-   "subtitle": "See you at Daxing Airport!",
-   "open": true
-  },
-  {
-   "id": "H1-MOCK",
-   "course": "HSK1",
-   "no": 16,
-   "title": "HSK(一级)模拟试卷",
-   "titleVi": "Đề thi thử HSK 1",
-   "subtitle": "HSK Mock Test (Level 1)",
-   "open": true,
-   "label": "模拟测试"
-  },
-  {
-   "id": "H2-L01",
-   "course": "HSK2",
-   "no": 1,
-   "title": "她请我们吃了北京烤鸭",
-   "titleVi": "Cô ấy mời chúng tôi ăn vịt quay Bắc Kinh",
-   "subtitle": "She treated us to Peking Duck",
-   "open": true
-  },
-  {
-   "id": "H2-L02",
-   "course": "HSK2",
-   "no": 2,
-   "title": "还是打车去北大吧",
-   "titleVi": "Hay là đi taxi đến Đại học Bắc Kinh nhé",
-   "subtitle": "Let's take a taxi to Peking University instead",
-   "open": true
-  },
-  {
-   "id": "H2-L03",
-   "course": "HSK2",
-   "no": 3,
-   "title": "我想去西安旅游",
-   "titleVi": "Tôi muốn đi Tây An du lịch",
-   "subtitle": "I want to visit Xi'an",
-   "open": true
-  },
-  {
-   "id": "H2-L04",
-   "course": "HSK2",
-   "no": 4,
-   "title": "你穿红色的很好看",
-   "titleVi": "Bạn mặc màu đỏ rất đẹp",
-   "subtitle": "You look pretty good in red",
-   "open": true
-  },
-  {
-   "id": "H2-L05",
-   "course": "HSK2",
-   "no": 5,
-   "title": "第一次去中国朋友家",
-   "titleVi": "Lần đầu đến nhà bạn người Trung Quốc",
-   "subtitle": "Visiting a Chinese friend's home for the first time",
-   "open": true
-  },
-  {
-   "id": "H2-L06",
-   "course": "HSK2",
-   "no": 6,
-   "title": "小雪,生日快乐!",
-   "titleVi": "Tiểu Tuyết, chúc mừng sinh nhật!",
-   "subtitle": "Happy birthday, Xiaoxue!",
-   "open": true
-  },
-  {
-   "id": "H2-L07",
-   "course": "HSK2",
-   "no": 7,
-   "title": "他篮球打得很好",
-   "titleVi": "Anh ấy chơi bóng rổ rất giỏi",
-   "subtitle": "He plays basketball very well",
-   "open": true
-  },
-  {
-   "id": "H2-L08",
-   "course": "HSK2",
-   "no": 8,
-   "title": "虽然你忘了,但是我记得",
-   "titleVi": "Tuy bạn quên rồi, nhưng mình vẫn nhớ",
-   "subtitle": "Even though you forgot, I remembered",
-   "open": true
-  },
-  {
-   "id": "H2-L09",
-   "course": "HSK2",
-   "no": 9,
-   "title": "我去买杯奶茶",
-   "titleVi": "Tôi đi mua một ly trà sữa",
-   "subtitle": "I'm going to buy a cup of bubble tea",
-   "open": true
-  },
-  {
-   "id": "H2-L10",
-   "course": "HSK2",
-   "no": 10,
-   "title": "就要考试了",
-   "titleVi": "Sắp thi rồi",
-   "subtitle": "The exam is coming",
-   "open": true
-  },
-  {
-   "id": "H2-L11",
-   "course": "HSK2",
-   "no": 11,
-   "title": "我最喜欢吃中国菜",
-   "titleVi": "Tôi thích nhất ăn món Trung Quốc",
-   "subtitle": "I like Chinese food the most",
-   "open": true
-  },
-  {
-   "id": "H2-L12",
-   "course": "HSK2",
-   "no": 12,
-   "title": "这里比北京冷多了",
-   "titleVi": "Ở đây lạnh hơn Bắc Kinh nhiều",
-   "subtitle": "It's much colder here than in Beijing",
-   "open": true
-  },
-  {
-   "id": "H2-L13",
-   "course": "HSK2",
-   "no": 13,
-   "title": "我们爱上中文课",
-   "titleVi": "Chúng tôi yêu thích lớp tiếng Trung",
-   "subtitle": "We love attending Chinese class",
-   "open": true
-  },
-  {
-   "id": "H2-L14",
-   "course": "HSK2",
-   "no": 14,
-   "title": "一个人过年多没意思啊",
-   "titleVi": "Một mình đón Tết thật chán",
-   "subtitle": "It's boring to celebrate the Spring Festival alone",
-   "open": true
-  },
-  {
-   "id": "H2-L15",
-   "course": "HSK2",
-   "no": 15,
-   "title": "我想再去一次中国",
-   "titleVi": "Tôi muốn đi Trung Quốc thêm lần nữa",
-   "subtitle": "I want to go to China again",
-   "open": true
-  },
-  {
-   "id": "H2-MOCK",
-   "course": "HSK2",
-   "no": 16,
-   "title": "HSK(二级)模拟试卷",
-   "titleVi": "Đề thi thử HSK 2",
-   "subtitle": "HSK Mock Test (Level 2)",
-   "open": true,
-   "label": "模拟测试"
-  },
-  {
-   "id": "HW1-01",
-   "course": "入门 Ngữ âm",
-   "hw": true,
-   "no": 1,
-   "title": "你好",
-   "titleVi": "Xin chào",
-   "subtitle": "Bài tập Giáo trình Hán ngữ · Bài 1",
-   "open": true
-  },
-  {
-   "id": "HW1-02",
-   "course": "入门 Ngữ âm",
-   "hw": true,
-   "no": 2,
-   "title": "你忙吗？",
-   "titleVi": "Bạn có bận không?",
-   "subtitle": "Bài tập Giáo trình Hán ngữ · Bài 2",
-   "open": true
-  },
-  {
-   "id": "HW1-03",
-   "course": "入门 Ngữ âm",
-   "hw": true,
-   "no": 3,
-   "title": "你去邮局吗？",
-   "titleVi": "Bạn đi bưu điện không?",
-   "subtitle": "Bài tập Giáo trình Hán ngữ · Bài 3",
-   "open": true
-  },
-  {
-   "id": "HW1-04",
-   "course": "入门 Ngữ âm",
-   "hw": true,
-   "no": 4,
-   "title": "你去哪儿？",
-   "titleVi": "Bạn đi đâu?",
-   "subtitle": "Bài tập Giáo trình Hán ngữ · Bài 4",
-   "open": true
-  },
-  {
-   "id": "HW1-05",
-   "course": "入门 Ngữ âm",
-   "hw": true,
-   "no": 5,
-   "title": "这是王老师",
-   "titleVi": "Đây là thầy Vương",
-   "subtitle": "Bài tập Giáo trình Hán ngữ · Bài 5",
-   "open": true
-  },
-  {
-   "id": "HWI-01",
-   "course": "HSK1",
-   "hw": true,
-   "no": 1,
-   "title": "AI小语，你好！",
-   "titleVi": "AI Tiểu Ngữ, xin chào!",
-   "subtitle": "Luyện tập HSK 1 · Bài 1",
-   "open": true
-  },
-  {
-   "id": "HWI-02",
-   "course": "HSK1",
-   "hw": true,
-   "no": 2,
-   "title": "我叫李文",
-   "titleVi": "Tôi tên là Lý Văn",
-   "subtitle": "Luyện tập HSK 1 · Bài 2",
-   "open": true
-  },
-  {
-   "id": "HWI-03",
-   "course": "HSK1",
-   "hw": true,
-   "no": 3,
-   "title": "我是中国人",
-   "titleVi": "Tôi là người Trung Quốc",
-   "subtitle": "Luyện tập HSK 1 · Bài 3",
-   "open": true
-  },
-  {
-   "id": "HWI-04",
-   "course": "HSK1",
-   "hw": true,
-   "no": 4,
-   "title": "我有两个孩子",
-   "titleVi": "Tôi có hai đứa con",
-   "subtitle": "Luyện tập HSK 1 · Bài 4",
-   "open": true
-  },
-  {
-   "id": "HWI-05",
-   "course": "HSK1",
-   "hw": true,
-   "no": 5,
-   "title": "今天我休息",
-   "titleVi": "Hôm nay tôi nghỉ",
-   "subtitle": "Luyện tập HSK 1 · Bài 5",
-   "open": true
-  },
-  {
-   "id": "HWI-06",
-   "course": "HSK1",
-   "hw": true,
-   "no": 6,
-   "title": "你的手机号是多少？",
-   "titleVi": "Số điện thoại của bạn là bao nhiêu?",
-   "subtitle": "Luyện tập HSK 1 · Bài 6",
-   "open": true
-  },
-  {
-   "id": "HWI-07",
-   "course": "HSK1",
-   "hw": true,
-   "no": 7,
-   "title": "我晚上六点半下班",
-   "titleVi": "Sáu rưỡi tối tôi tan làm",
-   "subtitle": "Luyện tập HSK 1 · Bài 7",
-   "open": true
-  },
-  {
-   "id": "HWI-08",
-   "course": "HSK1",
-   "hw": true,
-   "no": 8,
-   "title": "我爸爸也在医院工作",
-   "titleVi": "Bố tôi cũng làm việc ở bệnh viện",
-   "subtitle": "Luyện tập HSK 1 · Bài 8",
-   "open": true
-  },
-  {
-   "id": "HWI-09",
-   "course": "HSK1",
-   "hw": true,
-   "no": 9,
-   "title": "我明天上午在学校学习",
-   "titleVi": "Sáng mai tôi học ở trường",
-   "subtitle": "Luyện tập HSK 1 · Bài 9",
-   "open": true
-  },
-  {
-   "id": "HWI-10",
-   "course": "HSK1",
-   "hw": true,
-   "no": 10,
-   "title": "这儿的苹果真便宜！",
-   "titleVi": "Táo ở đây rẻ thật!",
-   "subtitle": "Luyện tập HSK 1 · Bài 10",
-   "open": true
-  },
-  {
-   "id": "HWI-11",
-   "course": "HSK1",
-   "hw": true,
-   "no": 11,
-   "title": "我读大学呢",
-   "titleVi": "Tôi đang học đại học",
-   "subtitle": "Luyện tập HSK 1 · Bài 11",
-   "open": true
-  },
-  {
-   "id": "HWI-12",
-   "course": "HSK1",
-   "hw": true,
-   "no": 12,
-   "title": "昨天下雪了",
-   "titleVi": "Hôm qua tuyết rơi rồi",
-   "subtitle": "Luyện tập HSK 1 · Bài 12",
-   "open": true
-  },
-  {
-   "id": "HWI-13",
-   "course": "HSK1",
-   "hw": true,
-   "no": 13,
-   "title": "请给我一杯茶",
-   "titleVi": "Xin cho tôi một cốc trà",
-   "subtitle": "Luyện tập HSK 1 · Bài 13",
-   "open": true
-  },
-  {
-   "id": "HWI-14",
-   "course": "HSK1",
-   "hw": true,
-   "no": 14,
-   "title": "我看了一个电影",
-   "titleVi": "Tôi đã xem một bộ phim",
-   "subtitle": "Luyện tập HSK 1 · Bài 14",
-   "open": true
-  },
-  {
-   "id": "HWI-15",
-   "course": "HSK1",
-   "hw": true,
-   "no": 15,
-   "title": "大兴机场见！",
-   "titleVi": "Hẹn gặp ở sân bay Đại Hưng!",
-   "subtitle": "Luyện tập HSK 1 · Bài 15",
-   "open": true
-  },
-  {
-   "id": "HWII-01",
-   "course": "HSK2",
-   "hw": true,
-   "no": 1,
-   "title": "她请我们吃了北京烤鸭",
-   "titleVi": "Cô ấy mời chúng tôi ăn vịt quay Bắc Kinh",
-   "subtitle": "Luyện tập HSK 2 · Bài 1",
-   "open": true
-  },
-  {
-   "id": "HWII-02",
-   "course": "HSK2",
-   "hw": true,
-   "no": 2,
-   "title": "还是打车去北大吧",
-   "titleVi": "Hay là đi taxi đến Đại học Bắc Kinh nhé",
-   "subtitle": "Luyện tập HSK 2 · Bài 2",
-   "open": true
-  },
-  {
-   "id": "HWII-03",
-   "course": "HSK2",
-   "hw": true,
-   "no": 3,
-   "title": "我想去西安旅游",
-   "titleVi": "Tôi muốn đi Tây An du lịch",
-   "subtitle": "Luyện tập HSK 2 · Bài 3",
-   "open": true
-  },
-  {
-   "id": "HWII-04",
-   "course": "HSK2",
-   "hw": true,
-   "no": 4,
-   "title": "你穿红色的很好看",
-   "titleVi": "Bạn mặc màu đỏ rất đẹp",
-   "subtitle": "Luyện tập HSK 2 · Bài 4",
-   "open": true
-  },
-  {
-   "id": "HWII-05",
-   "course": "HSK2",
-   "hw": true,
-   "no": 5,
-   "title": "第一次去中国朋友家",
-   "titleVi": "Lần đầu đến nhà bạn người Trung Quốc",
-   "subtitle": "Luyện tập HSK 2 · Bài 5",
-   "open": true
-  },
-  {
-   "id": "HWII-06",
-   "course": "HSK2",
-   "hw": true,
-   "no": 6,
-   "title": "小雪，生日快乐！",
-   "titleVi": "Tiểu Tuyết, chúc mừng sinh nhật!",
-   "subtitle": "Luyện tập HSK 2 · Bài 6",
-   "open": true
-  },
-  {
-   "id": "HWII-07",
-   "course": "HSK2",
-   "hw": true,
-   "no": 7,
-   "title": "他篮球打得很好",
-   "titleVi": "Anh ấy chơi bóng rổ rất giỏi",
-   "subtitle": "Luyện tập HSK 2 · Bài 7",
-   "open": true
-  },
-  {
-   "id": "HWII-08",
-   "course": "HSK2",
-   "hw": true,
-   "no": 8,
-   "title": "虽然你忘了，但是我记得",
-   "titleVi": "Tuy bạn quên rồi, nhưng mình vẫn nhớ",
-   "subtitle": "Luyện tập HSK 2 · Bài 8",
-   "open": true
-  },
-  {
-   "id": "HWII-09",
-   "course": "HSK2",
-   "hw": true,
-   "no": 9,
-   "title": "我去买杯奶茶",
-   "titleVi": "Tôi đi mua một ly trà sữa",
-   "subtitle": "Luyện tập HSK 2 · Bài 9",
-   "open": true
-  },
-  {
-   "id": "HWII-10",
-   "course": "HSK2",
-   "hw": true,
-   "no": 10,
-   "title": "就要考试了",
-   "titleVi": "Sắp thi rồi",
-   "subtitle": "Luyện tập HSK 2 · Bài 10",
-   "open": true
-  },
-  {
-   "id": "HWII-11",
-   "course": "HSK2",
-   "hw": true,
-   "no": 11,
-   "title": "我最喜欢吃中国菜",
-   "titleVi": "Tôi thích nhất ăn món Trung Quốc",
-   "subtitle": "Luyện tập HSK 2 · Bài 11",
-   "open": true
-  },
-  {
-   "id": "HWII-12",
-   "course": "HSK2",
-   "hw": true,
-   "no": 12,
-   "title": "这里比北京冷多了",
-   "titleVi": "Ở đây lạnh hơn Bắc Kinh nhiều",
-   "subtitle": "Luyện tập HSK 2 · Bài 12",
-   "open": true
-  },
-  {
-   "id": "HWII-13",
-   "course": "HSK2",
-   "hw": true,
-   "no": 13,
-   "title": "我们爱上中文课",
-   "titleVi": "Chúng tôi yêu thích lớp tiếng Trung",
-   "subtitle": "Luyện tập HSK 2 · Bài 13",
-   "open": true
-  },
-  {
-   "id": "HWII-14",
-   "course": "HSK2",
-   "hw": true,
-   "no": 14,
-   "title": "一个人过年多没意思啊",
-   "titleVi": "Một mình đón Tết thật chán",
-   "subtitle": "Luyện tập HSK 2 · Bài 14",
-   "open": true
-  },
-  {
-   "id": "HWII-15",
-   "course": "HSK2",
-   "hw": true,
-   "no": 15,
-   "title": "我想再去一次中国",
-   "titleVi": "Tôi muốn đi Trung Quốc thêm lần nữa",
-   "subtitle": "Luyện tập HSK 2 · Bài 15",
-   "open": true
-  },
-  {
-   "id": "HWIII-01",
-   "hw": true,
-   "no": 1,
-   "title": "我们去机场接你们",
-   "titleVi": "Chúng tôi sẽ ra sân bay đón các bạn",
-   "subtitle": "Luyện tập HSK 3 · Bài 1",
-   "open": true
-  },
-  {
-   "id": "HWIII-02",
-   "hw": true,
-   "no": 2,
-   "title": "你们想吃什么就点什么",
-   "titleVi": "Các bạn muốn ăn gì thì gọi món đó",
-   "subtitle": "Luyện tập HSK 3 · Bài 2",
-   "open": true
-  },
-  {
-   "id": "HWIII-03",
-   "hw": true,
-   "no": 3,
-   "title": "这个小区挺好的",
-   "titleVi": "Khu dân cư này khá tốt",
-   "subtitle": "Luyện tập HSK 3 · Bài 3",
-   "open": true
-  },
-  {
-   "id": "HWIII-04",
-   "hw": true,
-   "no": 4,
-   "title": "这家宾馆跟别的都不一样",
-   "titleVi": "Khách sạn này không giống những nơi khác",
-   "subtitle": "Luyện tập HSK 3 · Bài 4",
-   "open": true
-  },
-  {
-   "id": "HWIII-05",
-   "hw": true,
-   "no": 5,
-   "title": "这样的照片才好看",
-   "titleVi": "Ảnh như thế này mới đẹp",
-   "subtitle": "Luyện tập HSK 3 · Bài 5",
-   "open": true
-  },
-  {
-   "id": "HWIII-06",
-   "hw": true,
-   "no": 6,
-   "title": "高铁上还可以点外卖",
-   "titleVi": "Trên tàu cao tốc còn có thể đặt đồ ăn mang đi",
-   "subtitle": "Luyện tập HSK 3 · Bài 6",
-   "open": true
-  },
-  {
-   "id": "HWIII-07",
-   "hw": true,
-   "no": 7,
-   "title": "那条裙子比短裤更好看",
-   "titleVi": "Chiếc váy kia hợp hơn chiếc quần short",
-   "subtitle": "Luyện tập HSK 3 · Bài 7",
-   "open": true
-  },
-  {
-   "id": "HWIII-08",
-   "hw": true,
-   "no": 8,
-   "title": "今天我出院了",
-   "titleVi": "Hôm nay tôi xuất viện rồi",
-   "subtitle": "Luyện tập HSK 3 · Bài 8",
-   "open": true
-  },
-  {
-   "id": "HWIII-09",
-   "hw": true,
-   "no": 9,
-   "title": "打不好没关系",
-   "titleVi": "Chơi không giỏi cũng không sao",
-   "subtitle": "Luyện tập HSK 3 · Bài 9",
-   "open": true
-  },
-  {
-   "id": "HWIII-10",
-   "hw": true,
-   "no": 10,
-   "title": "你明天再把书还给我",
-   "titleVi": "Ngày mai bạn hãy trả sách lại cho tôi",
-   "subtitle": "Luyện tập HSK 3 · Bài 10",
-   "open": true
-  },
-  {
-   "id": "HWIII-11",
-   "hw": true,
-   "no": 11,
-   "title": "看来我没办法解决这个问题",
-   "titleVi": "Xem ra tôi không có cách giải quyết vấn đề này",
-   "subtitle": "Luyện tập HSK 3 · Bài 11",
-   "open": true
-  },
-  {
-   "id": "HWIII-12",
-   "hw": true,
-   "no": 12,
-   "title": "这个季节天气变化很快",
-   "titleVi": "Thời tiết mùa này thay đổi rất nhanh",
-   "subtitle": "Luyện tập HSK 3 · Bài 12",
-   "open": true
-  },
-  {
-   "id": "HWIII-13",
-   "hw": true,
-   "no": 13,
-   "title": "我的新邻居来自英国",
-   "titleVi": "Hàng xóm mới của tôi đến từ nước Anh",
-   "subtitle": "Luyện tập HSK 3 · Bài 13",
-   "open": true
-  },
-  {
-   "id": "HWIII-14",
-   "hw": true,
-   "no": 14,
-   "title": "这本书被别人借走了",
-   "titleVi": "Cuốn sách này bị người khác mượn mất rồi",
-   "subtitle": "Luyện tập HSK 3 · Bài 14",
-   "open": true
-  },
-  {
-   "id": "HWIII-15",
-   "hw": true,
-   "no": 15,
-   "title": "我是半个南京人",
-   "titleVi": "Tôi là nửa người Nam Kinh",
-   "subtitle": "Luyện tập HSK 3 · Bài 15",
-   "open": true
-  },
-  {
-   "id": "HWIII-16",
-   "hw": true,
-   "no": 16,
-   "title": "我听说有的熊猫出国了",
-   "titleVi": "Tôi nghe nói có một số gấu trúc đã ra nước ngoài",
-   "subtitle": "Luyện tập HSK 3 · Bài 16",
-   "open": true
-  },
-  {
-   "id": "HWIII-17",
-   "hw": true,
-   "no": 17,
-   "title": "我要多向认真的人学习",
-   "titleVi": "Tôi muốn học hỏi nhiều hơn từ những người nghiêm túc",
-   "subtitle": "Luyện tập HSK 3 · Bài 17",
-   "open": true
-  },
-  {
-   "id": "HWIII-18",
-   "hw": true,
-   "no": 18,
-   "title": "我学会了包饺子",
-   "titleVi": "Tôi đã học được cách gói sủi cảo",
-   "subtitle": "Luyện tập HSK 3 · Bài 18",
-   "open": true
-  }
- ]
+  "lessons": [
+    {
+      "id": "L01",
+      "no": 1,
+      "title": "我们去机场接你们",
+      "subtitle": "We will pick you up at the airport",
+      "open": true,
+      "titleVi": "Chúng tôi sẽ ra sân bay đón các bạn"
+    },
+    {
+      "id": "L02",
+      "no": 2,
+      "title": "你们想吃什么就点什么",
+      "subtitle": "You can order whatever you feel like",
+      "open": true,
+      "titleVi": "Các bạn muốn ăn gì thì gọi món đó"
+    },
+    {
+      "id": "L03",
+      "no": 3,
+      "title": "这个小区挺好的",
+      "subtitle": "This neighborhood is quite nice",
+      "open": true,
+      "titleVi": "Khu dân cư này khá tốt"
+    },
+    {
+      "id": "L04",
+      "no": 4,
+      "title": "这家宾馆跟别的都不一样",
+      "subtitle": "This hotel is unlike any other",
+      "open": true,
+      "titleVi": "Khách sạn này không giống những nơi khác"
+    },
+    {
+      "id": "L05",
+      "no": 5,
+      "title": "这样的照片才好看",
+      "subtitle": "Photos like these are better",
+      "open": true,
+      "titleVi": "Ảnh như thế này mới đẹp"
+    },
+    {
+      "id": "L06",
+      "no": 6,
+      "title": "高铁上还可以点外卖",
+      "subtitle": "You can even order takeout on a high-speed train",
+      "open": true,
+      "titleVi": "Trên tàu cao tốc còn có thể đặt đồ ăn mang đi"
+    },
+    {
+      "id": "L07",
+      "no": 7,
+      "title": "那条裙子比短裤更合适",
+      "subtitle": "That skirt fits better than the shorts",
+      "open": true,
+      "titleVi": "Chiếc váy kia hợp hơn chiếc quần short"
+    },
+    {
+      "id": "L08",
+      "no": 8,
+      "title": "今天我出院了",
+      "subtitle": "Today I was discharged from the hospital",
+      "open": true,
+      "titleVi": "Hôm nay tôi xuất viện rồi"
+    },
+    {
+      "id": "L09",
+      "no": 9,
+      "title": "打不好没关系",
+      "subtitle": "It's fine if you don't play well",
+      "open": true,
+      "titleVi": "Chơi không giỏi cũng không sao"
+    },
+    {
+      "id": "L10",
+      "no": 10,
+      "title": "你明天再把书还给我",
+      "subtitle": "You can return the book to me tomorrow",
+      "open": true,
+      "titleVi": "Ngày mai bạn hãy trả sách lại cho tôi"
+    },
+    {
+      "id": "L11",
+      "no": 11,
+      "title": "看来我没办法解决这个问题",
+      "subtitle": "It seems I can't solve this problem",
+      "open": true,
+      "titleVi": "Xem ra tôi không có cách giải quyết vấn đề này"
+    },
+    {
+      "id": "L12",
+      "no": 12,
+      "title": "这个季节天气变化很快",
+      "subtitle": "The weather changes rapidly in this season",
+      "open": true,
+      "titleVi": "Thời tiết mùa này thay đổi rất nhanh"
+    },
+    {
+      "id": "L13",
+      "no": 13,
+      "title": "我的新邻居来自英国",
+      "subtitle": "My new neighbors come from the UK",
+      "open": true,
+      "titleVi": "Hàng xóm mới của tôi đến từ nước Anh"
+    },
+    {
+      "id": "L14",
+      "no": 14,
+      "title": "这本书被别人借走了",
+      "subtitle": "This book was borrowed by someone",
+      "open": true,
+      "titleVi": "Cuốn sách này bị người khác mượn mất rồi"
+    },
+    {
+      "id": "L15",
+      "no": 15,
+      "title": "我是半个南京人",
+      "subtitle": "I'm half a Nanjinger",
+      "open": true,
+      "titleVi": "Tôi là nửa người Nam Kinh"
+    },
+    {
+      "id": "L16",
+      "no": 16,
+      "title": "我听说有的熊猫出国了",
+      "subtitle": "I heard some pandas went abroad",
+      "open": true,
+      "titleVi": "Tôi nghe nói có một số gấu trúc đã ra nước ngoài"
+    },
+    {
+      "id": "L17",
+      "no": 17,
+      "title": "我要多向认真的人学习",
+      "subtitle": "I should learn from serious people",
+      "open": true,
+      "titleVi": "Tôi muốn học hỏi nhiều hơn từ những người nghiêm túc"
+    },
+    {
+      "id": "L18",
+      "no": 18,
+      "title": "我学会了包饺子",
+      "subtitle": "I've learned how to make jiaozi",
+      "open": true,
+      "titleVi": "Tôi đã học được cách gói sủi cảo"
+    },
+    {
+      "id": "MOCK",
+      "no": 19,
+      "label": "模拟测试",
+      "title": "HSK 三级模拟试卷",
+      "titleVi": "Đề thi thử HSK 3",
+      "subtitle": "HSK Mock Test (Level 3)",
+      "open": true
+    },
+    {
+      "id": "H1-L01",
+      "course": "HSK1",
+      "no": 1,
+      "title": "AI小语,你好!",
+      "titleVi": "AI Tiểu Ngữ, xin chào!",
+      "subtitle": "Hello, AI Xiaoyu!",
+      "open": true
+    },
+    {
+      "id": "H1-L02",
+      "course": "HSK1",
+      "no": 2,
+      "title": "我叫李文",
+      "titleVi": "Tôi tên là Lý Văn",
+      "subtitle": "My name is Li Wen",
+      "open": true
+    },
+    {
+      "id": "H1-L03",
+      "course": "HSK1",
+      "no": 3,
+      "title": "我是中国人",
+      "titleVi": "Tôi là người Trung Quốc",
+      "subtitle": "I'm Chinese",
+      "open": true
+    },
+    {
+      "id": "H1-L04",
+      "course": "HSK1",
+      "no": 4,
+      "title": "我有两个孩子",
+      "titleVi": "Tôi có hai đứa con",
+      "subtitle": "I have two children",
+      "open": true
+    },
+    {
+      "id": "H1-L05",
+      "course": "HSK1",
+      "no": 5,
+      "title": "今天我休息",
+      "titleVi": "Hôm nay tôi nghỉ",
+      "subtitle": "I'm off today",
+      "open": true
+    },
+    {
+      "id": "H1-L06",
+      "course": "HSK1",
+      "no": 6,
+      "title": "你的手机号是多少?",
+      "titleVi": "Số điện thoại của bạn là bao nhiêu?",
+      "subtitle": "What's your cell phone number?",
+      "open": true
+    },
+    {
+      "id": "H1-L07",
+      "course": "HSK1",
+      "no": 7,
+      "title": "我晚上六点半下班",
+      "titleVi": "Sáu rưỡi tối tôi tan làm",
+      "subtitle": "I'll finish work at 6:30 in the evening",
+      "open": true
+    },
+    {
+      "id": "H1-L08",
+      "course": "HSK1",
+      "no": 8,
+      "title": "我爸爸也在医院工作",
+      "titleVi": "Bố tôi cũng làm việc ở bệnh viện",
+      "subtitle": "My father also works at a hospital",
+      "open": true
+    },
+    {
+      "id": "H1-L09",
+      "course": "HSK1",
+      "no": 9,
+      "title": "我明天上午在学校学习",
+      "titleVi": "Sáng mai tôi học ở trường",
+      "subtitle": "I'll be studying at school tomorrow morning",
+      "open": true
+    },
+    {
+      "id": "H1-L10",
+      "course": "HSK1",
+      "no": 10,
+      "title": "这儿的苹果真便宜!",
+      "titleVi": "Táo ở đây rẻ thật!",
+      "subtitle": "The apples here are really affordable!",
+      "open": true
+    },
+    {
+      "id": "H1-L11",
+      "course": "HSK1",
+      "no": 11,
+      "title": "我读大学呢",
+      "titleVi": "Tôi đang học đại học",
+      "subtitle": "I'm studying at university",
+      "open": true
+    },
+    {
+      "id": "H1-L12",
+      "course": "HSK1",
+      "no": 12,
+      "title": "昨天下雪了",
+      "titleVi": "Hôm qua có tuyết rơi",
+      "subtitle": "It snowed yesterday",
+      "open": true
+    },
+    {
+      "id": "H1-L13",
+      "course": "HSK1",
+      "no": 13,
+      "title": "请给我一杯茶",
+      "titleVi": "Làm ơn cho tôi một tách trà",
+      "subtitle": "I'll have a cup of tea, please",
+      "open": true
+    },
+    {
+      "id": "H1-L14",
+      "course": "HSK1",
+      "no": 14,
+      "title": "我看了一个电影",
+      "titleVi": "Tôi đã xem một bộ phim",
+      "subtitle": "I watched a movie",
+      "open": true
+    },
+    {
+      "id": "H1-L15",
+      "course": "HSK1",
+      "no": 15,
+      "title": "大兴机场见!",
+      "titleVi": "Hẹn gặp ở sân bay Đại Hưng!",
+      "subtitle": "See you at Daxing Airport!",
+      "open": true
+    },
+    {
+      "id": "H1-MOCK",
+      "course": "HSK1",
+      "no": 16,
+      "title": "HSK(一级)模拟试卷",
+      "titleVi": "Đề thi thử HSK 1",
+      "subtitle": "HSK Mock Test (Level 1)",
+      "open": true,
+      "label": "模拟测试"
+    },
+    {
+      "id": "H2-L01",
+      "course": "HSK2",
+      "no": 1,
+      "title": "她请我们吃了北京烤鸭",
+      "titleVi": "Cô ấy mời chúng tôi ăn vịt quay Bắc Kinh",
+      "subtitle": "She treated us to Peking Duck",
+      "open": true
+    },
+    {
+      "id": "H2-L02",
+      "course": "HSK2",
+      "no": 2,
+      "title": "还是打车去北大吧",
+      "titleVi": "Hay là đi taxi đến Đại học Bắc Kinh nhé",
+      "subtitle": "Let's take a taxi to Peking University instead",
+      "open": true
+    },
+    {
+      "id": "H2-L03",
+      "course": "HSK2",
+      "no": 3,
+      "title": "我想去西安旅游",
+      "titleVi": "Tôi muốn đi Tây An du lịch",
+      "subtitle": "I want to visit Xi'an",
+      "open": true
+    },
+    {
+      "id": "H2-L04",
+      "course": "HSK2",
+      "no": 4,
+      "title": "你穿红色的很好看",
+      "titleVi": "Bạn mặc màu đỏ rất đẹp",
+      "subtitle": "You look pretty good in red",
+      "open": true
+    },
+    {
+      "id": "H2-L05",
+      "course": "HSK2",
+      "no": 5,
+      "title": "第一次去中国朋友家",
+      "titleVi": "Lần đầu đến nhà bạn người Trung Quốc",
+      "subtitle": "Visiting a Chinese friend's home for the first time",
+      "open": true
+    },
+    {
+      "id": "H2-L06",
+      "course": "HSK2",
+      "no": 6,
+      "title": "小雪,生日快乐!",
+      "titleVi": "Tiểu Tuyết, chúc mừng sinh nhật!",
+      "subtitle": "Happy birthday, Xiaoxue!",
+      "open": true
+    },
+    {
+      "id": "H2-L07",
+      "course": "HSK2",
+      "no": 7,
+      "title": "他篮球打得很好",
+      "titleVi": "Anh ấy chơi bóng rổ rất giỏi",
+      "subtitle": "He plays basketball very well",
+      "open": true
+    },
+    {
+      "id": "H2-L08",
+      "course": "HSK2",
+      "no": 8,
+      "title": "虽然你忘了,但是我记得",
+      "titleVi": "Tuy bạn quên rồi, nhưng mình vẫn nhớ",
+      "subtitle": "Even though you forgot, I remembered",
+      "open": true
+    },
+    {
+      "id": "H2-L09",
+      "course": "HSK2",
+      "no": 9,
+      "title": "我去买杯奶茶",
+      "titleVi": "Tôi đi mua một ly trà sữa",
+      "subtitle": "I'm going to buy a cup of bubble tea",
+      "open": true
+    },
+    {
+      "id": "H2-L10",
+      "course": "HSK2",
+      "no": 10,
+      "title": "就要考试了",
+      "titleVi": "Sắp thi rồi",
+      "subtitle": "The exam is coming",
+      "open": true
+    },
+    {
+      "id": "H2-L11",
+      "course": "HSK2",
+      "no": 11,
+      "title": "我最喜欢吃中国菜",
+      "titleVi": "Tôi thích nhất ăn món Trung Quốc",
+      "subtitle": "I like Chinese food the most",
+      "open": true
+    },
+    {
+      "id": "H2-L12",
+      "course": "HSK2",
+      "no": 12,
+      "title": "这里比北京冷多了",
+      "titleVi": "Ở đây lạnh hơn Bắc Kinh nhiều",
+      "subtitle": "It's much colder here than in Beijing",
+      "open": true
+    },
+    {
+      "id": "H2-L13",
+      "course": "HSK2",
+      "no": 13,
+      "title": "我们爱上中文课",
+      "titleVi": "Chúng tôi yêu thích lớp tiếng Trung",
+      "subtitle": "We love attending Chinese class",
+      "open": true
+    },
+    {
+      "id": "H2-L14",
+      "course": "HSK2",
+      "no": 14,
+      "title": "一个人过年多没意思啊",
+      "titleVi": "Một mình đón Tết thật chán",
+      "subtitle": "It's boring to celebrate the Spring Festival alone",
+      "open": true
+    },
+    {
+      "id": "H2-L15",
+      "course": "HSK2",
+      "no": 15,
+      "title": "我想再去一次中国",
+      "titleVi": "Tôi muốn đi Trung Quốc thêm lần nữa",
+      "subtitle": "I want to go to China again",
+      "open": true
+    },
+    {
+      "id": "H2-MOCK",
+      "course": "HSK2",
+      "no": 16,
+      "title": "HSK(二级)模拟试卷",
+      "titleVi": "Đề thi thử HSK 2",
+      "subtitle": "HSK Mock Test (Level 2)",
+      "open": true,
+      "label": "模拟测试"
+    },
+    {
+      "id": "HW1-01",
+      "course": "入门 Ngữ âm",
+      "hw": true,
+      "no": 1,
+      "title": "你好",
+      "titleVi": "Xin chào",
+      "subtitle": "Bài tập Giáo trình Hán ngữ · Bài 1",
+      "open": true
+    },
+    {
+      "id": "HW1-02",
+      "course": "入门 Ngữ âm",
+      "hw": true,
+      "no": 2,
+      "title": "你忙吗？",
+      "titleVi": "Bạn có bận không?",
+      "subtitle": "Bài tập Giáo trình Hán ngữ · Bài 2",
+      "open": true
+    },
+    {
+      "id": "HW1-03",
+      "course": "入门 Ngữ âm",
+      "hw": true,
+      "no": 3,
+      "title": "你去邮局吗？",
+      "titleVi": "Bạn đi bưu điện không?",
+      "subtitle": "Bài tập Giáo trình Hán ngữ · Bài 3",
+      "open": true
+    },
+    {
+      "id": "HW1-04",
+      "course": "入门 Ngữ âm",
+      "hw": true,
+      "no": 4,
+      "title": "你去哪儿？",
+      "titleVi": "Bạn đi đâu?",
+      "subtitle": "Bài tập Giáo trình Hán ngữ · Bài 4",
+      "open": true
+    },
+    {
+      "id": "HW1-05",
+      "course": "入门 Ngữ âm",
+      "hw": true,
+      "no": 5,
+      "title": "这是王老师",
+      "titleVi": "Đây là thầy Vương",
+      "subtitle": "Bài tập Giáo trình Hán ngữ · Bài 5",
+      "open": true
+    },
+    {
+      "id": "HWI-01",
+      "course": "HSK1",
+      "hw": true,
+      "no": 1,
+      "title": "AI小语，你好！",
+      "titleVi": "AI Tiểu Ngữ, xin chào!",
+      "subtitle": "Luyện tập HSK 1 · Bài 1",
+      "open": true
+    },
+    {
+      "id": "HWI-02",
+      "course": "HSK1",
+      "hw": true,
+      "no": 2,
+      "title": "我叫李文",
+      "titleVi": "Tôi tên là Lý Văn",
+      "subtitle": "Luyện tập HSK 1 · Bài 2",
+      "open": true
+    },
+    {
+      "id": "HWI-03",
+      "course": "HSK1",
+      "hw": true,
+      "no": 3,
+      "title": "我是中国人",
+      "titleVi": "Tôi là người Trung Quốc",
+      "subtitle": "Luyện tập HSK 1 · Bài 3",
+      "open": true
+    },
+    {
+      "id": "HWI-04",
+      "course": "HSK1",
+      "hw": true,
+      "no": 4,
+      "title": "我有两个孩子",
+      "titleVi": "Tôi có hai đứa con",
+      "subtitle": "Luyện tập HSK 1 · Bài 4",
+      "open": true
+    },
+    {
+      "id": "HWI-05",
+      "course": "HSK1",
+      "hw": true,
+      "no": 5,
+      "title": "今天我休息",
+      "titleVi": "Hôm nay tôi nghỉ",
+      "subtitle": "Luyện tập HSK 1 · Bài 5",
+      "open": true
+    },
+    {
+      "id": "HWI-06",
+      "course": "HSK1",
+      "hw": true,
+      "no": 6,
+      "title": "你的手机号是多少？",
+      "titleVi": "Số điện thoại của bạn là bao nhiêu?",
+      "subtitle": "Luyện tập HSK 1 · Bài 6",
+      "open": true
+    },
+    {
+      "id": "HWI-07",
+      "course": "HSK1",
+      "hw": true,
+      "no": 7,
+      "title": "我晚上六点半下班",
+      "titleVi": "Sáu rưỡi tối tôi tan làm",
+      "subtitle": "Luyện tập HSK 1 · Bài 7",
+      "open": true
+    },
+    {
+      "id": "HWI-08",
+      "course": "HSK1",
+      "hw": true,
+      "no": 8,
+      "title": "我爸爸也在医院工作",
+      "titleVi": "Bố tôi cũng làm việc ở bệnh viện",
+      "subtitle": "Luyện tập HSK 1 · Bài 8",
+      "open": true
+    },
+    {
+      "id": "HWI-09",
+      "course": "HSK1",
+      "hw": true,
+      "no": 9,
+      "title": "我明天上午在学校学习",
+      "titleVi": "Sáng mai tôi học ở trường",
+      "subtitle": "Luyện tập HSK 1 · Bài 9",
+      "open": true
+    },
+    {
+      "id": "HWI-10",
+      "course": "HSK1",
+      "hw": true,
+      "no": 10,
+      "title": "这儿的苹果真便宜！",
+      "titleVi": "Táo ở đây rẻ thật!",
+      "subtitle": "Luyện tập HSK 1 · Bài 10",
+      "open": true
+    },
+    {
+      "id": "HWI-11",
+      "course": "HSK1",
+      "hw": true,
+      "no": 11,
+      "title": "我读大学呢",
+      "titleVi": "Tôi đang học đại học",
+      "subtitle": "Luyện tập HSK 1 · Bài 11",
+      "open": true
+    },
+    {
+      "id": "HWI-12",
+      "course": "HSK1",
+      "hw": true,
+      "no": 12,
+      "title": "昨天下雪了",
+      "titleVi": "Hôm qua tuyết rơi rồi",
+      "subtitle": "Luyện tập HSK 1 · Bài 12",
+      "open": true
+    },
+    {
+      "id": "HWI-13",
+      "course": "HSK1",
+      "hw": true,
+      "no": 13,
+      "title": "请给我一杯茶",
+      "titleVi": "Xin cho tôi một cốc trà",
+      "subtitle": "Luyện tập HSK 1 · Bài 13",
+      "open": true
+    },
+    {
+      "id": "HWI-14",
+      "course": "HSK1",
+      "hw": true,
+      "no": 14,
+      "title": "我看了一个电影",
+      "titleVi": "Tôi đã xem một bộ phim",
+      "subtitle": "Luyện tập HSK 1 · Bài 14",
+      "open": true
+    },
+    {
+      "id": "HWI-15",
+      "course": "HSK1",
+      "hw": true,
+      "no": 15,
+      "title": "大兴机场见！",
+      "titleVi": "Hẹn gặp ở sân bay Đại Hưng!",
+      "subtitle": "Luyện tập HSK 1 · Bài 15",
+      "open": true
+    },
+    {
+      "id": "HWII-01",
+      "course": "HSK2",
+      "hw": true,
+      "no": 1,
+      "title": "她请我们吃了北京烤鸭",
+      "titleVi": "Cô ấy mời chúng tôi ăn vịt quay Bắc Kinh",
+      "subtitle": "Luyện tập HSK 2 · Bài 1",
+      "open": true
+    },
+    {
+      "id": "HWII-02",
+      "course": "HSK2",
+      "hw": true,
+      "no": 2,
+      "title": "还是打车去北大吧",
+      "titleVi": "Hay là đi taxi đến Đại học Bắc Kinh nhé",
+      "subtitle": "Luyện tập HSK 2 · Bài 2",
+      "open": true
+    },
+    {
+      "id": "HWII-03",
+      "course": "HSK2",
+      "hw": true,
+      "no": 3,
+      "title": "我想去西安旅游",
+      "titleVi": "Tôi muốn đi Tây An du lịch",
+      "subtitle": "Luyện tập HSK 2 · Bài 3",
+      "open": true
+    },
+    {
+      "id": "HWII-04",
+      "course": "HSK2",
+      "hw": true,
+      "no": 4,
+      "title": "你穿红色的很好看",
+      "titleVi": "Bạn mặc màu đỏ rất đẹp",
+      "subtitle": "Luyện tập HSK 2 · Bài 4",
+      "open": true
+    },
+    {
+      "id": "HWII-05",
+      "course": "HSK2",
+      "hw": true,
+      "no": 5,
+      "title": "第一次去中国朋友家",
+      "titleVi": "Lần đầu đến nhà bạn người Trung Quốc",
+      "subtitle": "Luyện tập HSK 2 · Bài 5",
+      "open": true
+    },
+    {
+      "id": "HWII-06",
+      "course": "HSK2",
+      "hw": true,
+      "no": 6,
+      "title": "小雪，生日快乐！",
+      "titleVi": "Tiểu Tuyết, chúc mừng sinh nhật!",
+      "subtitle": "Luyện tập HSK 2 · Bài 6",
+      "open": true
+    },
+    {
+      "id": "HWII-07",
+      "course": "HSK2",
+      "hw": true,
+      "no": 7,
+      "title": "他篮球打得很好",
+      "titleVi": "Anh ấy chơi bóng rổ rất giỏi",
+      "subtitle": "Luyện tập HSK 2 · Bài 7",
+      "open": true
+    },
+    {
+      "id": "HWII-08",
+      "course": "HSK2",
+      "hw": true,
+      "no": 8,
+      "title": "虽然你忘了，但是我记得",
+      "titleVi": "Tuy bạn quên rồi, nhưng mình vẫn nhớ",
+      "subtitle": "Luyện tập HSK 2 · Bài 8",
+      "open": true
+    },
+    {
+      "id": "HWII-09",
+      "course": "HSK2",
+      "hw": true,
+      "no": 9,
+      "title": "我去买杯奶茶",
+      "titleVi": "Tôi đi mua một ly trà sữa",
+      "subtitle": "Luyện tập HSK 2 · Bài 9",
+      "open": true
+    },
+    {
+      "id": "HWII-10",
+      "course": "HSK2",
+      "hw": true,
+      "no": 10,
+      "title": "就要考试了",
+      "titleVi": "Sắp thi rồi",
+      "subtitle": "Luyện tập HSK 2 · Bài 10",
+      "open": true
+    },
+    {
+      "id": "HWII-11",
+      "course": "HSK2",
+      "hw": true,
+      "no": 11,
+      "title": "我最喜欢吃中国菜",
+      "titleVi": "Tôi thích nhất ăn món Trung Quốc",
+      "subtitle": "Luyện tập HSK 2 · Bài 11",
+      "open": true
+    },
+    {
+      "id": "HWII-12",
+      "course": "HSK2",
+      "hw": true,
+      "no": 12,
+      "title": "这里比北京冷多了",
+      "titleVi": "Ở đây lạnh hơn Bắc Kinh nhiều",
+      "subtitle": "Luyện tập HSK 2 · Bài 12",
+      "open": true
+    },
+    {
+      "id": "HWII-13",
+      "course": "HSK2",
+      "hw": true,
+      "no": 13,
+      "title": "我们爱上中文课",
+      "titleVi": "Chúng tôi yêu thích lớp tiếng Trung",
+      "subtitle": "Luyện tập HSK 2 · Bài 13",
+      "open": true
+    },
+    {
+      "id": "HWII-14",
+      "course": "HSK2",
+      "hw": true,
+      "no": 14,
+      "title": "一个人过年多没意思啊",
+      "titleVi": "Một mình đón Tết thật chán",
+      "subtitle": "Luyện tập HSK 2 · Bài 14",
+      "open": true
+    },
+    {
+      "id": "HWII-15",
+      "course": "HSK2",
+      "hw": true,
+      "no": 15,
+      "title": "我想再去一次中国",
+      "titleVi": "Tôi muốn đi Trung Quốc thêm lần nữa",
+      "subtitle": "Luyện tập HSK 2 · Bài 15",
+      "open": true
+    },
+    {
+      "id": "HWIII-01",
+      "hw": true,
+      "no": 1,
+      "title": "我们去机场接你们",
+      "titleVi": "Chúng tôi sẽ ra sân bay đón các bạn",
+      "subtitle": "Luyện tập HSK 3 · Bài 1",
+      "open": true
+    },
+    {
+      "id": "HWIII-02",
+      "hw": true,
+      "no": 2,
+      "title": "你们想吃什么就点什么",
+      "titleVi": "Các bạn muốn ăn gì thì gọi món đó",
+      "subtitle": "Luyện tập HSK 3 · Bài 2",
+      "open": true
+    },
+    {
+      "id": "HWIII-03",
+      "hw": true,
+      "no": 3,
+      "title": "这个小区挺好的",
+      "titleVi": "Khu dân cư này khá tốt",
+      "subtitle": "Luyện tập HSK 3 · Bài 3",
+      "open": true
+    },
+    {
+      "id": "HWIII-04",
+      "hw": true,
+      "no": 4,
+      "title": "这家宾馆跟别的都不一样",
+      "titleVi": "Khách sạn này không giống những nơi khác",
+      "subtitle": "Luyện tập HSK 3 · Bài 4",
+      "open": true
+    },
+    {
+      "id": "HWIII-05",
+      "hw": true,
+      "no": 5,
+      "title": "这样的照片才好看",
+      "titleVi": "Ảnh như thế này mới đẹp",
+      "subtitle": "Luyện tập HSK 3 · Bài 5",
+      "open": true
+    },
+    {
+      "id": "HWIII-06",
+      "hw": true,
+      "no": 6,
+      "title": "高铁上还可以点外卖",
+      "titleVi": "Trên tàu cao tốc còn có thể đặt đồ ăn mang đi",
+      "subtitle": "Luyện tập HSK 3 · Bài 6",
+      "open": true
+    },
+    {
+      "id": "HWIII-07",
+      "hw": true,
+      "no": 7,
+      "title": "那条裙子比短裤更好看",
+      "titleVi": "Chiếc váy kia hợp hơn chiếc quần short",
+      "subtitle": "Luyện tập HSK 3 · Bài 7",
+      "open": true
+    },
+    {
+      "id": "HWIII-08",
+      "hw": true,
+      "no": 8,
+      "title": "今天我出院了",
+      "titleVi": "Hôm nay tôi xuất viện rồi",
+      "subtitle": "Luyện tập HSK 3 · Bài 8",
+      "open": true
+    },
+    {
+      "id": "HWIII-09",
+      "hw": true,
+      "no": 9,
+      "title": "打不好没关系",
+      "titleVi": "Chơi không giỏi cũng không sao",
+      "subtitle": "Luyện tập HSK 3 · Bài 9",
+      "open": true
+    },
+    {
+      "id": "HWIII-10",
+      "hw": true,
+      "no": 10,
+      "title": "你明天再把书还给我",
+      "titleVi": "Ngày mai bạn hãy trả sách lại cho tôi",
+      "subtitle": "Luyện tập HSK 3 · Bài 10",
+      "open": true
+    },
+    {
+      "id": "HWIII-11",
+      "hw": true,
+      "no": 11,
+      "title": "看来我没办法解决这个问题",
+      "titleVi": "Xem ra tôi không có cách giải quyết vấn đề này",
+      "subtitle": "Luyện tập HSK 3 · Bài 11",
+      "open": true
+    },
+    {
+      "id": "HWIII-12",
+      "hw": true,
+      "no": 12,
+      "title": "这个季节天气变化很快",
+      "titleVi": "Thời tiết mùa này thay đổi rất nhanh",
+      "subtitle": "Luyện tập HSK 3 · Bài 12",
+      "open": true
+    },
+    {
+      "id": "HWIII-13",
+      "hw": true,
+      "no": 13,
+      "title": "我的新邻居来自英国",
+      "titleVi": "Hàng xóm mới của tôi đến từ nước Anh",
+      "subtitle": "Luyện tập HSK 3 · Bài 13",
+      "open": true
+    },
+    {
+      "id": "HWIII-14",
+      "hw": true,
+      "no": 14,
+      "title": "这本书被别人借走了",
+      "titleVi": "Cuốn sách này bị người khác mượn mất rồi",
+      "subtitle": "Luyện tập HSK 3 · Bài 14",
+      "open": true
+    },
+    {
+      "id": "HWIII-15",
+      "hw": true,
+      "no": 15,
+      "title": "我是半个南京人",
+      "titleVi": "Tôi là nửa người Nam Kinh",
+      "subtitle": "Luyện tập HSK 3 · Bài 15",
+      "open": true
+    },
+    {
+      "id": "HWIII-16",
+      "hw": true,
+      "no": 16,
+      "title": "我听说有的熊猫出国了",
+      "titleVi": "Tôi nghe nói có một số gấu trúc đã ra nước ngoài",
+      "subtitle": "Luyện tập HSK 3 · Bài 16",
+      "open": true
+    },
+    {
+      "id": "HWIII-17",
+      "hw": true,
+      "no": 17,
+      "title": "我要多向认真的人学习",
+      "titleVi": "Tôi muốn học hỏi nhiều hơn từ những người nghiêm túc",
+      "subtitle": "Luyện tập HSK 3 · Bài 17",
+      "open": true
+    },
+    {
+      "id": "HWIII-18",
+      "hw": true,
+      "no": 18,
+      "title": "我学会了包饺子",
+      "titleVi": "Tôi đã học được cách gói sủi cảo",
+      "subtitle": "Luyện tập HSK 3 · Bài 18",
+      "open": true
+    },
+    {
+      "id": "WR-III-01",
+      "no": 1,
+      "title": "我们去机场接你们",
+      "titleVi": "Chúng tôi sẽ ra sân bay đón các bạn",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "taskName": "练写",
+      "code": "III-1 练写"
+    },
+    {
+      "id": "VC-III-01",
+      "no": 1,
+      "title": "我们去机场接你们",
+      "titleVi": "Chúng tôi sẽ ra sân bay đón các bạn",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "taskName": "复习词汇",
+      "code": "III-1 词汇"
+    },
+    {
+      "id": "WR-III-02",
+      "no": 2,
+      "title": "你们想吃什么就点什么",
+      "titleVi": "Các bạn muốn ăn gì thì gọi món đó",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "taskName": "练写",
+      "code": "III-2 练写"
+    },
+    {
+      "id": "VC-III-02",
+      "no": 2,
+      "title": "你们想吃什么就点什么",
+      "titleVi": "Các bạn muốn ăn gì thì gọi món đó",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "taskName": "复习词汇",
+      "code": "III-2 词汇"
+    },
+    {
+      "id": "WR-III-03",
+      "no": 3,
+      "title": "这个小区挺好的",
+      "titleVi": "Khu dân cư này khá tốt",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "taskName": "练写",
+      "code": "III-3 练写"
+    },
+    {
+      "id": "VC-III-03",
+      "no": 3,
+      "title": "这个小区挺好的",
+      "titleVi": "Khu dân cư này khá tốt",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "taskName": "复习词汇",
+      "code": "III-3 词汇"
+    },
+    {
+      "id": "WR-III-04",
+      "no": 4,
+      "title": "这家宾馆跟别的都不一样",
+      "titleVi": "Khách sạn này không giống những nơi khác",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "taskName": "练写",
+      "code": "III-4 练写"
+    },
+    {
+      "id": "VC-III-04",
+      "no": 4,
+      "title": "这家宾馆跟别的都不一样",
+      "titleVi": "Khách sạn này không giống những nơi khác",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "taskName": "复习词汇",
+      "code": "III-4 词汇"
+    },
+    {
+      "id": "WR-III-05",
+      "no": 5,
+      "title": "这样的照片才好看",
+      "titleVi": "Ảnh như thế này mới đẹp",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "taskName": "练写",
+      "code": "III-5 练写"
+    },
+    {
+      "id": "VC-III-05",
+      "no": 5,
+      "title": "这样的照片才好看",
+      "titleVi": "Ảnh như thế này mới đẹp",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "taskName": "复习词汇",
+      "code": "III-5 词汇"
+    },
+    {
+      "id": "WR-III-06",
+      "no": 6,
+      "title": "高铁上还可以点外卖",
+      "titleVi": "Trên tàu cao tốc còn có thể đặt đồ ăn mang đi",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "taskName": "练写",
+      "code": "III-6 练写"
+    },
+    {
+      "id": "VC-III-06",
+      "no": 6,
+      "title": "高铁上还可以点外卖",
+      "titleVi": "Trên tàu cao tốc còn có thể đặt đồ ăn mang đi",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "taskName": "复习词汇",
+      "code": "III-6 词汇"
+    },
+    {
+      "id": "WR-III-07",
+      "no": 7,
+      "title": "那条裙子比短裤更合适",
+      "titleVi": "Chiếc váy kia hợp hơn chiếc quần short",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "taskName": "练写",
+      "code": "III-7 练写"
+    },
+    {
+      "id": "VC-III-07",
+      "no": 7,
+      "title": "那条裙子比短裤更合适",
+      "titleVi": "Chiếc váy kia hợp hơn chiếc quần short",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "taskName": "复习词汇",
+      "code": "III-7 词汇"
+    },
+    {
+      "id": "WR-III-08",
+      "no": 8,
+      "title": "今天我出院了",
+      "titleVi": "Hôm nay tôi xuất viện rồi",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "taskName": "练写",
+      "code": "III-8 练写"
+    },
+    {
+      "id": "VC-III-08",
+      "no": 8,
+      "title": "今天我出院了",
+      "titleVi": "Hôm nay tôi xuất viện rồi",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "taskName": "复习词汇",
+      "code": "III-8 词汇"
+    },
+    {
+      "id": "WR-III-09",
+      "no": 9,
+      "title": "打不好没关系",
+      "titleVi": "Chơi không giỏi cũng không sao",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "taskName": "练写",
+      "code": "III-9 练写"
+    },
+    {
+      "id": "VC-III-09",
+      "no": 9,
+      "title": "打不好没关系",
+      "titleVi": "Chơi không giỏi cũng không sao",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "taskName": "复习词汇",
+      "code": "III-9 词汇"
+    },
+    {
+      "id": "WR-III-10",
+      "no": 10,
+      "title": "你明天再把书还给我",
+      "titleVi": "Ngày mai bạn hãy trả sách lại cho tôi",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "taskName": "练写",
+      "code": "III-10 练写"
+    },
+    {
+      "id": "VC-III-10",
+      "no": 10,
+      "title": "你明天再把书还给我",
+      "titleVi": "Ngày mai bạn hãy trả sách lại cho tôi",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "taskName": "复习词汇",
+      "code": "III-10 词汇"
+    },
+    {
+      "id": "WR-III-11",
+      "no": 11,
+      "title": "看来我没办法解决这个问题",
+      "titleVi": "Xem ra tôi không có cách giải quyết vấn đề này",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "taskName": "练写",
+      "code": "III-11 练写"
+    },
+    {
+      "id": "VC-III-11",
+      "no": 11,
+      "title": "看来我没办法解决这个问题",
+      "titleVi": "Xem ra tôi không có cách giải quyết vấn đề này",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "taskName": "复习词汇",
+      "code": "III-11 词汇"
+    },
+    {
+      "id": "WR-III-12",
+      "no": 12,
+      "title": "这个季节天气变化很快",
+      "titleVi": "Thời tiết mùa này thay đổi rất nhanh",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "taskName": "练写",
+      "code": "III-12 练写"
+    },
+    {
+      "id": "VC-III-12",
+      "no": 12,
+      "title": "这个季节天气变化很快",
+      "titleVi": "Thời tiết mùa này thay đổi rất nhanh",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "taskName": "复习词汇",
+      "code": "III-12 词汇"
+    },
+    {
+      "id": "WR-III-13",
+      "no": 13,
+      "title": "我的新邻居来自英国",
+      "titleVi": "Hàng xóm mới của tôi đến từ nước Anh",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "taskName": "练写",
+      "code": "III-13 练写"
+    },
+    {
+      "id": "VC-III-13",
+      "no": 13,
+      "title": "我的新邻居来自英国",
+      "titleVi": "Hàng xóm mới của tôi đến từ nước Anh",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "taskName": "复习词汇",
+      "code": "III-13 词汇"
+    },
+    {
+      "id": "WR-III-14",
+      "no": 14,
+      "title": "这本书被别人借走了",
+      "titleVi": "Cuốn sách này bị người khác mượn mất rồi",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "taskName": "练写",
+      "code": "III-14 练写"
+    },
+    {
+      "id": "VC-III-14",
+      "no": 14,
+      "title": "这本书被别人借走了",
+      "titleVi": "Cuốn sách này bị người khác mượn mất rồi",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "taskName": "复习词汇",
+      "code": "III-14 词汇"
+    },
+    {
+      "id": "WR-III-15",
+      "no": 15,
+      "title": "我是半个南京人",
+      "titleVi": "Tôi là nửa người Nam Kinh",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "taskName": "练写",
+      "code": "III-15 练写"
+    },
+    {
+      "id": "VC-III-15",
+      "no": 15,
+      "title": "我是半个南京人",
+      "titleVi": "Tôi là nửa người Nam Kinh",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "taskName": "复习词汇",
+      "code": "III-15 词汇"
+    },
+    {
+      "id": "WR-III-16",
+      "no": 16,
+      "title": "我听说有的熊猫出国了",
+      "titleVi": "Tôi nghe nói có một số gấu trúc đã ra nước ngoài",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "taskName": "练写",
+      "code": "III-16 练写"
+    },
+    {
+      "id": "VC-III-16",
+      "no": 16,
+      "title": "我听说有的熊猫出国了",
+      "titleVi": "Tôi nghe nói có một số gấu trúc đã ra nước ngoài",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "taskName": "复习词汇",
+      "code": "III-16 词汇"
+    },
+    {
+      "id": "WR-III-17",
+      "no": 17,
+      "title": "我要多向认真的人学习",
+      "titleVi": "Tôi muốn học hỏi nhiều hơn từ những người nghiêm túc",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "taskName": "练写",
+      "code": "III-17 练写"
+    },
+    {
+      "id": "VC-III-17",
+      "no": 17,
+      "title": "我要多向认真的人学习",
+      "titleVi": "Tôi muốn học hỏi nhiều hơn từ những người nghiêm túc",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "taskName": "复习词汇",
+      "code": "III-17 词汇"
+    },
+    {
+      "id": "WR-III-18",
+      "no": 18,
+      "title": "我学会了包饺子",
+      "titleVi": "Tôi đã học được cách gói sủi cảo",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "taskName": "练写",
+      "code": "III-18 练写"
+    },
+    {
+      "id": "VC-III-18",
+      "no": 18,
+      "title": "我学会了包饺子",
+      "titleVi": "Tôi đã học được cách gói sủi cảo",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "taskName": "复习词汇",
+      "code": "III-18 词汇"
+    },
+    {
+      "id": "WR-I-01",
+      "no": 1,
+      "title": "AI小语,你好!",
+      "titleVi": "AI Tiểu Ngữ, xin chào!",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK1",
+      "taskName": "练写",
+      "code": "I-1 练写"
+    },
+    {
+      "id": "VC-I-01",
+      "no": 1,
+      "title": "AI小语,你好!",
+      "titleVi": "AI Tiểu Ngữ, xin chào!",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK1",
+      "taskName": "复习词汇",
+      "code": "I-1 词汇"
+    },
+    {
+      "id": "WR-I-02",
+      "no": 2,
+      "title": "我叫李文",
+      "titleVi": "Tôi tên là Lý Văn",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK1",
+      "taskName": "练写",
+      "code": "I-2 练写"
+    },
+    {
+      "id": "VC-I-02",
+      "no": 2,
+      "title": "我叫李文",
+      "titleVi": "Tôi tên là Lý Văn",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK1",
+      "taskName": "复习词汇",
+      "code": "I-2 词汇"
+    },
+    {
+      "id": "WR-I-03",
+      "no": 3,
+      "title": "我是中国人",
+      "titleVi": "Tôi là người Trung Quốc",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK1",
+      "taskName": "练写",
+      "code": "I-3 练写"
+    },
+    {
+      "id": "VC-I-03",
+      "no": 3,
+      "title": "我是中国人",
+      "titleVi": "Tôi là người Trung Quốc",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK1",
+      "taskName": "复习词汇",
+      "code": "I-3 词汇"
+    },
+    {
+      "id": "WR-I-04",
+      "no": 4,
+      "title": "我有两个孩子",
+      "titleVi": "Tôi có hai đứa con",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK1",
+      "taskName": "练写",
+      "code": "I-4 练写"
+    },
+    {
+      "id": "VC-I-04",
+      "no": 4,
+      "title": "我有两个孩子",
+      "titleVi": "Tôi có hai đứa con",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK1",
+      "taskName": "复习词汇",
+      "code": "I-4 词汇"
+    },
+    {
+      "id": "WR-I-05",
+      "no": 5,
+      "title": "今天我休息",
+      "titleVi": "Hôm nay tôi nghỉ",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK1",
+      "taskName": "练写",
+      "code": "I-5 练写"
+    },
+    {
+      "id": "VC-I-05",
+      "no": 5,
+      "title": "今天我休息",
+      "titleVi": "Hôm nay tôi nghỉ",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK1",
+      "taskName": "复习词汇",
+      "code": "I-5 词汇"
+    },
+    {
+      "id": "WR-I-06",
+      "no": 6,
+      "title": "你的手机号是多少?",
+      "titleVi": "Số điện thoại của bạn là bao nhiêu?",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK1",
+      "taskName": "练写",
+      "code": "I-6 练写"
+    },
+    {
+      "id": "VC-I-06",
+      "no": 6,
+      "title": "你的手机号是多少?",
+      "titleVi": "Số điện thoại của bạn là bao nhiêu?",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK1",
+      "taskName": "复习词汇",
+      "code": "I-6 词汇"
+    },
+    {
+      "id": "WR-I-07",
+      "no": 7,
+      "title": "我晚上六点半下班",
+      "titleVi": "Sáu rưỡi tối tôi tan làm",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK1",
+      "taskName": "练写",
+      "code": "I-7 练写"
+    },
+    {
+      "id": "VC-I-07",
+      "no": 7,
+      "title": "我晚上六点半下班",
+      "titleVi": "Sáu rưỡi tối tôi tan làm",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK1",
+      "taskName": "复习词汇",
+      "code": "I-7 词汇"
+    },
+    {
+      "id": "WR-I-08",
+      "no": 8,
+      "title": "我爸爸也在医院工作",
+      "titleVi": "Bố tôi cũng làm việc ở bệnh viện",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK1",
+      "taskName": "练写",
+      "code": "I-8 练写"
+    },
+    {
+      "id": "VC-I-08",
+      "no": 8,
+      "title": "我爸爸也在医院工作",
+      "titleVi": "Bố tôi cũng làm việc ở bệnh viện",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK1",
+      "taskName": "复习词汇",
+      "code": "I-8 词汇"
+    },
+    {
+      "id": "WR-I-09",
+      "no": 9,
+      "title": "我明天上午在学校学习",
+      "titleVi": "Sáng mai tôi học ở trường",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK1",
+      "taskName": "练写",
+      "code": "I-9 练写"
+    },
+    {
+      "id": "VC-I-09",
+      "no": 9,
+      "title": "我明天上午在学校学习",
+      "titleVi": "Sáng mai tôi học ở trường",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK1",
+      "taskName": "复习词汇",
+      "code": "I-9 词汇"
+    },
+    {
+      "id": "WR-I-10",
+      "no": 10,
+      "title": "这儿的苹果真便宜!",
+      "titleVi": "Táo ở đây rẻ thật!",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK1",
+      "taskName": "练写",
+      "code": "I-10 练写"
+    },
+    {
+      "id": "VC-I-10",
+      "no": 10,
+      "title": "这儿的苹果真便宜!",
+      "titleVi": "Táo ở đây rẻ thật!",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK1",
+      "taskName": "复习词汇",
+      "code": "I-10 词汇"
+    },
+    {
+      "id": "WR-I-11",
+      "no": 11,
+      "title": "我读大学呢",
+      "titleVi": "Tôi đang học đại học",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK1",
+      "taskName": "练写",
+      "code": "I-11 练写"
+    },
+    {
+      "id": "VC-I-11",
+      "no": 11,
+      "title": "我读大学呢",
+      "titleVi": "Tôi đang học đại học",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK1",
+      "taskName": "复习词汇",
+      "code": "I-11 词汇"
+    },
+    {
+      "id": "WR-I-12",
+      "no": 12,
+      "title": "昨天下雪了",
+      "titleVi": "Hôm qua có tuyết rơi",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK1",
+      "taskName": "练写",
+      "code": "I-12 练写"
+    },
+    {
+      "id": "VC-I-12",
+      "no": 12,
+      "title": "昨天下雪了",
+      "titleVi": "Hôm qua có tuyết rơi",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK1",
+      "taskName": "复习词汇",
+      "code": "I-12 词汇"
+    },
+    {
+      "id": "WR-I-13",
+      "no": 13,
+      "title": "请给我一杯茶",
+      "titleVi": "Làm ơn cho tôi một tách trà",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK1",
+      "taskName": "练写",
+      "code": "I-13 练写"
+    },
+    {
+      "id": "VC-I-13",
+      "no": 13,
+      "title": "请给我一杯茶",
+      "titleVi": "Làm ơn cho tôi một tách trà",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK1",
+      "taskName": "复习词汇",
+      "code": "I-13 词汇"
+    },
+    {
+      "id": "WR-I-14",
+      "no": 14,
+      "title": "我看了一个电影",
+      "titleVi": "Tôi đã xem một bộ phim",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK1",
+      "taskName": "练写",
+      "code": "I-14 练写"
+    },
+    {
+      "id": "VC-I-14",
+      "no": 14,
+      "title": "我看了一个电影",
+      "titleVi": "Tôi đã xem một bộ phim",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK1",
+      "taskName": "复习词汇",
+      "code": "I-14 词汇"
+    },
+    {
+      "id": "WR-I-15",
+      "no": 15,
+      "title": "大兴机场见!",
+      "titleVi": "Hẹn gặp ở sân bay Đại Hưng!",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK1",
+      "taskName": "练写",
+      "code": "I-15 练写"
+    },
+    {
+      "id": "VC-I-15",
+      "no": 15,
+      "title": "大兴机场见!",
+      "titleVi": "Hẹn gặp ở sân bay Đại Hưng!",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK1",
+      "taskName": "复习词汇",
+      "code": "I-15 词汇"
+    },
+    {
+      "id": "WR-II-01",
+      "no": 1,
+      "title": "她请我们吃了北京烤鸭",
+      "titleVi": "Cô ấy mời chúng tôi ăn vịt quay Bắc Kinh",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK2",
+      "taskName": "练写",
+      "code": "II-1 练写"
+    },
+    {
+      "id": "VC-II-01",
+      "no": 1,
+      "title": "她请我们吃了北京烤鸭",
+      "titleVi": "Cô ấy mời chúng tôi ăn vịt quay Bắc Kinh",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK2",
+      "taskName": "复习词汇",
+      "code": "II-1 词汇"
+    },
+    {
+      "id": "WR-II-02",
+      "no": 2,
+      "title": "还是打车去北大吧",
+      "titleVi": "Hay là đi taxi đến Đại học Bắc Kinh nhé",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK2",
+      "taskName": "练写",
+      "code": "II-2 练写"
+    },
+    {
+      "id": "VC-II-02",
+      "no": 2,
+      "title": "还是打车去北大吧",
+      "titleVi": "Hay là đi taxi đến Đại học Bắc Kinh nhé",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK2",
+      "taskName": "复习词汇",
+      "code": "II-2 词汇"
+    },
+    {
+      "id": "WR-II-03",
+      "no": 3,
+      "title": "我想去西安旅游",
+      "titleVi": "Tôi muốn đi Tây An du lịch",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK2",
+      "taskName": "练写",
+      "code": "II-3 练写"
+    },
+    {
+      "id": "VC-II-03",
+      "no": 3,
+      "title": "我想去西安旅游",
+      "titleVi": "Tôi muốn đi Tây An du lịch",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK2",
+      "taskName": "复习词汇",
+      "code": "II-3 词汇"
+    },
+    {
+      "id": "WR-II-04",
+      "no": 4,
+      "title": "你穿红色的很好看",
+      "titleVi": "Bạn mặc màu đỏ rất đẹp",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK2",
+      "taskName": "练写",
+      "code": "II-4 练写"
+    },
+    {
+      "id": "VC-II-04",
+      "no": 4,
+      "title": "你穿红色的很好看",
+      "titleVi": "Bạn mặc màu đỏ rất đẹp",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK2",
+      "taskName": "复习词汇",
+      "code": "II-4 词汇"
+    },
+    {
+      "id": "WR-II-05",
+      "no": 5,
+      "title": "第一次去中国朋友家",
+      "titleVi": "Lần đầu đến nhà bạn người Trung Quốc",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK2",
+      "taskName": "练写",
+      "code": "II-5 练写"
+    },
+    {
+      "id": "VC-II-05",
+      "no": 5,
+      "title": "第一次去中国朋友家",
+      "titleVi": "Lần đầu đến nhà bạn người Trung Quốc",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK2",
+      "taskName": "复习词汇",
+      "code": "II-5 词汇"
+    },
+    {
+      "id": "WR-II-06",
+      "no": 6,
+      "title": "小雪,生日快乐!",
+      "titleVi": "Tiểu Tuyết, chúc mừng sinh nhật!",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK2",
+      "taskName": "练写",
+      "code": "II-6 练写"
+    },
+    {
+      "id": "VC-II-06",
+      "no": 6,
+      "title": "小雪,生日快乐!",
+      "titleVi": "Tiểu Tuyết, chúc mừng sinh nhật!",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK2",
+      "taskName": "复习词汇",
+      "code": "II-6 词汇"
+    },
+    {
+      "id": "WR-II-07",
+      "no": 7,
+      "title": "他篮球打得很好",
+      "titleVi": "Anh ấy chơi bóng rổ rất giỏi",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK2",
+      "taskName": "练写",
+      "code": "II-7 练写"
+    },
+    {
+      "id": "VC-II-07",
+      "no": 7,
+      "title": "他篮球打得很好",
+      "titleVi": "Anh ấy chơi bóng rổ rất giỏi",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK2",
+      "taskName": "复习词汇",
+      "code": "II-7 词汇"
+    },
+    {
+      "id": "WR-II-08",
+      "no": 8,
+      "title": "虽然你忘了,但是我记得",
+      "titleVi": "Tuy bạn quên rồi, nhưng mình vẫn nhớ",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK2",
+      "taskName": "练写",
+      "code": "II-8 练写"
+    },
+    {
+      "id": "VC-II-08",
+      "no": 8,
+      "title": "虽然你忘了,但是我记得",
+      "titleVi": "Tuy bạn quên rồi, nhưng mình vẫn nhớ",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK2",
+      "taskName": "复习词汇",
+      "code": "II-8 词汇"
+    },
+    {
+      "id": "WR-II-09",
+      "no": 9,
+      "title": "我去买杯奶茶",
+      "titleVi": "Tôi đi mua một ly trà sữa",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK2",
+      "taskName": "练写",
+      "code": "II-9 练写"
+    },
+    {
+      "id": "VC-II-09",
+      "no": 9,
+      "title": "我去买杯奶茶",
+      "titleVi": "Tôi đi mua một ly trà sữa",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK2",
+      "taskName": "复习词汇",
+      "code": "II-9 词汇"
+    },
+    {
+      "id": "WR-II-10",
+      "no": 10,
+      "title": "就要考试了",
+      "titleVi": "Sắp thi rồi",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK2",
+      "taskName": "练写",
+      "code": "II-10 练写"
+    },
+    {
+      "id": "VC-II-10",
+      "no": 10,
+      "title": "就要考试了",
+      "titleVi": "Sắp thi rồi",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK2",
+      "taskName": "复习词汇",
+      "code": "II-10 词汇"
+    },
+    {
+      "id": "WR-II-11",
+      "no": 11,
+      "title": "我最喜欢吃中国菜",
+      "titleVi": "Tôi thích nhất ăn món Trung Quốc",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK2",
+      "taskName": "练写",
+      "code": "II-11 练写"
+    },
+    {
+      "id": "VC-II-11",
+      "no": 11,
+      "title": "我最喜欢吃中国菜",
+      "titleVi": "Tôi thích nhất ăn món Trung Quốc",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK2",
+      "taskName": "复习词汇",
+      "code": "II-11 词汇"
+    },
+    {
+      "id": "WR-II-12",
+      "no": 12,
+      "title": "这里比北京冷多了",
+      "titleVi": "Ở đây lạnh hơn Bắc Kinh nhiều",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK2",
+      "taskName": "练写",
+      "code": "II-12 练写"
+    },
+    {
+      "id": "VC-II-12",
+      "no": 12,
+      "title": "这里比北京冷多了",
+      "titleVi": "Ở đây lạnh hơn Bắc Kinh nhiều",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK2",
+      "taskName": "复习词汇",
+      "code": "II-12 词汇"
+    },
+    {
+      "id": "WR-II-13",
+      "no": 13,
+      "title": "我们爱上中文课",
+      "titleVi": "Chúng tôi yêu thích lớp tiếng Trung",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK2",
+      "taskName": "练写",
+      "code": "II-13 练写"
+    },
+    {
+      "id": "VC-II-13",
+      "no": 13,
+      "title": "我们爱上中文课",
+      "titleVi": "Chúng tôi yêu thích lớp tiếng Trung",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK2",
+      "taskName": "复习词汇",
+      "code": "II-13 词汇"
+    },
+    {
+      "id": "WR-II-14",
+      "no": 14,
+      "title": "一个人过年多没意思啊",
+      "titleVi": "Một mình đón Tết thật chán",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK2",
+      "taskName": "练写",
+      "code": "II-14 练写"
+    },
+    {
+      "id": "VC-II-14",
+      "no": 14,
+      "title": "一个人过年多没意思啊",
+      "titleVi": "Một mình đón Tết thật chán",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK2",
+      "taskName": "复习词汇",
+      "code": "II-14 词汇"
+    },
+    {
+      "id": "WR-II-15",
+      "no": 15,
+      "title": "我想再去一次中国",
+      "titleVi": "Tôi muốn đi Trung Quốc thêm lần nữa",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK2",
+      "taskName": "练写",
+      "code": "II-15 练写"
+    },
+    {
+      "id": "VC-II-15",
+      "no": 15,
+      "title": "我想再去一次中国",
+      "titleVi": "Tôi muốn đi Trung Quốc thêm lần nữa",
+      "hw": true,
+      "task": true,
+      "open": true,
+      "course": "HSK2",
+      "taskName": "复习词汇",
+      "code": "II-15 词汇"
+    }
+  ]
 }

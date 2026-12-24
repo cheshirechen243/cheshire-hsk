@@ -9,11 +9,12 @@ HSKShell.boot({ need: 'teacher' }, async (user, main) => {
 
   const tabs = $('div', 'tabs'); const body = $('div'); main.appendChild(tabs); main.appendChild(body);
   const T = { subs: '作业批改', assign: '布置作业 / 班级链接', students: '学生名单', edit: '题目编辑器', live: '📖 课程' };
-  // one level (HSK1 / HSK3 ...) at a time: pick the level first, then everything below only shows that level
+  // 顶部只选等级（默认全部）；作业类型在各页里选
   const courseOf = l => (l && l.course) || 'HSK3';
+  const TYPES = ['练读', '练习', '练习册', '练写', '复习词汇'];
+  const typeOf = l => !l ? '' : l.task ? l.taskName : l.hw ? '练习' : '练习册';
+  const typeOpts = all => (all ? '<option value="">全部类型</option>' : '') + TYPES.map(t => `<option>${t}</option>`).join('');
   let curTab = 'subs', curLevel = '';
-  const kindOf = l => (l && l.hw) ? 'hw' : 'wb';
-  let curKind = 'wb'; try { if (localStorage.getItem('hsk3.kind') === 'hw') curKind = 'hw'; } catch (e) { }
   const show = k => { curTab = k; [...tabs.children].forEach(b => b.classList.toggle('on', b.dataset.k === k)); lvBar.style.display = (k === 'students' || k === 'live') ? 'none' : ''; ({ subs: viewSubs, assign: viewAssign, students: viewStudents, edit: viewEdit, live: () => HSKLiveTeacher(body, { S, $, esc, toast, user }) })[k](); };
   // a student's voice answer: Drive preview player for uploaded files (the teacher owns them), <audio> for local demo data
   const recPlayer = (rc, graded) => {
@@ -23,25 +24,21 @@ HSKShell.boot({ need: 'teacher' }, async (user, main) => {
     if (rc.data) return `🎤${dur}<br><audio controls src="${rc.data}" style="width:100%"></audio>`;
     return rc.pending ? (graded ? '<i>🎤 录音已清理(空间不足时自动清理最早的已批改录音)· đã dọn bản ghi cũ</i>' : '<i>🎤 录音还没传上来(学生可能还在上传,或离开了页面)· chưa có bản ghi</i>') : '<i>(录音丢失)</i>';
   };  // lessons grouped by course (HSK1 / HSK3) for the drop-downs
-  const levelLessons = () => lessons.filter(l => l.open && kindOf(l) === curKind && courseOf(l) === curLevel);
-  const lessonOpts = () => levelLessons().map(l => `<option value="${l.id}">${lshort(l)} ${esc(l.title)}</option>`).join('');
+  const lessonOpts = type => lessons.filter(l => l.open && (!curLevel || courseOf(l) === curLevel) && (!type || typeOf(l) === type))
+    .sort((a, b) => courseOf(a).localeCompare(courseOf(b)) || (a.no || 99) - (b.no || 99))
+    .map(l => `<option value="${l.id}">${courseOf(l)} · ${l.label ? l.label : '第' + l.no + '课'} ${esc(l.title)}${type ? '' : ' · ' + typeOf(l)}</option>`).join('');
   const classesOf = list => [...new Set(list.map(s => (s.cls || '').trim()).filter(Boolean))].sort();
   Object.entries(T).forEach(([k, v]) => { const b = $('button', 'tab', v); b.dataset.k = k; b.onclick = () => show(k); tabs.appendChild(b); });
 
   const lessons = await S.listLessons().catch(() => []);
   const lessonMap = Object.fromEntries(lessons.map(l => [l.id, l]));
-  const inLevel = id => kindOf(lessonMap[id]) === curKind && courseOf(lessonMap[id]) === curLevel;
-  // level switcher bar (built once; remembers the last level)
-  // two kinds of lessons: 练习册 (workbook lessons) and 作业 (the extra homework worksheets): pick the kind first, then the level, so links are never mixed up
-  const levelsOf = () => [...new Set(lessons.filter(l => l.open && kindOf(l) === curKind).map(courseOf))].sort(lvOrder);
-  let levels = levelsOf();
-  curLevel = levels.includes(localStorage.getItem('hsk3.level')) ? localStorage.getItem('hsk3.level') : (levels[0] || 'HSK3');
+  const inLevel = id => !curLevel || courseOf(lessonMap[id]) === curLevel;
   const lvBar = $('div', 'lvbar');
   const drawLv = () => {
-    lvBar.innerHTML = '<span>类型 · Loại</span>';
-    [['wb', '📚 练习册 Sổ tay'], ['hw', '📝 作业 Bài tập']].forEach(([k, label]) => { const b = $('button', 'lvbtn' + (k === curKind ? ' on' : ''), label); b.type = 'button'; b.onclick = () => { curKind = k; try { localStorage.setItem('hsk3.kind', k); } catch (e) { } levels = levelsOf(); if (!levels.includes(curLevel)) curLevel = levels[0] || curLevel; drawLv(); show(curTab); }; lvBar.appendChild(b); });
-    const sp = $('span', null, '等级 · Cấp độ'); sp.style.marginLeft = '14px'; lvBar.appendChild(sp);
-    levels.forEach(lv => { const b = $('button', 'lvbtn' + (lv === curLevel ? ' on' : ''), lv); b.type = 'button'; b.onclick = () => { curLevel = lv; try { localStorage.setItem('hsk3.level', lv); } catch (e) { } [...lvBar.querySelectorAll('.lvbtn')].forEach(x => x.classList.toggle('on', x === b)); drawLv(); show(curTab); }; lvBar.appendChild(b); });
+    lvBar.innerHTML = '<span>等级 · Cấp độ</span>';
+    [''].concat([...new Set(lessons.filter(l => l.open).map(courseOf))].sort(lvOrder)).forEach(lv => {
+      const b = $('button', 'lvbtn' + (lv === curLevel ? ' on' : ''), lv || '全部 Tất cả'); b.type = 'button'; b.onclick = () => { curLevel = lv; drawLv(); show(curTab); }; lvBar.appendChild(b);
+    });
   };
   drawLv();
   main.insertBefore(lvBar, tabs);
@@ -58,7 +55,10 @@ HSKShell.boot({ need: 'teacher' }, async (user, main) => {
     const q = $('input'); q.type = 'text'; q.placeholder = '搜索姓名/邮箱';
     const cl = $('select'); cl.innerHTML = '<option value="">全部班级</option>';
     const csv = $('button', 'btn ghost sm', '导出 CSV'); const rf = $('button', 'btn ghost sm', '刷新');
-    ctl.append(sel, cl, st, q, rf, csv);
+    const ty = $('select'); ty.innerHTML = typeOpts(true);
+    ctl.append(sel, cl, st, ty);
+    const ctl2 = $('div', 'row-ctl'); ctl2.append(q, rf, csv); card.appendChild(ctl2);
+    ty.onchange = () => { sel.innerHTML = '<option value="">全部课 Tất cả</option>' + lessonOpts(ty.value); draw(); };
     const sum = $('div', 'hint'); card.appendChild(sum);
     const wrap = $('div'); wrap.style.overflowX = 'auto'; card.appendChild(wrap);
     let rows = [];
@@ -78,25 +78,27 @@ HSKShell.boot({ need: 'teacher' }, async (user, main) => {
       rows.forEach(r => { if (r._pending) return; const lk = cache[r.lessonId]; r._res = lk ? G.gradeAll(lk.lesson, r, lk.key) : null; });
       draw();
     };
-    const filtered = () => rows.filter(r => (!sel.value || r.lessonId === sel.value) && (!cl.value || (r.cls || '') === cl.value) && (!st.value || statusOf(r) === st.value) && (!q.value || (r.name + r.email).toLowerCase().includes(q.value.toLowerCase())))
+    const filtered = () => rows.filter(r => (!ty.value || typeOf(lessonMap[r.lessonId]) === ty.value) && (!sel.value || r.lessonId === sel.value) && (!cl.value || (r.cls || '') === cl.value) && (!st.value || statusOf(r) === st.value) && (!q.value || (r.name + r.email).toLowerCase().includes(q.value.toLowerCase())))
       .sort((a, b) => (!!a._pending - !!b._pending) || (a._pending ? ((a.cls || '').localeCompare(b.cls || '') || String(a.name).localeCompare(String(b.name))) : (b.submittedAt || '').localeCompare(a.submittedAt || '')));
     const draw = () => {
       const f = filtered();
       const cnt = { none: 0, todo: 0, done: 0 }; f.forEach(r => cnt[statusOf(r)]++);
       sum.innerHTML = f.length ? `共 ${f.length} 人 · <b>未提交 ${cnt.none}</b> · 待批改 ${cnt.todo} · 已批改 ${cnt.done}` : '';
       if (!f.length) { wrap.innerHTML = '<p class="hint">还没有内容。先到「学生名单」登记学生,再在「布置作业」生成班级链接。</p>'; return; }
-      const t = $('table', 'tbl'); t.innerHTML = '<tr><th>学生</th><th>班级</th><th>课</th><th>提交时间</th><th title="没批改完显示自动分；批改完显示最终成绩">分数</th><th>待批改</th><th>状态</th></tr>';
+      const t = $('table', 'tbl'); t.innerHTML = '<tr><th>学生</th><th>班级</th><th>课 · 类型</th><th>提交时间</th><th title="没批改完显示自动分；批改完显示最终成绩">分数</th><th>待批改</th><th>状态</th></tr>';
       f.forEach(r => {
         const tr = $('tr', r._pending ? 'row pend' : 'row');
-        const who = `<td><b>${esc(r.name)}</b><br><span class="vi">${esc(r.email)}</span></td><td>${esc(r.cls || '-')}</td><td><b>${lcode(lessonMap[r.lessonId] || { no: r.lessonNo })}</b></td>`;
+        const who = `<td><b>${esc(r.name)}</b><br><span class="vi">${esc(r.email)}</span></td><td>${esc(r.cls || '-')}</td><td><b>${courseOf(lessonMap[r.lessonId])} · ${(lessonMap[r.lessonId] || {}).no || r.lessonNo}</b><br><span class="vi">${typeOf(lessonMap[r.lessonId])}</span></td>`;
         if (r._pending) {
           const over = r.due && Date.now() > new Date(r.due + 'T23:59:59').getTime();
           tr.innerHTML = who + `<td>${r.due ? '截止 ' + esc(r.due) : '-'}</td><td>-</td><td>-</td><td><span class="badge todo" style="position:static">未提交</span>${over ? ' <span class="badge" style="position:static;background:#FFE3E3">已过期</span>' : ''}</td>`;
         } else {
           const x = r._res;
           const d = new Date(r.submittedAt), tm = `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-          tr.innerHTML = who + `<td>${tm}${r.late ? ' <span class="badge wait" style="position:static">迟交</span>' : ''}</td><td>${r.graded && r.finalMax ? '<b>' + r.finalScore + '/' + r.finalMax + ' · ' + G.pct(r.finalScore, r.finalMax) + '</b> <span class="vi">最终</span>' : (x ? '<span class="vi">自动</span> ' + x.auto + '/' + x.autoMax + ' · ' + G.pct(x.auto, x.autoMax) : '-')}</td><td>${r.graded ? '0 题' : (x ? x.pending + ' 题' : '-')}</td><td><span class="badge ${r.graded ? 'ok' : 'wait'}" style="position:static">${r.graded ? '已批改' : '待批改'}</span></td>`;
+          tr.innerHTML = who + `<td>${tm}${r.late ? ' <span class="badge wait" style="position:static">迟交</span>' : ''}</td><td>${r.graded && r.finalMax ? '<b>' + r.finalScore + '/' + r.finalMax + ' · ' + G.pct(r.finalScore, r.finalMax) + '</b> <span class="vi">最终</span>' : (x && x.autoMax ? '<span class="vi">自动</span> ' + x.auto + '/' + x.autoMax + ' · ' + G.pct(x.auto, x.autoMax) : '-')}</td><td>${r.graded ? '0 题' : (x ? x.pending + ' 题' : '-')}</td><td><span class="badge ${r.graded ? 'ok' : 'wait'}" style="position:static">${r.graded ? '已批改' : '待批改'}</span></td>`;
           tr.onclick = () => grade(r);
+          const lk = cache[r.lessonId], lf = lk && lk.lesson.fields;
+          if (lf && lf.length === 1 && lf[0].type === 'link') quickScore(tr, r, lf[0], load);
         }
         t.appendChild(tr);
       });
@@ -116,6 +118,21 @@ HSKShell.boot({ need: 'teacher' }, async (user, main) => {
     };
     load();
   }
+  // 复习词汇这类只要一个总分：直接在列表里填，不用点进去
+  function quickScore(tr, r, field, after) {
+    const td = tr.children[4]; td.innerHTML = ''; td.onclick = e => e.stopPropagation();
+    const n = $('input', 'inl qs'); n.type = 'number'; n.min = 0; n.max = field.points; n.step = 0.5; n.value = r.graded ? r.finalScore : ''; n.placeholder = '总分';
+    const b = $('button', 'btn sm', '打分'); b.type = 'button';
+    const save = async () => {
+      if (n.value === '') return toast('先填分数');
+      const v = Math.max(0, Math.min(field.points, Number(n.value)));
+      await S.saveGrade(r.lessonId, r.email, { manual: { [field.id]: v }, comments: {}, comment: r.comment || '', graded: true, finalScore: v, finalMax: field.points });
+      toast('已打分 ✓ ' + r.name); after();
+    };
+    b.onclick = save; n.onkeydown = e => { if (e.key === 'Enter') save(); };
+    td.append(n, ' / ' + field.points + ' ', b);
+  }
+
   // =====================================================  pack a student's / class's work into one .html file; recording space + clean-up
   const MB = 1024 * 1024;
   const limitMB = () => { try { return Math.max(100, Number(localStorage.getItem('hsk3.recLimitMB')) || 750); } catch (e) { return 750; } };
@@ -134,7 +151,7 @@ HSKShell.boot({ need: 'teacher' }, async (user, main) => {
     if (S.isDemo || !S.listRecMeta) return;
     try {
       const lim = limitMB() * MB; const metas = await S.listRecMeta(); const total = metas.reduce((n, m) => n + (m.size || 0), 0);
-      if (total > lim) { const r = await cleanRecordings(Math.floor(lim * 0.8)); if (r.count) toast(`录音空间快满了,已自动清理 ${r.count} 个最早的已批改录音(释放 ${(r.freed / MB).toFixed(0)} MB)`); }
+      if (total > lim) { const r = await cleanRecordings(Math.floor(lim * 0.8)); if (r.count) toast(`录音/照片空间快满了,已自动清理 ${r.count} 个最早的已批改录音和照片(释放 ${(r.freed / MB).toFixed(0)} MB)`); }
     } catch (e) { }
   }
   autoClean();
@@ -170,7 +187,7 @@ HSKShell.boot({ need: 'teacher' }, async (user, main) => {
 
     if (S.isDemo || !S.listRecMeta) return;
     const sp = $('div', 'howto'); sp.style.marginTop = '14px'; card.appendChild(sp);
-    sp.innerHTML = '<b>🧹 录音空间 · Dung lượng bản ghi</b><br>';
+    sp.innerHTML = '<b>🧹 录音和照片空间 · Dung lượng bản ghi và ảnh</b><br>';
     const info = $('div'); const ctl = $('div', 'row-ctl'); sp.append(info, ctl);
     const lim = $('input'); lim.type = 'number'; lim.min = 100; lim.step = 50; lim.value = limitMB(); lim.style.width = '90px';
     const clr = $('button', 'btn ghost sm', '立即清理最早的已批改录音'); const rf = $('button', 'btn ghost sm', '刷新');
@@ -197,6 +214,10 @@ HSKShell.boot({ need: 'teacher' }, async (user, main) => {
     // recordings upload after the submission: look up the ones that have arrived in Drive (matched by their uid in the file name)
     const waiting = Object.values(sub.answers || {}).filter(v => v && v.rec && v.rec.pending && !v.rec.id && !v.rec.url);
     if (waiting.length && S.listRecordings) { try { const files = await S.listRecordings(sub.lessonId, sub.email); waiting.forEach(v => { const hit = files.find(f => v.rec.uid && f.uid === v.rec.uid); if (hit) { v.rec.url = hit.url; if (!v.rec.dur) v.rec.dur = hit.dur; } }); } catch (e) { toast('读取录音失败:' + e.message); } }
+    const photoField = lesson.fields.find(x => x.type === 'photo');
+    if (photoField) await HSKTasks.hydrate(S, sub);
+    const marks = JSON.parse(JSON.stringify(sub.marks || {})), notes = (sub.notes || []).slice();
+    const cleanNotes = () => Array.from(notes, x => x || '');          // 数据库不收“空洞”数组
     const manual = { ...(sub.manual || {}) }, comments = { ...(sub.comments || {}) }; let overall = sub.comment || '';
     body.innerHTML = '';
     const head = $('div', 'card'); body.appendChild(head);
@@ -212,10 +233,10 @@ HSKShell.boot({ need: 'teacher' }, async (user, main) => {
     const draw = () => {
       const work = { ...sub, manual };
       const res = G.gradeAll(lesson, work, key);
-      HSKRender.renderLesson(left, lesson, {
+      if (!photoField) HSKRender.renderLesson(left, lesson, {
         base: S.lessonUrl(lesson.id), answers: sub.answers || {}, mode: 'review', results: res.fields, key, showAnswers: true
       });
-      sum.innerHTML = `<h2 style="font-size:17px">分数 · Điểm</h2><div>自动分 <b>${res.auto}/${res.autoMax}</b> (${G.pct(res.auto, res.autoMax)}) · 手动分 <b>${res.manual}/${res.manualMax}</b></div>${res.pending ? `<div style="margin-top:6px"><span class="badge wait" style="position:static;display:inline-block;white-space:normal">还有 ${res.pending} 题未批 · Còn ${res.pending} câu chưa chấm</span></div>` : ''}<div class="bigtotal">${res.total} <i>/ ${res.max}</i> <em>${G.pct(res.total, res.max)}</em></div>`;
+      sum.innerHTML = `<h2 style="font-size:17px">分数 · Điểm</h2><div>${res.autoMax ? `自动分 <b>${res.auto}/${res.autoMax}</b> (${G.pct(res.auto, res.autoMax)}) · ` : ''}手动分 <b>${res.manual}/${res.manualMax}</b></div>${res.pending ? `<div style="margin-top:6px"><span class="badge wait" style="position:static;display:inline-block;white-space:normal">还有 ${res.pending} 题未批 · Còn ${res.pending} câu chưa chấm</span></div>` : ''}<div class="bigtotal">${res.total} <i>/ ${res.max}</i> <em>${G.pct(res.total, res.max)}</em></div>`;
       return res;
     };
 
@@ -233,11 +254,16 @@ HSKShell.boot({ need: 'teacher' }, async (user, main) => {
       });
       list.appendChild(bar);
       let shown = 0;
+      if (photoField) list.firstChild.remove();          // 练写只有一个总分，不需要筛选按钮
       ordered.forEach(f => {
         const r = res.fields[f.id], v = (sub.answers || {})[f.id];
         const pending = !r.auto && !r.graded;
         if (mode === 'wait' && !pending) return;
         if (mode === 'todo' && r.auto && r.correct) return;
+        if (f.type === 'photo') {
+          shown++; const g = $('div', 'gi wait', `<div class="h"><span><b>整体分数</b></span><span><input type="number" min="0" max="${f.points}" step="0.5" value="${r.graded ? r.points : ''}" placeholder="–"> / ${f.points}</span></div><div class="vi">在左边照片上画批注、打字，每张下面可以写点评。</div>`);
+          const n = g.querySelector('input'); n.onchange = () => { if (n.value === '') delete manual[f.id]; else manual[f.id] = Math.max(0, Math.min(f.points, Number(n.value))); draw(); }; list.appendChild(g); return;
+        }
         shown++;
         const g = $('div', 'gi ' + (r.auto ? (r.correct ? 'ok' : 'bad') : (r.graded ? 'ok' : 'wait')));
         g.title = '点击跳到作业页上的这一题 · Bấm để nhảy tới câu này';
@@ -247,9 +273,9 @@ HSKShell.boot({ need: 'teacher' }, async (user, main) => {
           list.querySelectorAll('.gi.cur').forEach(x => x.classList.remove('cur')); g.classList.add('cur');
           window.scrollTo({ top: Math.max(0, window.scrollY + t.getBoundingClientRect().top - window.innerHeight / 2), behavior: 'smooth' }); t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash');
         };
-        let ans = v == null ? '<i>(空)</i>' : (typeof v === 'object' && v.rec ? recPlayer(v.rec, sub.graded) : typeof v === 'object' && v.img ? '<img class="draw" src="' + v.img + '">' : esc(v));
+        let ans = v == null ? '<i>(空)</i>' : (v && (v.photos || v.done)) ? HSKTasks.answerHtml(v) : (typeof v === 'object' && v.rec ? recPlayer(v.rec, sub.graded) : typeof v === 'object' && v.img ? '<img class="draw" src="' + v.img + '">' : esc(v));
         const strokes = (sub.answers || {})[f.id + '~s'];
-        g.innerHTML = `<div class="h"><span>${esc(f.id.toUpperCase())} <span class="vi">第${f.page}页</span></span><span><input type="number" min="0" max="${f.points}" step="0.5" value="${r.graded || r.overridden ? r.points : ''}" placeholder="–"> / ${f.points}</span></div>
+        g.innerHTML = `<div class="h"><span>${esc(f.name || f.id.toUpperCase())} <span class="vi">${lesson.layout === 'task' ? '' : '第' + f.page + '页'}</span></span><span><input type="number" min="0" max="${f.points}" step="0.5" value="${r.graded || r.overridden ? r.points : ''}" placeholder="–"> / ${f.points}</span></div>
           <div class="stu${f.pinyin ? ' pyn' : ''}">${ans}${strokes ? ` <span class="vi">笔顺${strokes.done ? '✓' : '✗'}${strokes.mistakes ? ' 错' + strokes.mistakes : ''}</span>` : ''}</div>` +
           (r.auto ? `<div class="vi">正确答案:${esc([].concat(key[f.id]).join(' / '))}</div>` : '') +
           `<textarea placeholder="评语 Nhận xét (可选)">${esc(comments[f.id] || '')}</textarea>`;
@@ -262,6 +288,11 @@ HSKShell.boot({ need: 'teacher' }, async (user, main) => {
     };
 
     draw(); panel();
+    if (photoField) {
+      const bar = HSKInk.toolbar(); bar.classList.add('tk-inkbar'); bar.querySelector('.zl').textContent = '批改工具'; left.appendChild(bar);
+      HSKTasks.photoPages(left, ((sub.answers || {})[photoField.id] || {}).photos || [], marks, notes, false);
+      bar.querySelectorAll('.sw')[1].click();           // 默认红笔
+    }
     const ov = $('textarea'); ov.placeholder = '总评 Nhận xét chung…'; ov.style.cssText = 'width:100%;min-height:70px;margin-top:8px'; ov.value = overall; ov.oninput = () => { overall = ov.value; };
     const row = $('div', 'row-ctl'); row.style.marginTop = '8px';
     const save = $('button', 'btn', '保存并标记已批改'); const mail = $('button', 'btn ghost', '✉ 通知学生'); const re = $('button', 'btn ghost sm', '让学生重做');
@@ -306,27 +337,37 @@ HSKShell.boot({ need: 'teacher' }, async (user, main) => {
     };    save.onclick = async () => {
       const res = G.gradeAll(lesson, { ...sub, manual }, key);
       if (res.pending && !confirm(`还有 ${res.pending} 题没打分,仍然标记为已批改吗?`)) return;
-      const g = { manual, comments, comment: overall, graded: true, finalScore: res.total, finalMax: res.max };
+      const g = { ...(photoField ? { marks, notes: cleanNotes() } : {}), manual, comments, comment: overall, graded: true, finalScore: res.total, finalMax: res.max };
       await S.saveGrade(sub.lessonId, sub.email, g); Object.assign(sub, g); toast('已保存 ✓'); draw();
       if (autoBox && autoBox.checked) await sendMail();
     };
-    mail.onclick = async () => { if (!sub.graded) { toast('请先保存批改'); return; } await sendMail(); };    re.onclick = async () => { if (!confirm('删除这份提交,让学生重新做?此操作不能撤销。')) return; await S.reopen(sub.lessonId, sub.email); toast('已删除'); show('subs'); };
+    mail.onclick = async () => { if (!sub.graded) { toast('请先保存批改'); return; } await sendMail(); };    re.onclick = async () => { if (!confirm('删除这份提交,让学生重新做?此操作不能撤销。')) return; if (!S.isDemo && S.listRecMeta) { try { for (const m of (await S.listRecMeta()).filter(m => m.lessonId === sub.lessonId && m.email === sub.email)) await S.deleteRecording(m); } catch (e) { } }          // 旧的录音和照片一起删
+      await S.reopen(sub.lessonId, sub.email); toast('已删除'); show('subs'); };
   }
 
   // =====================================================  assignments: one lesson -> one class -> one link
   async function viewAssign() {
     body.innerHTML = ''; const card = $('div', 'card'); body.appendChild(card);
-    card.innerHTML = `<h2>布置作业 · Giao bài tập</h2><p class="hint">每个班的进度不同:为某一课、某个班生成一个<b>专属链接</b>,贴到 Google Classroom 的作业里。学生只能通过这个链接做这一课。<br><span class="vi">Mỗi lớp một tiến độ riêng: tạo link riêng cho từng bài + từng lớp rồi dán vào Google Classroom. Học sinh chỉ làm được bài qua link này.</span></p>`;
+    card.innerHTML = `<h2>单项布置 · Giao từng bài</h2><p class="hint">只发一份作业时用：选类型、课和班级。学生会收到“有新作业”的通知。<br><span class="vi">Giao riêng một bài: chọn loại, bài và lớp. Học sinh sẽ nhận được thông báo.</span></p>`;
     if (location.protocol === 'file:') card.appendChild($('div', 'demo-tag', '⚠️ 现在是本地文件模式,生成的链接只能在这台电脑打开。网站正式发布后再生成给学生的链接。'));
     const students = await S.listStudents().catch(() => []);
     const classes = classesOf(students);
     const form = $('div', 'row-ctl'); form.style.marginTop = '12px'; card.appendChild(form);
-    const ls = $('select'); ls.innerHTML = lessonOpts();
+    const ty = $('select'); ty.innerHTML = typeOpts(false); ty.value = '练习册';
+    const ls = $('select');
+    const bl = $('input'); bl.type = 'url'; bl.placeholder = '本次的 Blooket 作业链接（https://…）'; bl.style.cssText = 'width:100%;margin-top:8px';
+    const pc = $('input'); pc.type = 'url'; pc.placeholder = '本课的 Purpleculture 自行复习链接（https://…，留空用默认）'; pc.style.cssText = bl.style.cssText;
+    const fill = () => { ls.innerHTML = lessonOpts(ty.value) || '<option value="">这个等级还没有这类作业</option>'; bl.style.display = pc.style.display = ty.value === '复习词汇' ? '' : 'none'; };
+    const prefill = async () => {
+      if (ty.value !== '复习词汇' || !ls.value) return;
+      const last = HSKTasks.lastLinks(await S.listAssignments(), ls.value); bl.value = last.blooket; pc.value = last.purpleculture;
+    };
+    ty.onchange = () => { fill(); prefill(); }; fill();
     const cs = $('select'); cs.innerHTML = '<option value="">全部班级 · tất cả lớp</option>' + classes.map(c => `<option>${esc(c)}</option>`).join('');
-    const ci = $('input'); ci.type = 'text'; ci.placeholder = '或直接输入班级名'; ci.style.width = '140px';
     const due = $('input'); due.type = 'date'; due.title = '截止日期(可选)';
-    const add = $('button', 'btn', '＋ 生成链接');
-    form.append(ls, cs, ci, $('span', 'vi', '截止:'), due, add);
+    const add = $('button', 'btn', '＋ 布置');
+    cs.onchange = prefill; ls.onchange = prefill;
+    form.append(ty, ls, cs, $('span', 'vi', '截止:'), due, add); card.append(bl, pc);
     if (!classes.length) card.appendChild($('p', 'hint', '还没有班级:先去「学生名单」给每个学生填班级(每行:邮箱, 姓名, 班级)。'));
     const wrap = $('div'); wrap.style.cssText = 'margin-top:12px;overflow-x:auto'; card.appendChild(wrap);
     const dl = $('datalist'); dl.id = 'clslist'; dl.innerHTML = classes.map(c => `<option value="${esc(c)}">`).join(''); card.appendChild(dl);
@@ -336,7 +377,7 @@ HSKShell.boot({ need: 'teacher' }, async (user, main) => {
       const list = (await S.listAssignments()).filter(a => inLevel(a.lessonId)).sort((a, b) => (b.created || '').localeCompare(a.created || ''));
       const subs = await S.listSubmissions().catch(() => []);
       if (!list.length) { wrap.innerHTML = '<p class="hint">还没有布置过作业。</p>'; return; }
-      const t = $('table', 'tbl'); t.innerHTML = '<tr><th>课</th><th>班级</th><th>截止</th><th>进度(已交/全班)</th><th>状态</th><th>学生链接(贴到 Classroom)</th></tr>';
+      const t = $('table', 'tbl'); t.innerHTML = '<tr><th>课 · 类型</th><th>班级</th><th>截止</th><th>进度(已交/全班)</th><th>状态</th></tr>';
       list.forEach(a => {
         const L = lessonMap[a.lessonId] || { no: '?', title: a.lessonId };
         // progress against the class roster (students list), matched by lesson so a re-issued link still counts
@@ -345,16 +386,12 @@ HSKShell.boot({ need: 'teacher' }, async (user, main) => {
         const missing = roster.filter(s => !submitted.has(s.email));
         const n = roster.length ? `<b>${roster.length - missing.length}</b> / ${roster.length}` : `${subs.filter(s => s.asg === a.code).length}`;
         const tr = $('tr');
-        tr.innerHTML = `<td class="wrapok"><b>${lcode(L)}</b><br><span class="vi">${esc(L.title)}</span></td><td><input type="text" class="inl cls" list="clslist" placeholder="全部班级" value="${esc(a.cls || '')}" title="班级(留空 = 全部班级)"></td><td><input type="date" class="inl due" value="${esc(a.due || '')}" title="截止日期"></td><td>${n}</td><td></td><td><div class="linkrow"><input type="text" readonly value="${link(a)}"><button class="btn sm" type="button">复制</button></div><div class="linkrow" style="margin-top:6px"><input type="text" class="cru" placeholder="Classroom 作业网址(可选)" value="${esc(a.classroomUrl || '')}"></div></td>`;
+        tr.innerHTML = `<td class="wrapok"><b>${courseOf(L)} · ${L.no} · ${typeOf(L)}</b><br><span class="vi">${esc(L.title)}</span></td><td><input type="text" class="inl cls" list="clslist" placeholder="全部班级" value="${esc(a.cls || '')}" title="班级(留空 = 全部班级)"></td><td><input type="date" class="inl due" value="${esc(a.due || '')}" title="截止日期"></td><td>${n}</td><td></td>`;
         const stc = tr.children[4]; const tog = $('button', 'btn sm ' + (a.open === false ? 'ghost' : 'blue'), a.open === false ? '关闭' : '开放'); tog.title = a.open === false ? '现在已关闭,点击重新开放' : '现在开放中,点击关闭';
         tog.onclick = async () => { a.open = a.open === false; await S.saveAssignment(a); toast(a.open ? '已开放' : '已关闭'); draw(); }; stc.append(tog, ' ');
-        const inp = tr.querySelector('.linkrow input'); inp.onfocus = () => inp.select();
         const saveField = async (k, v, msg) => { a[k] = v; await S.saveAssignment(a); toast(msg); draw(); };
         tr.querySelector('.cls').onchange = e => saveField('cls', e.target.value.trim(), '班级已保存 ✓');
         tr.querySelector('.due').onchange = e => saveField('due', e.target.value, e.target.value ? '截止日期已保存 ✓' : '已清除截止日期');
-        // optional: the Classroom post's address. Students then get a "back to Classroom" button after they submit.
-        const cru = tr.querySelector('.cru');
-        cru.onchange = async () => { a.classroomUrl = cru.value.trim(); await S.saveAssignment(a); toast(a.classroomUrl ? 'Classroom 网址已保存 ✓' : '已清除'); };
         if (missing.length) {
           const mb = $('button', 'btn ghost sm', `未交名单 (${missing.length})`); mb.style.marginTop = '6px'; mb.style.display = 'block'; tr.children[3].appendChild(mb);
           mb.onclick = () => {
@@ -368,25 +405,35 @@ HSKShell.boot({ need: 'teacher' }, async (user, main) => {
             ul.innerHTML = missing.map(s => `<div>${esc(s.name || '')} <span class="vi">${esc(s.email)}</span></div>`).join('');
             const ta = $('textarea'); ta.value = msg; ta.style.cssText = 'width:100%;min-height:130px';
             const cp = $('button', 'btn', '复制催交消息'); cp.style.marginTop = '8px';
-            cp.onclick = async () => { try { await navigator.clipboard.writeText(ta.value); } catch (e) { ta.select(); document.execCommand('copy'); } toast('已复制,可贴到 Classroom / Messenger / Zalo ✓'); };
+            cp.onclick = async () => { try { await navigator.clipboard.writeText(ta.value); } catch (e) { ta.select(); document.execCommand('copy'); } toast('已复制，可贴到 Messenger / Zalo ✓'); };
             m.append(ul, ta, cp); ov.appendChild(m); document.body.appendChild(ov);
             const close = () => ov.remove(); m.querySelector('.x').onclick = close; ov.onclick = e => { if (e.target === ov) close(); };
           };
         }
-        tr.querySelector('.linkrow .btn').onclick = async () => { try { await navigator.clipboard.writeText(link(a)); } catch (e) { inp.select(); document.execCommand('copy'); } toast('链接已复制 ✓'); };
-        const del = $('button', 'btn ghost sm', '删除'); del.onclick = async () => { if (!confirm('删除这个链接?已交的作业不会被删除,但学生将无法再用这个链接打开。')) return; await S.deleteAssignment(a.code); draw(); }; stc.appendChild(del);
+        const del = $('button', 'btn ghost sm', '删除'); del.onclick = async () => { if (!confirm('删除这项布置？已交的作业不会被删除，但学生将打不开它。')) return; await S.deleteAssignment(a.code); draw(); }; stc.appendChild(del);
         t.appendChild(tr);
+        if (typeOf(L) === '复习词汇') {
+          const lr = $('tr', 'lkrow'), td = $('td'); td.colSpan = 5; lr.appendChild(td);
+          [['blooket', 'Blooket'], ['purpleculture', 'Purpleculture']].forEach(([k, name]) => {
+            const lab = $('label', 'lk', `<span>${name}</span>`), i = $('input', 'inl'); i.type = 'url'; i.placeholder = 'https://…（没填：用默认链接）'; i.value = (a.links && a.links[k]) || '';
+            i.onchange = async () => { const v = i.value.trim(); if (v && !/^https:\/\//i.test(v)) return toast('链接要以 https:// 开头'); a.links = { ...(a.links || {}), [k]: v }; await S.saveAssignment(a); toast(name + ' 链接已保存 ✓'); };
+            lab.appendChild(i); td.appendChild(lab);
+          });
+          t.appendChild(lr);
+        }
       });
       wrap.innerHTML = ''; wrap.appendChild(t);
     };
     add.onclick = async () => {
       if (!ls.value) return;
-      const hasKey = await S.loadKey(ls.value).then(k => Object.keys(k || {}).length > 0).catch(() => false);
+      const hasKey = (lessonMap[ls.value] || {}).task || await S.loadKey(ls.value).then(k => Object.keys(k || {}).length > 0).catch(() => false);
       if (!hasKey && !confirm('这一课的答案还没有发布到站点,学生提交后不会自动判分。\n(请先到「题目编辑器」导入答案并发布。)\n仍要生成链接吗?')) return;
-      const a = { code: code(), lessonId: ls.value, cls: (ci.value.trim() || cs.value || ''), due: due.value || '', open: true, created: new Date().toISOString() };
-      await S.saveAssignment(a); toast('已生成链接 ✓'); ci.value = ''; draw();
+      const a = { code: code(), lessonId: ls.value, cls: cs.value || '', due: due.value || '', open: true, created: new Date().toISOString() };
+      if (ty.value === '复习词汇') { const lk = {}; for (const [k, v] of [['blooket', bl.value.trim()], ['purpleculture', pc.value.trim()]]) { if (!v) continue; if (!/^https:\/\//i.test(v)) return toast('链接要以 https:// 开头'); lk[k] = v; } if (Object.keys(lk).length) a.links = lk; }
+      await S.saveAssignment(a); toast('已布置 ✓'); draw();
     };
     draw();
+    HSKTasks.unitCard(body, card, { S, $, esc, toast, classes, code, redraw: draw });
   }
 
   // =====================================================  students whitelist
@@ -425,7 +472,7 @@ HSKShell.boot({ need: 'teacher' }, async (user, main) => {
     body.innerHTML = ''; const card = $('div', 'card'); body.appendChild(card);
     card.innerHTML = '<h2>题目编辑器 · Soạn đề</h2><p class="hint">在 PDF 页面图上框选答题位置、设置标准答案。选一课打开编辑器。</p>';
     const wrap = $('div', 'row-ctl'); wrap.style.marginTop = '8px'; card.appendChild(wrap);
-    const es = $('select'); es.innerHTML = lessonOpts();
+    const es = $('select'); es.innerHTML = lessonOpts('练习') + lessonOpts('练习册');
     const eb = $('a', 'btn', '编辑 · Soạn'); const setHref = () => { eb.href = 'editor.html?l=' + encodeURIComponent(es.value); }; es.onchange = setHref; setHref();
     wrap.append(es, eb);
 
@@ -451,4 +498,6 @@ HSKShell.boot({ need: 'teacher' }, async (user, main) => {
   }
 
   show('subs');
+  const op = new URLSearchParams(location.search).get('open');   // 从通知点进来：直接打开那份作业
+  if (op) { const hit = (await S.listSubmissions()).find(x => x.lessonId + '|' + x.email === op); if (hit) { await new Promise(r => setTimeout(r, 300)); grade(hit); } }
 });

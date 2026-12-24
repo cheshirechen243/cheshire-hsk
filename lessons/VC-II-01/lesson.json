@@ -1,0 +1,40 @@
+{
+ "id": "VC-II-01",
+ "no": 1,
+ "title": "她请我们吃了北京烤鸭",
+ "titleVi": "Cô ấy mời chúng tôi ăn vịt quay Bắc Kinh",
+ "hw": true,
+ "task": true,
+ "open": true,
+ "course": "HSK2",
+ "taskName": "复习词汇",
+ "code": "II-1 词汇",
+ "layout": "task",
+ "audio": [],
+ "pages": [],
+ "intro": "Ôn tập từ vựng bài 1.<br><span class=\"zh\">复习本课生词。</span>",
+ "selfStudy": [
+  {
+   "name": "Purpleculture",
+   "url": ""
+  }
+ ],
+ "fields": [
+  {
+   "id": "l1",
+   "type": "link",
+   "page": 1,
+   "rect": [
+    0,
+    0.01,
+    1,
+    0
+   ],
+   "name": "Blooket",
+   "key": "blooket",
+   "label": "Blooket · Nhiệm vụ có hạn nộp · 限时任务",
+   "url": "",
+   "points": 10
+  }
+ ]
+}

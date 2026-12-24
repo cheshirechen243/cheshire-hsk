@@ -59,7 +59,7 @@
 
   function filled(field, value) {
     if (value == null) return false;
-    if (typeof value === 'object') return !!(value.v || value.img || value.rec);
+    if (typeof value === 'object') return !!(value.v || value.img || value.rec || value.done || (value.photos && value.photos.length));
     return String(value).trim() !== '';
   }
 

@@ -6,7 +6,7 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
   const ROMAN = { HSK1: 'I', HSK2: 'II', HSK3: 'III' };
-  const code = L => (ROMAN[L.course || 'HSK3'] || L.course || 'III') + '-' + (L.label ? '模拟' : (L.hw ? '作业' : '') + L.no);
+  const code = L => L.task ? L.code : (ROMAN[L.course || 'HSK3'] || L.course || 'III') + '-' + (L.label ? '模拟' : (L.hw ? '作业' : '') + L.no);
   const fmtDate = s => { try { const d = new Date(s); return d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate(); } catch (e) { return ''; } };
   const app = document.getElementById('app');
   document.title = D.title;
@@ -72,7 +72,7 @@
     const tog = el('label', 'exp-tog', '<input type="checkbox" checked> 显示 ✅❌ 和答案 · Hiện ✅❌ và đáp án'); box.appendChild(tog);
     const pages = el('div', 'exp-pages scroller'); box.appendChild(pages);
     tog.querySelector('input').onchange = e => pages.classList.toggle('hide-tags', !e.target.checked);
-    R.renderLesson(pages, L, { base: it.base, answers, mode: 'review', results: res.fields, key: it.key || {}, showAnswers: true, comments });
+    R.renderLesson(pages, L, { base: it.base, marks: sub.marks, notes: sub.notes, answers, mode: 'review', results: res.fields, key: it.key || {}, showAnswers: true, comments });
 
     const list = el('div', 'exp-list'); list.appendChild(el('h3', null, '每题详情 · Chi tiết từng câu'));
     fields.forEach(f => {
@@ -82,9 +82,10 @@
       if (v == null || v === '') ans = '<i>(空)</i>';
       else if (typeof v === 'object' && v.rec) ans = v.rec.data ? `🎤 <audio controls src="${v.rec.data}" style="width:100%"></audio>` : '<i>🎤 录音没有保存下来 · không còn bản ghi</i>';
       else if (typeof v === 'object' && v.img) ans = `<img class="draw" src="${v.img}">`;
+      else if (typeof v === 'object' && (v.photos || v.done)) ans = window.HSKTasks.answerHtml(v);
       else ans = esc(typeof v === 'object' ? v.v : v);
       const pts = r.graded || r.overridden || r.auto ? r.points : '–';
-      g.innerHTML = `<div class="h"><span>${esc(G.label(f.id))} <span class="vi">第${f.page}页</span></span><span><b>${pts}</b> / ${f.points}</span></div><div class="stu">${ans}</div>`
+      g.innerHTML = `<div class="h"><span>${esc(G.label(f.id))} <span class="vi">${L.layout === 'task' ? '' : '第' + f.page + '页'}</span></span><span><b>${pts}</b> / ${f.points}</span></div><div class="stu">${ans}</div>`
         + (r.auto && !r.correct && it.key && it.key[f.id] != null ? `<div class="vi">正确答案 · Đáp án: ${esc([].concat(it.key[f.id]).join(' / '))}</div>` : '')
         + (comments[f.id] ? `<div class="exp-cmt">💬 ${esc(comments[f.id])}</div>` : '');
       g.onclick = e => { if (e.target.closest('audio,a,img')) return; const t = pages.querySelector('[data-fid="' + f.id + '"]'); if (t) { t.scrollIntoView({ behavior: 'smooth', block: 'center' }); t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash'); } };

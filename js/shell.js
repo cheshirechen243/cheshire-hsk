@@ -52,15 +52,15 @@
     const t = $('div', 'topline');
     const who = $('div', 'who', `<img class="avatar" src="${S.root}img/logo.png" alt=""><span>${user.name}<small>${user.email}</small></span>`);
     const out = $('button', 'btn ghost sm', '退出 Thoát'); out.onclick = () => S.signOut(); who.appendChild(out);
-    t.appendChild(extra || $('span')); t.appendChild(who); return t;
+    t.appendChild(extra || $('span')); t.appendChild(who); if (window.HSKNotify) HSKNotify.mount(who, user); return t;
   }
 
   // display name of a lesson: 第N课, or its own label (e.g. the mock test)
-  window.lshort = L => (L && L.label) || (L && L.hw ? '作业' + L.no : '第' + (L && L.no) + '课');
+  window.lshort = L => (L && L.task) ? L.taskName : (L && L.label) || (L && L.hw ? '作业' + L.no : '第' + (L && L.no) + '课');
   window.lname = L => (L && L.course && L.course !== 'HSK3' ? L.course + ' ' : '') + lshort(L);
 
   // short code used in lists and Classroom titles: I-4 (HSK1 lesson 4), III-2 (HSK3 lesson 2), I-模拟
-  window.lcode = L => ({ HSK1: 'I', HSK2: 'II', HSK3: 'III' }[(L && L.course) || 'HSK3'] || (L && L.course) || 'III') + '-' + ((L && L.label) ? '模拟' : (L && L.hw ? '作业' : '') + (L && L.no));
+  window.lcode = L => (L && L.task) ? L.code : ({ HSK1: 'I', HSK2: 'II', HSK3: 'III' }[(L && L.course) || 'HSK3'] || (L && L.course) || 'III') + '-' + ((L && L.label) ? '模拟' : (L && L.hw ? '作业' : '') + (L && L.no));
 
   // level order: the pre-HSK level (入门 Ngữ âm) first, then HSK1, HSK2 ...
   window.lvOrder = (a, b) => ((/^HSK/.test(a) ? 1 : 0) - (/^HSK/.test(b) ? 1 : 0)) || String(a).localeCompare(String(b));

@@ -1,0 +1,44 @@
+{
+ "id": "WR-III-06",
+ "no": 6,
+ "title": "高铁上还可以点外卖",
+ "titleVi": "Trên tàu cao tốc còn có thể đặt đồ ăn mang đi",
+ "hw": true,
+ "task": true,
+ "open": true,
+ "taskName": "练写",
+ "code": "III-6 练写",
+ "layout": "task",
+ "audio": [],
+ "pages": [],
+ "intro": "In file PDF ra luyện viết, hoặc viết vào vở chữ mễ / vở ô ly. Viết xong chụp ảnh và nộp ở dưới.<br><span class=\"zh\">打印练字 PDF 来写，或写在米字格本上。写完拍照交上来。</span>",
+ "download": {
+  "href": "worksheets/HSKIII-6.pdf",
+  "label": "📄 练字表 Worksheet · HSKIII-6.pdf"
+ },
+ "preview": [
+  "worksheets/HSKIII-6/HSKIII-6-1.jpg",
+  "worksheets/HSKIII-6/HSKIII-6-2.jpg",
+  "worksheets/HSKIII-6/HSKIII-6-3.jpg",
+  "worksheets/HSKIII-6/HSKIII-6-4.jpg",
+  "worksheets/HSKIII-6/HSKIII-6-5.jpg",
+  "worksheets/HSKIII-6/HSKIII-6-6.jpg"
+ ],
+ "fields": [
+  {
+   "id": "p1",
+   "type": "photo",
+   "page": 1,
+   "rect": [
+    0,
+    0.01,
+    1,
+    0
+   ],
+   "name": "手写照片",
+   "label": "Ảnh bài viết · 手写照片（可以选多张）",
+   "points": 10,
+   "max": 8
+  }
+ ]
+}

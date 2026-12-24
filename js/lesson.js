@@ -9,12 +9,12 @@ HSKShell.boot({ need: 'student', noBanner: true }, async (user, main) => {
   let asg = null, id;
   if (qs.get('a')) {
     asg = await S.getAssignment(qs.get('a')).catch(() => null);
-    if (!asg) return block('作业链接无效', 'Link bài tập không hợp lệ. Hãy dùng link cô gửi trong Google Classroom.');
+    if (!asg) return block('作业链接无效', 'Link bài tập không hợp lệ. Hãy mở bài từ mục “Bài tập” ở trang chủ.');
     id = asg.lessonId;
     if (user.role === 'student' && asg.cls && String(asg.cls).toLowerCase() !== String(user.cls || '').toLowerCase())
       return block('这份作业不是给你们班的', `Bài tập này không dành cho lớp của em (${user.cls || 'chưa có lớp'}). Hãy nhắn cô nếu em nghĩ có nhầm lẫn.`);
   } else if (user.role === 'teacher' && qs.get('l')) id = qs.get('l');
-  else return block('请用老师发的作业链接进入', 'Hãy mở bài tập bằng link cô gửi trong Google Classroom.');
+  else return block('请从首页的“作业”里进入', 'Hãy mở bài từ mục “Bài tập” ở trang chủ.');
   let lesson;
   try { lesson = await S.loadLesson(id); } catch (e) { main.innerHTML = '<div class="card">找不到这一课 · Không tìm thấy bài này</div>'; return; }
   document.title = lname(lesson) + ' · 沉鱼汉语';
@@ -29,6 +29,7 @@ HSKShell.boot({ need: 'student', noBanner: true }, async (user, main) => {
   const locked = !!sub;
   const answers = locked ? (sub.answers || {}) : loadDraft();
   if (locked) key = await S.loadKey(id).catch(() => null);
+  if (locked && lesson.layout === 'task') await HSKTasks.hydrate(S, sub);
 
   // ---------- layout: top bar / scrolling work area / bottom bar ----------
   document.body.classList.add('lesson-body');
@@ -38,7 +39,7 @@ HSKShell.boot({ need: 'student', noBanner: true }, async (user, main) => {
   const demo = shellEl.querySelector('.demo-tag'); if (demo) demo.remove();
 
   const bar = $('div', 'lesson-bar'); const inn = $('div', 'in'); bar.appendChild(inn);
-  const back = $('a', 'btn ghost sm', '← 课程 Bài học'); back.href = 'index.html'; inn.appendChild(back);
+  const back = $('a', 'btn ghost sm', '← 返回 Quay lại'); back.href = 'index.html'; inn.appendChild(back);
   inn.appendChild($('div', 'ttl', `<span class="no">${lesson.label ? "★" : lesson.no}</span><span>${lesson.title}<small>${lesson.titleVi || ''}</small></span>`));
   const prog = $('span', 'prog'); inn.appendChild(prog);
   // submit lives in the top bar so no screen space is taken from the worksheet
@@ -74,10 +75,14 @@ HSKShell.boot({ need: 'student', noBanner: true }, async (user, main) => {
   const info = $('div', 'card info');
   const due = asg && asg.due ? new Date(asg.due + 'T23:59:59') : null;
   const isLate = !!due && Date.now() > due.getTime();
+  const task = lesson.layout === 'task';
+  if (task && !lesson.preview) zoomBox.style.display = 'none';
   info.innerHTML = `<h2>${lname(lesson)} · ${lesson.title}</h2><div class="vi">${lesson.titleVi || ''}${lesson.subtitle ? ' · ' + lesson.subtitle : ''}</div>` +
     (asg ? `<div class="asgline">👥 ${asg.cls ? esc(asg.cls) : '全部班级 Tất cả'}${asg.due ? ` · ⏰ 截止 Hạn nộp: <b${isLate && !locked ? ' style="color:var(--bad)"' : ''}>${asg.due}</b>${isLate && !locked ? ' (已过期 · quá hạn,vẫn nộp được nhưng sẽ ghi là nộp muộn)' : ''}` : ''}</div>` : '') +
     (!locked && lesson.fields.some(f => f.pinyin) ? '<div class="howto" style="margin-top:8px">⌨️ <b>拼音怎么打 · Cách gõ pinyin</b>:<br><span class="vi">Gõ chữ + số thanh (1-4), ü gõ là <b>v</b>, bấm <b>Enter</b> sẽ tự đổi thành pinyin. VD: <b>nve4</b> → <b>nüè</b>, <b>lao3</b> → <b>lǎo</b>. <br>Sau j q x y, ü chỉ viết u (gõ u hoặc v đều được): <b>xve2</b> → <b>xué</b>.</span></div>' : '') +
-    (locked ? '' : lesson.ink ? '<p class="hint">在页面上直接作答：选择题点选项；填空可以在框里打字，也可以用上方工具栏<b>手写</b>（✏️ Vẽ 画/写，🔤 Chèn chữ 在任意位置打字，🧽 Tẩy 擦除，↩️ Hoàn tác 撤销，可换颜色）。要打字请先点「⌨ Gõ / Cuộn」。做完后点右上角「提交」。<br><span class="vi">Trắc nghiệm: bấm chọn đáp án. Điền chỗ trống: gõ chữ vào ô, hoặc <b>viết tay</b> bằng thanh công cụ phía trên (Vẽ / Chèn chữ / Tẩy / Hoàn tác, đổi màu). Muốn gõ chữ vào ô thì bấm “Gõ / Cuộn” trước. Làm xong bấm “Nộp bài” ở góc trên bên phải.</span></p>' : '<p class="hint">在每一页的答题框里直接作答。✍ 按钮可以练习笔顺。作业会自动保存在这台设备上,做完后点右上角「提交」。<br><span class="vi">Làm bài trực tiếp trong các ô trả lời trên từng trang. Nút ✍ để luyện thứ tự nét. Bài được tự lưu trên thiết bị này; làm xong bấm “Nộp bài” ở góc trên bên phải.</span></p>');
+    (locked || task ? '' : lesson.ink ? '<p class="hint">在页面上直接作答：选择题点选项；填空可以在框里打字，也可以用上方工具栏<b>手写</b>（✏️ Vẽ 画/写，🔤 Chèn chữ 在任意位置打字，🧽 Tẩy 擦除，↩️ Hoàn tác 撤销，可换颜色）。要打字请先点「⌨ Gõ / Cuộn」。做完后点右上角「提交」。<br><span class="vi">Trắc nghiệm: bấm chọn đáp án. Điền chỗ trống: gõ chữ vào ô, hoặc <b>viết tay</b> bằng thanh công cụ phía trên (Vẽ / Chèn chữ / Tẩy / Hoàn tác, đổi màu). Muốn gõ chữ vào ô thì bấm “Gõ / Cuộn” trước. Làm xong bấm “Nộp bài” ở góc trên bên phải.</span></p>' : '<p class="hint">在每一页的答题框里直接作答。✍ 按钮可以练习笔顺。作业会自动保存在这台设备上,做完后点右上角「提交」。<br><span class="vi">Làm bài trực tiếp trong các ô trả lời trên từng trang. Nút ✍ để luyện thứ tự nét. Bài được tự lưu trên thiết bị này; làm xong bấm “Nộp bài” ở góc trên bên phải.</span></p>');
+  if (task && lesson.intro && !lesson.download) info.appendChild($('div', 'tk-intro', lesson.intro));
+  if (lesson.preview && !locked) info.style.display = 'none';
   const inner = $('div', 'scroll-inner'); inner.appendChild(info); inner.appendChild(pagesWrap); scroller.appendChild(inner);
   shellEl.appendChild(bar); shellEl.appendChild(scroller);
 
@@ -85,6 +90,7 @@ HSKShell.boot({ need: 'student', noBanner: true }, async (user, main) => {
   let z = 1; const ZS = [.5, .6, .75, .9, 1, 1.25, 1.5, 1.75, 2, 2.5, 3];
   const baseW = () => Math.min(980, scroller.clientWidth - 24);
   function setZoom(nz, cx, cy) {
+    if (lesson.layout === 'task' && !lesson.preview) { inner.style.cssText = 'max-width:1004px;margin:0 auto'; return; }
     nz = Math.max(.5, Math.min(3, nz));
     const r = scroller.getBoundingClientRect();
     cx = cx == null ? r.width / 2 : cx; cy = cy == null ? r.height / 2 : cy;
@@ -112,6 +118,7 @@ HSKShell.boot({ need: 'student', noBanner: true }, async (user, main) => {
   const isDone = f => G.filled(f, answers[f.id]) || (lesson.ink && f.type !== 'choice' && f.type !== 'pick' && window.HSKInk && HSKInk.has(answers, f.page));
   const updateProg = () => {
     const n = lesson.fields.filter(f => f.points > 0 && isDone(f)).length;
+    prog.style.display = totalAnswerable ? '' : 'none';
     prog.innerHTML = `✏️ <b>${n}/${totalAnswerable}</b><small>Đã làm</small>`;
   };
   updateProg();
@@ -120,8 +127,8 @@ HSKShell.boot({ need: 'student', noBanner: true }, async (user, main) => {
   const onChange = () => { updateProg(); if (locked) return; clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(draftKey, JSON.stringify(answers)); } catch (e) { alert('存储空间已满 / Bộ nhớ đầy'); } }, 300); };
 
   function drawResult() {
-    const results = key ? G.gradeAll(lesson, sub, key) : null;
-    HSKRender.renderLesson(pagesWrap, lesson, { base, answers, mode: 'review', results: results ? results.fields : {}, key, showAnswers: !!key, comments: sub.comments || {}, onChange });
+    const results = key || task ? G.gradeAll(lesson, sub, key || {}) : null;
+    HSKRender.renderLesson(pagesWrap, lesson, { base, asg, marks: sub.marks, notes: sub.notes, answers, mode: 'review', results: results ? results.fields : {}, key, showAnswers: !!key, comments: sub.comments || {}, onChange });
     return results;
   }
 
@@ -131,7 +138,7 @@ HSKShell.boot({ need: 'student', noBanner: true }, async (user, main) => {
     const when = new Date(sub.submittedAt).toLocaleString();
     let h = `<div class="ok">✅ 已提交 · Đã nộp <small>${when}</small></div>`;
     if (res) {
-      h += `<div class="scores"><div class="sc"><b>${res.auto}<i>/${res.autoMax}</i></b><span class="pc">${G.pct(res.auto, res.autoMax)}</span><small>自动评分 · Điểm tự động</small></div>`;
+      h += `<div class="scores ${res.autoMax ? '' : 'noauto'}"><div class="sc"><b>${res.auto}<i>/${res.autoMax}</i></b><span class="pc">${G.pct(res.auto, res.autoMax)}</span><small>自动评分 · Điểm tự động</small></div>`;
       if (sub.graded) h += `<div class="sc final"><b>${sub.finalScore}<i>/${sub.finalMax}</i></b><span class="pc">${G.pct(sub.finalScore, sub.finalMax)}</span><small>老师最终分数 · Điểm cuối cùng</small></div>`;
       else if (res.pending) h += `<div class="sc wait"><b>${res.pending}</b><span class="pc">⏳</span><small>等老师批改 (${res.manualMax} 分) · Chờ cô chấm</small></div>`;
       h += '</div>';
@@ -141,10 +148,10 @@ HSKShell.boot({ need: 'student', noBanner: true }, async (user, main) => {
     const cs = sub.comments ? Object.entries(sub.comments).filter(([, v]) => v) : [];
     if (cs.length) h += '<div class="cm">' + cs.map(([k, v]) => `<div>· <b>${G.label(k)}:</b> ${esc(v)}</div>`).join('') + '</div>';
     if (asg && asg.classroomUrl) h += '<div style="margin-top:10px"><a class="btn sm" href="' + esc(asg.classroomUrl) + '" target="_blank" rel="noopener">↩ 回到 Classroom 标记完成 · Quay lại Classroom đánh dấu hoàn thành</a></div>';
-    d.innerHTML = h; info.appendChild(d);
+    d.innerHTML = h; info.appendChild(d); info.style.display = '';
   }
 
-  if (!locked) HSKRender.renderLesson(pagesWrap, lesson, { base, answers, mode: 'fill', onChange });
+  if (!locked) HSKRender.renderLesson(pagesWrap, lesson, { base, asg, answers, mode: 'fill', onChange });
   else { const res = drawResult(); summary(res); }
   setZoom(1);
 
@@ -178,15 +185,17 @@ HSKShell.boot({ need: 'student', noBanner: true }, async (user, main) => {
           queue.push({ key: 'rec:' + id + ':' + user.email + ':' + fid, fid, uid, rec: v.rec });
           clean[fid] = { rec: { pending: true, uid, mime: v.rec.mime, dur: v.rec.dur, name: v.rec.name } };
         });
+        await (window.HSKTasks && HSKTasks.uploadPhotos(S, id, clean));          // 照片先传完再提交，失败可以直接重试
         for (const q of queue) await S.recQueue.put(q.key, { fid: q.fid, uid: q.uid, rec: q.rec });        // survives a closed tab
         btn.textContent = '提交中… Đang nộp…';
         sub = await S.submit({ lessonId: id, email: user.email, name: user.name, cls: user.cls || '', asg: asg ? asg.code : '', late: !!isLate, answers: clean, lessonNo: lesson.no });
+        if (task) await HSKTasks.hydrate(S, sub);
         try { localStorage.removeItem(draftKey); } catch (e) { }
         key = await S.loadKey(id).catch(() => null);
         btn.remove(); const inkBar = row2.querySelector('.inkbar'); if (inkBar) inkBar.remove(); Object.keys(answers).forEach(k => { if (!(k in clean)) delete answers[k]; });
         info.querySelector('.hint') && info.querySelector('.hint').remove();
         const res = drawResult(); summary(res); tipBtn.style.display = '';
-        if (res) showResult(res, queue.length); else alert('已提交 Đã nộp');
+        if (res && !task) showResult(res, queue.length); else alert('已提交 Đã nộp');
         if (queue.length) uploadInBackground(queue);
         scroller.scrollTo({ top: 0, behavior: 'smooth' });
       } catch (e) { alert('提交失败,请重试 · Lỗi, thử lại: ' + e.message); btn.disabled = false; btn.textContent = '✔ 提交 · Nộp bài'; }

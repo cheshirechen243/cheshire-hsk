@@ -1,0 +1,40 @@
+{
+ "id": "VC-I-02",
+ "no": 2,
+ "title": "我叫李文",
+ "titleVi": "Tôi tên là Lý Văn",
+ "hw": true,
+ "task": true,
+ "open": true,
+ "course": "HSK1",
+ "taskName": "复习词汇",
+ "code": "I-2 词汇",
+ "layout": "task",
+ "audio": [],
+ "pages": [],
+ "intro": "Ôn tập từ vựng bài 2.<br><span class=\"zh\">复习本课生词。</span>",
+ "selfStudy": [
+  {
+   "name": "Purpleculture",
+   "url": ""
+  }
+ ],
+ "fields": [
+  {
+   "id": "l1",
+   "type": "link",
+   "page": 1,
+   "rect": [
+    0,
+    0.01,
+    1,
+    0
+   ],
+   "name": "Blooket",
+   "key": "blooket",
+   "label": "Blooket · Nhiệm vụ có hạn nộp · 限时任务",
+   "url": "",
+   "points": 10
+  }
+ ]
+}

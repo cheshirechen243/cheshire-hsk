@@ -1,0 +1,39 @@
+{
+ "id": "VC-III-04",
+ "no": 4,
+ "title": "这家宾馆跟别的都不一样",
+ "titleVi": "Khách sạn này không giống những nơi khác",
+ "hw": true,
+ "task": true,
+ "open": true,
+ "taskName": "复习词汇",
+ "code": "III-4 词汇",
+ "layout": "task",
+ "audio": [],
+ "pages": [],
+ "intro": "Ôn tập từ vựng bài 4.<br><span class=\"zh\">复习本课生词。</span>",
+ "selfStudy": [
+  {
+   "name": "Purpleculture",
+   "url": ""
+  }
+ ],
+ "fields": [
+  {
+   "id": "l1",
+   "type": "link",
+   "page": 1,
+   "rect": [
+    0,
+    0.01,
+    1,
+    0
+   ],
+   "name": "Blooket",
+   "key": "blooket",
+   "label": "Blooket · Nhiệm vụ có hạn nộp · 限时任务",
+   "url": "",
+   "points": 10
+  }
+ ]
+}

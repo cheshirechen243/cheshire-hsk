@@ -1,0 +1,40 @@
+{
+ "id": "VC-II-06",
+ "no": 6,
+ "title": "小雪,生日快乐!",
+ "titleVi": "Tiểu Tuyết, chúc mừng sinh nhật!",
+ "hw": true,
+ "task": true,
+ "open": true,
+ "course": "HSK2",
+ "taskName": "复习词汇",
+ "code": "II-6 词汇",
+ "layout": "task",
+ "audio": [],
+ "pages": [],
+ "intro": "Ôn tập từ vựng bài 6.<br><span class=\"zh\">复习本课生词。</span>",
+ "selfStudy": [
+  {
+   "name": "Purpleculture",
+   "url": ""
+  }
+ ],
+ "fields": [
+  {
+   "id": "l1",
+   "type": "link",
+   "page": 1,
+   "rect": [
+    0,
+    0.01,
+    1,
+    0
+   ],
+   "name": "Blooket",
+   "key": "blooket",
+   "label": "Blooket · Nhiệm vụ có hạn nộp · 限时任务",
+   "url": "",
+   "points": 10
+  }
+ ]
+}

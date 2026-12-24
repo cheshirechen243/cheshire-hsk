@@ -10,8 +10,8 @@
   async function build({ S, rows, getLK, lessonMap, embedImages, title, subtitle, progress }) {
     const say = progress || (() => { });
     say('读取页面脚本…');
-    const [cssRaw, gradeJs, renderJs, viewerJs, logo] = await Promise.all([getText(S.root + 'css/style.css'), getText(S.root + 'js/grade.js'), getText(S.root + 'js/render.js'), getText(S.root + 'js/export-viewer.js'), getDataURL(S.root + 'img/logo.png').catch(() => '')]);
-    const css = cssRaw.replace(/url\((["']?)\.\.\//g, 'url($1' + S.root);          // fonts / images used by the stylesheet: absolute addresses on the site
+    const [cssRaw, taskCss, inkJs, tasksJs, gradeJs, renderJs, viewerJs, logo] = await Promise.all([getText(S.root + 'css/style.css'), getText(S.root + 'css/tasks.css'), getText(S.root + 'js/ink.js'), getText(S.root + 'js/tasks.js'), getText(S.root + 'js/grade.js'), getText(S.root + 'js/render.js'), getText(S.root + 'js/export-viewer.js'), getDataURL(S.root + 'img/logo.png').catch(() => '')]);
+    const css = (cssRaw + '\n' + taskCss).replace(/url\((["']?)\.\.\//g, 'url($1' + S.root);          // fonts / images used by the stylesheet: absolute addresses on the site
     const imgCache = {};
     const lessonImages = async (lesson) => {
       const base = S.root + 'lessons/' + lesson.id + '/';
@@ -42,6 +42,10 @@
         Object.entries(sub.answers || {}).forEach(([fid, v]) => { if (v && v.rec && v.rec.data) recs[fid] = v.rec.data; });
         const cleanSub = JSON.parse(JSON.stringify(sub));
         Object.values(cleanSub.answers || {}).forEach(v => { if (v && v.rec && v.rec.data) delete v.rec.data; });   // the audio travels in `recs`
+        for (const v of Object.values(cleanSub.answers || {})) if (v && v.photos) {
+          if (window.HSKTasks) await HSKTasks.hydrate(S, { ...sub, answers: { p: v } });
+          for (const p of v.photos) if (p.data && p.data.startsWith('blob:')) p.data = await blobToDataURL(await (await fetch(p.data)).blob());
+        }
         items.push({ lesson: li.lesson, base: li.base, key: lk.key, sub: cleanSub, recs });
       }
       students.push({ name: row.student.name, email: row.student.email, cls: row.student.cls || '', items });
@@ -57,6 +61,8 @@
 </style></head><body><div id="app"></div>
 <script id="data" type="application/json">${json}</script>
 <script>${safeScript(gradeJs)}</script>
+<script>${safeScript(inkJs)}</script>
+<script>${safeScript(tasksJs)}</script>
 <script>${safeScript(renderJs)}</script>
 <script>${safeScript(viewerJs)}</script>
 </body></html>`;

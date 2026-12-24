@@ -1,0 +1,42 @@
+{
+ "id": "WR-II-14",
+ "no": 14,
+ "title": "一个人过年多没意思啊",
+ "titleVi": "Một mình đón Tết thật chán",
+ "hw": true,
+ "task": true,
+ "open": true,
+ "course": "HSK2",
+ "taskName": "练写",
+ "code": "II-14 练写",
+ "layout": "task",
+ "audio": [],
+ "pages": [],
+ "intro": "In file PDF ra luyện viết, hoặc viết vào vở chữ mễ / vở ô ly. Viết xong chụp ảnh và nộp ở dưới.<br><span class=\"zh\">打印练字 PDF 来写，或写在米字格本上。写完拍照交上来。</span>",
+ "download": {
+  "href": "worksheets/HSKII-14.pdf",
+  "label": "📄 练字表 Worksheet · HSKII-14.pdf"
+ },
+ "preview": [
+  "worksheets/HSKII-14/HSKII-14-1.jpg",
+  "worksheets/HSKII-14/HSKII-14-2.jpg",
+  "worksheets/HSKII-14/HSKII-14-3.jpg"
+ ],
+ "fields": [
+  {
+   "id": "p1",
+   "type": "photo",
+   "page": 1,
+   "rect": [
+    0,
+    0.01,
+    1,
+    0
+   ],
+   "name": "手写照片",
+   "label": "Ảnh bài viết · 手写照片（可以选多张）",
+   "points": 10,
+   "max": 8
+  }
+ ]
+}

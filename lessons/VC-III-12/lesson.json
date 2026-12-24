@@ -1,0 +1,39 @@
+{
+ "id": "VC-III-12",
+ "no": 12,
+ "title": "这个季节天气变化很快",
+ "titleVi": "Thời tiết mùa này thay đổi rất nhanh",
+ "hw": true,
+ "task": true,
+ "open": true,
+ "taskName": "复习词汇",
+ "code": "III-12 词汇",
+ "layout": "task",
+ "audio": [],
+ "pages": [],
+ "intro": "Ôn tập từ vựng bài 12.<br><span class=\"zh\">复习本课生词。</span>",
+ "selfStudy": [
+  {
+   "name": "Purpleculture",
+   "url": ""
+  }
+ ],
+ "fields": [
+  {
+   "id": "l1",
+   "type": "link",
+   "page": 1,
+   "rect": [
+    0,
+    0.01,
+    1,
+    0
+   ],
+   "name": "Blooket",
+   "key": "blooket",
+   "label": "Blooket · Nhiệm vụ có hạn nộp · 限时任务",
+   "url": "",
+   "points": 10
+  }
+ ]
+}

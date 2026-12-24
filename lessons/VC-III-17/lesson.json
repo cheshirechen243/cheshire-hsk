@@ -1,0 +1,39 @@
+{
+ "id": "VC-III-17",
+ "no": 17,
+ "title": "我要多向认真的人学习",
+ "titleVi": "Tôi muốn học hỏi nhiều hơn từ những người nghiêm túc",
+ "hw": true,
+ "task": true,
+ "open": true,
+ "taskName": "复习词汇",
+ "code": "III-17 词汇",
+ "layout": "task",
+ "audio": [],
+ "pages": [],
+ "intro": "Ôn tập từ vựng bài 17.<br><span class=\"zh\">复习本课生词。</span>",
+ "selfStudy": [
+  {
+   "name": "Purpleculture",
+   "url": ""
+  }
+ ],
+ "fields": [
+  {
+   "id": "l1",
+   "type": "link",
+   "page": 1,
+   "rect": [
+    0,
+    0.01,
+    1,
+    0
+   ],
+   "name": "Blooket",
+   "key": "blooket",
+   "label": "Blooket · Nhiệm vụ có hạn nộp · 限时任务",
+   "url": "",
+   "points": 10
+  }
+ ]
+}

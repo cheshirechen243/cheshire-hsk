@@ -29,6 +29,7 @@
 
   // opts: {base, answers, mode:'fill'|'locked'|'review'|'edit', results, key, onChange, onField}
   function renderLesson(root, lesson, opts) {
+    if (lesson.layout === 'task') return HSKTasks.render(root, lesson, opts);
     root.innerHTML = '';
     const answers = opts.answers || {}; _answers = answers;
     const locked = opts.mode !== 'fill';

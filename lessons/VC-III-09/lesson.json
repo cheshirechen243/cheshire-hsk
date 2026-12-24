@@ -1,0 +1,39 @@
+{
+ "id": "VC-III-09",
+ "no": 9,
+ "title": "打不好没关系",
+ "titleVi": "Chơi không giỏi cũng không sao",
+ "hw": true,
+ "task": true,
+ "open": true,
+ "taskName": "复习词汇",
+ "code": "III-9 词汇",
+ "layout": "task",
+ "audio": [],
+ "pages": [],
+ "intro": "Ôn tập từ vựng bài 9.<br><span class=\"zh\">复习本课生词。</span>",
+ "selfStudy": [
+  {
+   "name": "Purpleculture",
+   "url": ""
+  }
+ ],
+ "fields": [
+  {
+   "id": "l1",
+   "type": "link",
+   "page": 1,
+   "rect": [
+    0,
+    0.01,
+    1,
+    0
+   ],
+   "name": "Blooket",
+   "key": "blooket",
+   "label": "Blooket · Nhiệm vụ có hạn nộp · 限时任务",
+   "url": "",
+   "points": 10
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+{
+ "id": "VC-III-14",
+ "no": 14,
+ "title": "这本书被别人借走了",
+ "titleVi": "Cuốn sách này bị người khác mượn mất rồi",
+ "hw": true,
+ "task": true,
+ "open": true,
+ "taskName": "复习词汇",
+ "code": "III-14 词汇",
+ "layout": "task",
+ "audio": [],
+ "pages": [],
+ "intro": "Ôn tập từ vựng bài 14.<br><span class=\"zh\">复习本课生词。</span>",
+ "selfStudy": [
+  {
+   "name": "Purpleculture",
+   "url": ""
+  }
+ ],
+ "fields": [
+  {
+   "id": "l1",
+   "type": "link",
+   "page": 1,
+   "rect": [
+    0,
+    0.01,
+    1,
+    0
+   ],
+   "name": "Blooket",
+   "key": "blooket",
+   "label": "Blooket · Nhiệm vụ có hạn nộp · 限时任务",
+   "url": "",
+   "points": 10
+  }
+ ]
+}
