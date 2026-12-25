@@ -25,6 +25,79 @@
     listLessons: () => j(SITE_ROOT + 'lessons/index.json').then(x => x.lessons),
   };
 
+  // ---------- 作业和总结跟着学生账号走 ----------
+  // 布置时把作业代码记到当时班里每个学生名下（asg；课程总结另记 sums），以后改班名、转班、合班都带着，新转来的班以前的作业不会出现。
+  const inClass = (s, cls) => !cls || String(s.cls || '').toLowerCase() === String(cls).toLowerCase();
+  const inRoster = (s, a) => Array.isArray(s.asg) ? s.asg.includes(a.code) : inClass(s, a.cls);
+  const sumId = a => a.kind === 'course' ? a.courseId + '-sum' : null;
+  const account = {
+    inRoster,
+    // mode 'add'：补给现在班里的学生；'reset'：布置的班级改了，不在新班的收回
+    async bind(a, mode) {
+      const changed = [];
+      (await this.listStudents()).forEach(s => {
+        const asg = new Set(s.asg || []), sums = new Set(s.sums || []), id = sumId(a);
+        if (inClass(s, a.cls)) { asg.add(a.code); if (id) sums.add(id); }
+        else if (mode === 'reset') { asg.delete(a.code); if (id) sums.delete(id); }
+        if (!Array.isArray(s.asg) || asg.size !== s.asg.length || sums.size !== (s.sums || []).length) changed.push({ email: s.email, asg: [...asg], sums: [...sums] });
+      });
+      if (changed.length) await this.writeStudents(changed);
+    },
+    async saveAssignment(a) {
+      const cls = a.cls || '';
+      if (a.bound !== cls) { await this.bind(a, a.bound === undefined ? 'add' : 'reset'); a.bound = cls; }
+      await this.putAssignment(a);
+      if (a.links) await this.rememberLinks(a.lessonId, a.links);
+    },
+    async deleteAssignment(code) {
+      const a = await this.getAssignment(code);
+      await this.removeAssignment(code);
+      if (!a || a.kind !== 'course') return;                       // 作业：名下留着代码无妨，交过的仍能看
+      const others = (await this.listCourseShares()).filter(x => x.courseId === a.courseId).map(x => x.code);
+      const changed = (await this.listStudents()).filter(s => (s.asg || []).includes(code)).map(s => ({ email: s.email, asg: s.asg.filter(c => c !== code), sums: others.some(c => s.asg.includes(c)) ? (s.sums || []) : (s.sums || []).filter(x => x !== sumId(a)) }));
+      if (changed.length) await this.writeStudents(changed);
+    },
+    // 老师页打开时跑一次：把以前布置的（还没记到账号上的）按现在的班级记下来
+    async migrate() {
+      const all = [...await this.listAssignments(), ...await this.listCourseShares()];
+      const todo = all.filter(a => a.bound === undefined);
+      const changed = [];
+      (await this.listStudents()).forEach(s => {
+        const asg = new Set(s.asg || []), sums = new Set(s.sums || []);
+        todo.filter(a => inClass(s, a.cls)).forEach(a => { asg.add(a.code); if (sumId(a)) sums.add(sumId(a)); });
+        if (!Array.isArray(s.asg) || asg.size !== s.asg.length || sums.size !== (s.sums || []).length) changed.push({ email: s.email, asg: [...asg], sums: [...sums] });
+      });
+      if (changed.length) await this.writeStudents(changed);
+      for (const a of todo) { a.bound = a.cls || ''; await this.putAssignment(a); if (a.links) await this.rememberLinks(a.lessonId, a.links); }
+    },
+    async renameClass(from, to) {
+      await this.migrate();
+      const students = (await this.listStudents()).filter(s => (s.cls || '') === from);
+      if (students.length) await this.writeStudents(students.map(s => ({ email: s.email, cls: to })));
+      const all = [...await this.listAssignments(), ...await this.listCourseShares()].filter(a => (a.cls || '') === from);
+      for (const a of all) { a.cls = to; a.bound = to; await this.putAssignment(a); }
+      return { students: students.length, assignments: all.length };
+    },
+    // 复习词汇链接按课另存一份，删掉布置记录也不丢
+    async rememberLinks(lessonId, links) {
+      const all = await this.getLinks(), cur = { ...all[lessonId] };
+      Object.entries(links).forEach(([k, v]) => { if (v) cur[k] = v; });
+      if (JSON.stringify(cur) !== JSON.stringify(all[lessonId] || {})) await this.putLinks({ ...all, [lessonId]: cur });
+    },
+    // 学生名下记的作业；还没记过（null）就按老办法看班级
+    async assigned() {
+      if (this._mine && Date.now() - this._mine.t < 10000) return this._mine.p;
+      const p = (async () => {
+        const me = await this.myRecord();
+        if (!me || !Array.isArray(me.asg)) return null;
+        return (await Promise.all(me.asg.map(c => this.getAssignment(c).catch(() => null)))).filter(Boolean);
+      })();
+      this._mine = { t: Date.now(), p };
+      return p;
+    },
+    async hasAssigned(code) { const me = await this.myRecord(); return !!(me && (me.asg || []).includes(code)); },
+  };
+
   // ---------- DEMO backend ----------
   const demoUser = () => {
     const u = lsGet('hsk3.demo.user', null); if (!u) return null;
@@ -33,6 +106,7 @@
   };
   const demo = {
     ...common,
+    ...account,
     onAuth(cb) { this._cb = cb; cb(demoUser()); },
     async signIn(name, email) {
       email = String(email || '').trim().toLowerCase();
@@ -45,10 +119,14 @@
     async listAssignments() { return Object.values(lsGet('hsk3.demo.asg', {})).filter(a => a.kind !== 'course'); },
     // released course summaries are stored like assignments (kind: 'course'), one per course and class
     async listCourseShares() { return Object.values(lsGet('hsk3.demo.asg', {})).filter(a => a.kind === 'course'); },
-    async listCoursesForClass(cls) { return Object.values(lsGet('hsk3.demo.asg', {})).filter(a => a.kind === 'course' && a.open !== false && String(a.cls).toLowerCase() === String(cls || '').toLowerCase()); },
-    async listForClass(cls) { return Object.values(lsGet('hsk3.demo.asg', {})).filter(a => a.kind !== 'course' && a.open !== false && (!a.cls || String(a.cls).toLowerCase() === String(cls || '').toLowerCase())); },
-    async saveAssignment(a) { const all = lsGet('hsk3.demo.asg', {}); all[a.code] = a; lsSet('hsk3.demo.asg', all); },
-    async deleteAssignment(code) { const all = lsGet('hsk3.demo.asg', {}); delete all[code]; lsSet('hsk3.demo.asg', all); },
+    async listCoursesForClass(cls) { const mine = await this.assigned(); return (mine || Object.values(lsGet('hsk3.demo.asg', {})).filter(a => String(a.cls).toLowerCase() === String(cls || '').toLowerCase())).filter(a => a.kind === 'course' && a.open !== false); },
+    async listForClass(cls) { const mine = await this.assigned(); return (mine || Object.values(lsGet('hsk3.demo.asg', {})).filter(a => !a.cls || String(a.cls).toLowerCase() === String(cls || '').toLowerCase())).filter(a => a.kind !== 'course' && a.open !== false); },
+    async myRecord() { const u = lsGet('hsk3.demo.user', null); return (u && lsGet('hsk3.demo.students', []).find(s => s.email === u.email)) || null; },
+    async writeStudents(changes) { const all = lsGet('hsk3.demo.students', []); changes.forEach(c => Object.assign(all.find(s => s.email === c.email) || {}, c)); lsSet('hsk3.demo.students', all); },
+    async getLinks() { return lsGet('hsk3.demo.links', {}); },
+    async putLinks(x) { lsSet('hsk3.demo.links', x); },
+    async putAssignment(a) { const all = lsGet('hsk3.demo.asg', {}); all[a.code] = a; lsSet('hsk3.demo.asg', all); },
+    async removeAssignment(code) { const all = lsGet('hsk3.demo.asg', {}); delete all[code]; lsSet('hsk3.demo.asg', all); },
     async listMine(email) { return Object.values(lsGet('hsk3.demo.subs', {})).filter(s => s.email === email); },
     async signOut() { localStorage.removeItem('hsk3.demo.user'); this._cb(null); },
     async loadLesson(id) {
@@ -76,12 +154,13 @@
     },
     async reopen(lessonId, email) { const all = lsGet('hsk3.demo.subs', {}); delete all[lessonId + '__' + email]; lsSet('hsk3.demo.subs', all); },
     async listStudents() { return lsGet('hsk3.demo.students', []); },
-    async saveStudents(list) { lsSet('hsk3.demo.students', list); },
+    async saveStudents(list) { const old = Object.fromEntries(lsGet('hsk3.demo.students', []).map(s => [s.email, s])); lsSet('hsk3.demo.students', list.map(s => ({ asg: [], sums: [], ...old[s.email], ...s }))); },
   };
 
   // ---------- FIREBASE backend ----------
   const fb = {
     ...common,
+    ...account,
     _ready: null,
     _load() {
       if (this._ready) return this._ready;
@@ -144,15 +223,31 @@
     async getAssignment(code) { await this._load(); const d = await this.db.collection('assignments').doc(code).get(); return d.exists ? d.data() : null; },
     async listAssignments() { await this._load(); const q = await this.db.collection('assignments').get(); return q.docs.map(d => d.data()).filter(a => a.kind !== 'course'); },
     async listCourseShares() { await this._load(); const q = await this.db.collection('assignments').get(); return q.docs.map(d => d.data()).filter(a => a.kind === 'course'); },
-    async listCoursesForClass(cls) { if (!cls) return []; await this._load(); const q = await this.db.collection('assignments').where('cls', '==', cls).get(); return q.docs.map(d => d.data()).filter(a => a.kind === 'course' && a.open !== false); },
+    async listCoursesForClass(cls) {
+      await this._load(); const mine = await this.assigned();
+      if (mine) return mine.filter(a => a.kind === 'course' && a.open !== false);
+      if (!cls) return []; const q = await this.db.collection('assignments').where('cls', '==', cls).get(); return q.docs.map(d => d.data()).filter(a => a.kind === 'course' && a.open !== false);
+    },
+    async myRecord() {
+      await this._load(); const u = this.auth.currentUser; if (!u || isTeacherEmail(u.email)) return null;
+      try { const d = await this.db.collection('students').doc(u.email.toLowerCase()).get(); return d.exists ? d.data() : null; } catch (e) { return null; }
+    },
+    async writeStudents(changes) {
+      await this._load();
+      for (let i = 0; i < changes.length; i += 400) { const b = this.db.batch(); changes.slice(i, i + 400).forEach(({ email, ...f }) => b.set(this.db.collection('students').doc(email), f, { merge: true })); await b.commit(); }
+    },
+    async getLinks() { await this._load(); const d = await this.db.collection('lessons').doc('_links').get(); return d.exists ? JSON.parse(d.data().json) : {}; },
+    async putLinks(x) { await this._load(); await this.db.collection('lessons').doc('_links').set({ json: JSON.stringify(x), updatedAt: now() }); },
     // what a student can start: the open assignments of their own class (+ those for every class); two equality queries so the security rules can verify them
     async listForClass(cls) {
-      await this._load(); const col = this.db.collection('assignments'); const out = {};
+      await this._load(); const mine = await this.assigned();
+      if (mine) return mine.filter(a => a.kind !== 'course' && a.open !== false);
+      const col = this.db.collection('assignments'); const out = {};
       for (const c of new Set([cls || '', ''])) { try { (await col.where('cls', '==', c).get()).docs.forEach(d => { const a = d.data(); if (a.kind !== 'course' && a.open !== false) out[a.code] = a; }); } catch (e) { } }
       return Object.values(out);
     },
-    async saveAssignment(a) { await this._load(); await this.db.collection('assignments').doc(a.code).set(a); },
-    async deleteAssignment(code) { await this._load(); await this.db.collection('assignments').doc(code).delete(); },
+    async putAssignment(a) { await this._load(); await this.db.collection('assignments').doc(a.code).set(a); },
+    async removeAssignment(code) { await this._load(); await this.db.collection('assignments').doc(code).delete(); },
     async saveGrade(lessonId, email, g) {
       await this._load(); await this.db.collection('submissions').doc(lessonId + '__' + email).update({ ...g, gradedAt: now() });
     },
@@ -163,7 +258,8 @@
       const cur = await this.db.collection('students').get(); const keep = new Set(list.map(s => s.email));
       const b = this.db.batch();
       cur.docs.forEach(d => { if (!keep.has(d.id)) b.delete(d.ref); });
-      list.forEach(s => b.set(this.db.collection('students').doc(s.email), { name: s.name || '', cls: s.cls || '' }));
+      const had = new Set(cur.docs.map(d => d.id));          // 只改姓名和班级；名下记的作业保留
+      list.forEach(s => b.set(this.db.collection('students').doc(s.email), { name: s.name || '', cls: s.cls || '', ...(had.has(s.email) ? {} : { asg: [], sums: [] }) }, { merge: true }));
       await b.commit();
       // keep the Apps Script's own copy of the roster up to date (it recognises students from it when the Firestore check fails)
       if (C.mailEndpoint) { try { let idToken = ''; try { idToken = await firebase.auth().currentUser.getIdToken(); } catch (e) { } fetch(C.mailEndpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'roster', idToken, emails: list.map(s => s.email) }) }).catch(() => { }); } catch (e) { } }

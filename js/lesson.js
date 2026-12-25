@@ -9,9 +9,11 @@ HSKShell.boot({ need: 'student', noBanner: true }, async (user, main) => {
   let asg = null, id;
   if (qs.get('a')) {
     asg = await S.getAssignment(qs.get('a')).catch(() => null);
-    if (!asg) return block('作业链接无效', 'Link bài tập không hợp lệ. Hãy mở bài từ mục “Bài tập” ở trang chủ.');
-    id = asg.lessonId;
-    if (user.role === 'student' && asg.cls && String(asg.cls).toLowerCase() !== String(user.cls || '').toLowerCase())
+    if (!asg && user.role === 'student') { const s = (await S.listMine(user.email).catch(() => [])).find(x => x.asg === qs.get('a')); if (s) id = s.lessonId; }   // 布置记录删了，交过的仍能看
+    if (!asg && !id) return block('作业链接无效', 'Link bài tập không hợp lệ. Hãy mở bài từ mục “Bài tập” ở trang chủ.');
+    if (asg) id = asg.lessonId;
+    if (user.role === 'student' && asg && asg.cls && String(asg.cls).toLowerCase() !== String(user.cls || '').toLowerCase()
+      && !(await S.hasAssigned(asg.code)) && !(await S.getSubmission(id, user.email).catch(() => null)))      // 改班名、转班：自己名下的或交过的照样打开
       return block('这份作业不是给你们班的', `Bài tập này không dành cho lớp của em (${user.cls || 'chưa có lớp'}). Hãy nhắn cô nếu em nghĩ có nhầm lẫn.`);
   } else if (user.role === 'teacher' && qs.get('l')) id = qs.get('l');
   else return block('请从首页的“作业”里进入', 'Hãy mở bài từ mục “Bài tập” ở trang chủ.');

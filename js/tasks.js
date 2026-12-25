@@ -60,10 +60,11 @@
   }
 
   // 上次填过的链接：Blooket 和 Purpleculture 都按课记，不分班
-  function lastLinks(asgs, lessonId) {
+  function lastLinks(asgs, lessonId, saved) {
+    const kept = (saved || {})[lessonId] || {};
     const l = asgs.filter(a => a.lessonId === lessonId && a.links).sort((a, b) => (b.created || '').localeCompare(a.created || ''));
     const pick = (k, list) => { const a = list.find(x => x.links[k]); return a ? a.links[k] : ''; };
-    return { blooket: pick('blooket', l), purpleculture: pick('purpleculture', l) };
+    return { blooket: kept.blooket || pick('blooket', l), purpleculture: kept.purpleculture || pick('purpleculture', l) };
   }
 
   function render(root, lesson, opts) {
@@ -169,7 +170,7 @@
     const show = () => { const u = units.find(x => x.id === us.value); list.innerHTML = '包含：' + u.tasks.map(t => esc(t.name)).join('　|　'); bl.style.display = pc.style.display = u.tasks.some(t => /^VC-/.test(t.lesson)) ? '' : 'none'; };
     const prefill = async () => {
       const u = units.find(x => x.id === us.value), g = u.tasks.find(t => /^VC-/.test(t.lesson)); if (!g) return;
-      const last = lastLinks(await S.listAssignments(), g.lesson); bl.value = last.blooket; pc.value = last.purpleculture;
+      const last = lastLinks(await S.listAssignments(), g.lesson, await S.getLinks().catch(() => ({}))); bl.value = last.blooket; pc.value = last.purpleculture;
     };
     us.onchange = () => { show(); prefill(); }; cs.onchange = prefill; show(); prefill();
     go.onclick = async () => {

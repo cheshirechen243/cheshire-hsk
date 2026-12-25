@@ -28,6 +28,7 @@ HSKShell.boot({ need: 'teacher' }, async (user, main) => {
     .sort((a, b) => courseOf(a).localeCompare(courseOf(b)) || (a.no || 99) - (b.no || 99))
     .map(l => `<option value="${l.id}">${courseOf(l)} · ${l.label ? l.label : '第' + l.no + '课'} ${esc(l.title)}${type ? '' : ' · ' + typeOf(l)}</option>`).join('');
   const classesOf = list => [...new Set(list.map(s => (s.cls || '').trim()).filter(Boolean))].sort();
+  try { await S.migrate(); } catch (e) { toast('旧作业记到学生账号时出错:' + e.message); }
   Object.entries(T).forEach(([k, v]) => { const b = $('button', 'tab', v); b.dataset.k = k; b.onclick = () => show(k); tabs.appendChild(b); });
 
   const lessons = await S.listLessons().catch(() => []);
@@ -69,7 +70,7 @@ HSKShell.boot({ need: 'teacher' }, async (user, main) => {
       rows = subs.filter(r => inLevel(r.lessonId));
       // every student of an assigned class gets a row for that lesson, even before handing in
       const seen = new Set(rows.map(r => r.lessonId + '|' + r.email));
-      asgs.filter(a => inLevel(a.lessonId)).forEach(a => students.filter(s => !a.cls || String(s.cls || '').toLowerCase() === String(a.cls).toLowerCase()).forEach(s => {
+      asgs.filter(a => inLevel(a.lessonId)).forEach(a => students.filter(s => S.inRoster(s, a)).forEach(s => {
         const k = a.lessonId + '|' + s.email; if (seen.has(k)) return; seen.add(k);
         rows.push({ _pending: true, lessonId: a.lessonId, lessonNo: (lessonMap[a.lessonId] || {}).no, email: s.email, name: s.name || s.email, cls: s.cls || '', asg: a.code, due: a.due });
       }));
@@ -350,7 +351,7 @@ HSKShell.boot({ need: 'teacher' }, async (user, main) => {
     body.innerHTML = ''; const card = $('div', 'card'); body.appendChild(card);
     card.innerHTML = `<h2>单项布置 · Giao từng bài</h2><p class="hint">只发一份作业时用：选类型、课和班级。学生会收到“有新作业”的通知。<br><span class="vi">Giao riêng một bài: chọn loại, bài và lớp. Học sinh sẽ nhận được thông báo.</span></p>`;
     if (location.protocol === 'file:') card.appendChild($('div', 'demo-tag', '⚠️ 现在是本地文件模式,生成的链接只能在这台电脑打开。网站正式发布后再生成给学生的链接。'));
-    const students = await S.listStudents().catch(() => []);
+    let students = await S.listStudents().catch(() => []);
     const classes = classesOf(students);
     const form = $('div', 'row-ctl'); form.style.marginTop = '12px'; card.appendChild(form);
     const ty = $('select'); ty.innerHTML = typeOpts(false); ty.value = '练习册';
@@ -360,7 +361,7 @@ HSKShell.boot({ need: 'teacher' }, async (user, main) => {
     const fill = () => { ls.innerHTML = lessonOpts(ty.value) || '<option value="">这个等级还没有这类作业</option>'; bl.style.display = pc.style.display = ty.value === '复习词汇' ? '' : 'none'; };
     const prefill = async () => {
       if (ty.value !== '复习词汇' || !ls.value) return;
-      const last = HSKTasks.lastLinks(await S.listAssignments(), ls.value); bl.value = last.blooket; pc.value = last.purpleculture;
+      const last = HSKTasks.lastLinks(await S.listAssignments(), ls.value, await S.getLinks().catch(() => ({}))); bl.value = last.blooket; pc.value = last.purpleculture;
     };
     ty.onchange = () => { fill(); prefill(); }; fill();
     const cs = $('select'); cs.innerHTML = '<option value="">全部班级 · tất cả lớp</option>' + classes.map(c => `<option>${esc(c)}</option>`).join('');
@@ -376,12 +377,14 @@ HSKShell.boot({ need: 'teacher' }, async (user, main) => {
     const draw = async () => {
       const list = (await S.listAssignments()).filter(a => inLevel(a.lessonId)).sort((a, b) => (b.created || '').localeCompare(a.created || ''));
       const subs = await S.listSubmissions().catch(() => []);
+      students = await S.listStudents().catch(() => students);
       if (!list.length) { wrap.innerHTML = '<p class="hint">还没有布置过作业。</p>'; return; }
       const t = $('table', 'tbl'); t.innerHTML = '<tr><th>课 · 类型</th><th>班级</th><th>截止</th><th>进度(已交/全班)</th><th>状态</th></tr>';
       list.forEach(a => {
         const L = lessonMap[a.lessonId] || { no: '?', title: a.lessonId };
         // progress against the class roster (students list), matched by lesson so a re-issued link still counts
-        const roster = students.filter(s => !a.cls || String(s.cls || '').toLowerCase() === String(a.cls).toLowerCase());
+        const roster = students.filter(s => S.inRoster(s, a));
+        const later = students.filter(s => !S.inRoster(s, a) && (!a.cls || String(s.cls || '').toLowerCase() === String(a.cls).toLowerCase()));   // 布置以后才进班的
         const submitted = new Set(subs.filter(s => s.lessonId === a.lessonId).map(s => s.email));
         const missing = roster.filter(s => !submitted.has(s.email));
         const n = roster.length ? `<b>${roster.length - missing.length}</b> / ${roster.length}` : `${subs.filter(s => s.asg === a.code).length}`;
@@ -410,7 +413,8 @@ HSKShell.boot({ need: 'teacher' }, async (user, main) => {
             const close = () => ov.remove(); m.querySelector('.x').onclick = close; ov.onclick = e => { if (e.target === ov) close(); };
           };
         }
-        const del = $('button', 'btn ghost sm', '删除'); del.onclick = async () => { if (!confirm('删除这项布置？已交的作业不会被删除，但学生将打不开它。')) return; await S.deleteAssignment(a.code); draw(); }; stc.appendChild(del);
+        if (later.length) { const rs = $('button', 'btn ghost sm', `补给新同学 (${later.length})`); rs.title = '布置以后才进这个班的学生：' + later.map(s => s.name || s.email).join('、'); rs.style.cssText = 'display:block;margin-top:6px'; rs.onclick = async () => { await S.bind(a, 'add'); toast('已补发 ✓'); draw(); }; tr.children[3].appendChild(rs); }
+        const del = $('button', 'btn ghost sm', '删除'); del.onclick = async () => { if (!confirm('删除这项布置？已交的学生仍能看自己的答卷，没交的学生将看不到它。')) return; await S.deleteAssignment(a.code); draw(); }; stc.appendChild(del);
         t.appendChild(tr);
         if (typeOf(L) === '复习词汇') {
           const lr = $('tr', 'lkrow'), td = $('td'); td.colSpan = 5; lr.appendChild(td);
@@ -449,6 +453,18 @@ HSKShell.boot({ need: 'teacher' }, async (user, main) => {
       await S.saveStudents(out); toast('已保存 ' + out.length + ' 位学生 ✓');
     };
     card.append(ta, b);
+
+    // 班级改名 / 合并：名单和已布置记录一起换名；学生看到的作业记在账号上，不受影响
+    const rc = $('div', 'card'); body.appendChild(rc);
+    rc.innerHTML = '<h2>班级改名 / 合并</h2><p class="hint">新班名填一个已有的班，就是合并。学生仍只看到自己以前的作业和总结，不会看到另一个班以前的。上面名单里改过还没保存的内容请先保存。</p>';
+    const from = $('select'), to = $('input'), go = $('button', 'btn', '改名'), line = $('div', 'row-ctl');
+    from.innerHTML = classesOf(list).map(c => `<option>${esc(c)}</option>`).join(''); to.type = 'text'; to.placeholder = '新班名';
+    go.onclick = async () => {
+      const a = from.value, z = to.value.trim(); if (!a || !z || a === z) return toast('先选旧班级、填新班名');
+      if (classesOf(list).includes(z) && !confirm(`把 ${a} 班并入 ${z} 班？`)) return;
+      go.disabled = true; const r = await S.renameClass(a, z); toast(`已改名：${r.students} 位学生、${r.assignments} 条布置记录 ✓`); viewStudents();
+    };
+    line.append(from, $('span', 'vi', '改成'), to, go); rc.appendChild(line);
 
     // e-mail check: send a sample grade report to the teacher herself, and say exactly what went wrong if it fails
     const mc = $('div', 'card'); body.appendChild(mc);
