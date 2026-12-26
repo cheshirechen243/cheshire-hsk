@@ -28,7 +28,8 @@ HSKShell.boot({ need: 'teacher' }, async (user, main) => {
     .sort((a, b) => courseOf(a).localeCompare(courseOf(b)) || (a.no || 99) - (b.no || 99))
     .map(l => `<option value="${l.id}">${courseOf(l)} · ${l.label ? l.label : '第' + l.no + '课'} ${esc(l.title)}${type ? '' : ' · ' + typeOf(l)}</option>`).join('');
   const classesOf = list => [...new Set(list.map(s => (s.cls || '').trim()).filter(Boolean))].sort();
-  try { await S.migrate(); } catch (e) { toast('旧作业记到学生账号时出错:' + e.message); }
+  try { await S.migrate(); await S.syncProgress(); } catch (e) { toast('旧作业记到学生账号时出错:' + e.message); }
+  HSKProgress.watchLive().catch(() => { });
   Object.entries(T).forEach(([k, v]) => { const b = $('button', 'tab', v); b.dataset.k = k; b.onclick = () => show(k); tabs.appendChild(b); });
 
   const lessons = await S.listLessons().catch(() => []);
@@ -450,7 +451,7 @@ HSKShell.boot({ need: 'teacher' }, async (user, main) => {
     b.onclick = async () => {
       const out = [], seen = new Set();
       ta.value.split('\n').forEach(l => { const p = l.split(/[,，\t]/).map(x => x.trim()); const e = (p[0] || '').toLowerCase(); if (/^\S+@\S+\.\S+$/.test(e) && !seen.has(e)) { seen.add(e); out.push({ email: e, name: p[1] || '', cls: p[2] || '' }); } });
-      await S.saveStudents(out); toast('已保存 ' + out.length + ' 位学生 ✓');
+      await S.saveStudents(out); await S.syncProgress(); toast('已保存 ' + out.length + ' 位学生 ✓');
     };
     card.append(ta, b);
 

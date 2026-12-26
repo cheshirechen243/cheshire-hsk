@@ -33,6 +33,7 @@ HSKShell.boot({ need: 'student' }, async (user, main) => {
   codeIn.onkeydown = e => { if (e.key === 'Enter') goBtn.click(); };
   codeRow.append(codeIn, goBtn); liveCard.appendChild(codeRow);
   const liveList = $('div'); liveCard.appendChild(liveList); liveBox.appendChild(liveCard);
+  const prog = $('div'); liveBox.appendChild(prog); HSKProgress.board(prog, user);
   (async () => {
     liveList.innerHTML = '<p class="hint">正在查看你们班有没有课堂…</p>';
     try {

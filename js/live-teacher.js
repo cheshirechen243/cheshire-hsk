@@ -118,6 +118,8 @@ window.HSKLiveTeacher = async function (body, X) {
     return p;
   }
 
+  const prog = $('div'); prog.dataset.edit = '1'; body.appendChild(prog);        // 课程板块下面：班级进度
+  window.HSKProgress.board(prog, X.user);
   drawCards();
   if (!S.isDemo) db = await L.db();
   drawLive(); drawSent();
