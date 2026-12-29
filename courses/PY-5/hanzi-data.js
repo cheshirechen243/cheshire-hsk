@@ -1,0 +1,1 @@
+window.HZ_DATA={};
