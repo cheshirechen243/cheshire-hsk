@@ -664,6 +664,23 @@
             setTimeout(() => { if (!activeQ || activeQ.id !== q.id) return; simResp.push({ slide: q.slide, key: 'n:' + q.idx, val: texts[(k + (q.idx || 0)) % texts.length], email: s.email, name: s.name, ts: Date.now(), type: 'note' }); syncQA(); renderSide(); }, 1500 + k * 1800);
         });
     }
+    // 练习游戏：把全班成绩（含模拟学生）排好送进游戏页的排行榜
+    let rankSig = '';
+    setInterval(() => {
+        const g = PRES && P.htmlGame && P.htmlGame(); if (!g) { rankSig = ''; return; }
+        const sl = slides[P.S], key = 'l:游戏';
+        if (simOn) SIMS.forEach((s, k) => {
+            let r = simResp.find(x => x.email === s.email && x.slide === sl.id && x.key === key);
+            if (!r || r.ts < g.t0) { if (!g.on) return; if (r) simResp.splice(simResp.indexOf(r), 1); r = { slide: sl.id, key, val: '0/0', email: s.email, name: s.name, ts: Date.now(), type: 'lesson' }; simResp.push(r); }
+            if (/✓/.test(r.val)) return; let [a, b] = r.val.split('/').map(Number);
+            if (!g.on) { r.val = a + '/' + b + ' ✓'; return; }
+            if (Math.random() < .28 + .06 * (k % 3)) { b++; if (Math.random() < .8 - .1 * (k % 3)) a++; r.val = a + '/' + b; }
+        });
+        const list = respFor(sl.id, key).filter(r => (r.ts || 0) >= g.t0 - 3000).map(r => ({ name: nameOf(r.email), val: String(r.val) }))
+            .sort((x, y) => parseInt(y.val) - parseInt(x.val) || (+x.val.split('/')[1] || 0) - (+y.val.split('/')[1] || 0));
+        const sig = sl.id + JSON.stringify(list);
+        if (sig !== rankSig) { rankSig = sig; P.htmlSend({ k: 'rank', list }); renderSide(); }
+    }, 900);
     function simRespondQuiz() {
         if (simOn) { const sl2 = slides[P.S];          // 课堂小练习（快速选择、连词成句）：模拟学生也交答案
             SIMS.forEach((s, k) => setTimeout(() => { if (slides[P.S] !== sl2) return; (P.htmlItems && P.htmlItems() || []).forEach(it => { const key = 'l:' + it.key; if (simResp.some(r => r.email === s.email && r.slide === sl2.id && r.key === key)) return; simResp.push({ slide: sl2.id, key, val: it.vals[Math.floor(Math.random() * it.vals.length)], email: s.email, name: s.name, ts: Date.now(), type: 'lesson' }); }); renderSide(); }, 1800 + k * 900));
@@ -937,7 +954,14 @@
         safe(() => {
             const rows = allResp().filter(r => r.slide === sl.id && r.type !== 'note').sort((a, b) => (a.ts || 0) - (b.ts || 0)), box = $('#pans2'); box.innerHTML = '';
             $('#pasec').style.display = rows.length ? '' : 'none';
-            rows.forEach(r => box.append(h('div', { class: 'par' }, h('img', { src: P.avatarUrl(avOf(r.email)), alt: '' }), h('b', null, nameOf(r.email)), h('span', { class: 'pk' }, keyLabel(r.key)), h('span', { class: 'pv' }, r.val))));
+            // 按题号归在一起：每题一块，下面是每个学生选了什么（绿=对，红=错），一眼能看出哪题错得多
+            const by = new Map(); rows.forEach(r => { if (!by.has(r.key)) by.set(r.key, []); by.get(r.key).push(r); });
+            const order = rosterOf().map(x => x.email), at = e => { const i = order.indexOf(e); return i < 0 ? 999 : i; };
+            Array.from(by.keys()).sort((x, y) => keyLabel(x).localeCompare(keyLabel(y), 'zh', { numeric: true })).forEach(key => {
+                const list = by.get(key).sort((x, y) => at(x.email) - at(y.email)), ok = list.filter(r => / ✓$/.test(r.val)).length, judged = list.filter(r => / [✓✗]$/.test(r.val)).length;
+                box.append(h('div', { class: 'pqg' }, h('div', { class: 'pqgh' }, h('b', null, keyLabel(key) + (/ → /.test(list[0].val) ? '　' + list[0].val.split(' → ')[0] : '')), judged ? h('span', null, '对 ' + ok + ' / ' + judged) : null),
+                    h('div', { class: 'pqgc' }, list.map(r => h('span', { class: 'pch' + (/ ✓$/.test(r.val) ? ' ok' : / ✗$/.test(r.val) ? ' bad' : ''), title: nameOf(r.email) + '：' + r.val }, h('img', { src: P.avatarUrl(avOf(r.email)), alt: '' }), h('i', null, nameOf(r.email)), h('b', null, String(r.val).replace(/^.* → /, '')))))));
+            });
         }, 'answers');
         const fd = flashDoc(), fb = isFlash() && !(fd && fd.querySelector('[data-a=ok]')) && !$('.jb'); ['sc-ok', 'sc-no'].forEach(id => { const b = $('#' + id); if (b) b.style.display = 'none'; });
         { let jb = $('#jbar'); const stg = $('#pstage'); if (fb && stg) { if (!jb) { jb = h('div', { id: 'jbar' }, h('button', { class: 'jok', title: '读对了：给当前同学加 5 分，并翻到下一张（Y）', onclick: flashRight }, '✔ 对'), h('button', { class: 'jno', title: '读错了：翻面看拼音和意思（X）', onclick: flashWrong }, '✘ 错')); stg.append(jb); } placeJudge(); } else if (jb) jb.remove(); }
