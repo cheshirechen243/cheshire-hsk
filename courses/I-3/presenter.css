@@ -176,3 +176,9 @@ body.student .pbar{bottom:86px !important}
 .pqi .pqt{flex:1 1 100%}
 /* 课件区不许被任何定位动作往上滚（否则画面上移、底下露出浅色块） */
 body.presenter #pstage,body.presenter #appbox,body.presenter #app{overflow:clip;}
+
+/* 学生答案按题号分组 */
+.pqg{border-bottom:1px solid #43372d;padding:5px 0 6px;} .pqgh{display:flex;justify-content:space-between;font-size:13px;color:#cbb994;margin-bottom:4px;} .pqgh b{color:#fff;}
+.pqgc{display:flex;flex-wrap:wrap;gap:4px;} .pch{display:inline-flex;align-items:center;gap:4px;max-width:100%;font-size:12.5px;padding:2px 7px 2px 3px;border-radius:999px;background:#43372d;color:#fff;}
+.pch img{width:20px;height:20px;object-fit:contain;} .pch i{font-style:normal;color:#e8dcc4;white-space:nowrap;} .pch b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pch.ok{background:#2f5a30;} .pch.bad{background:#7a2f2f;}
