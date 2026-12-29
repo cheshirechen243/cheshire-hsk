@@ -60,8 +60,6 @@
   }
 
   // ---------- 列表 ----------
-  const ICONS = ['🌻', '🦋', '🐧', '🌈', '🌸', '🍀', '🐳', '🍓', '🐰', '⭐'];
-  const iconOf = (p, all) => p.icon || ICONS[[...all].sort((x, y) => String(x.code).localeCompare(String(y.code))).indexOf(p) % ICONS.length];
   const zhDate = v => { const [y, m, d] = v.split('-').map(Number); return y + '年' + m + '月' + d + '日'; };
 
   // 整条都能点的日期框，显示成“2026年12月25日”
@@ -88,21 +86,18 @@
     return box;
   }
 
-  // ✎ 班级设置：班名、图标、是否毕业
+  // ✎ 班级设置：班名（图标直接写在班名里）、是否毕业
   function settings(p, all, redraw) {
     const ov = el('div', 'modal-ov'), m = el('div', 'modal'); ov.appendChild(m);
     m.innerHTML = '<div class="modal-h"><b>班级设置</b></div><p class="hint">改班名时，学生名单和已布置的作业一起改；填一个已有的班名就是合并。</p>';
     const name = el('input'); name.type = 'text'; name.value = p.cls || p.name; name.style.width = '100%'; m.appendChild(name);
-    let icon = iconOf(p, all);
-    const pick = el('div', 'pg-icons'); m.appendChild(pick);
-    ICONS.forEach(c => { const x = btn(c === icon ? 'on' : '', c, () => { icon = c; [...pick.children].forEach(y => y.classList.toggle('on', y === x)); }); pick.appendChild(x); });
     const lab = el('label', 'pg-hide'), ck = el('input'); ck.type = 'checkbox'; ck.checked = !!p.done; lab.append(ck, ' 这个班已经毕业'); m.appendChild(lab);
     const f = el('div', 'modal-f'); m.appendChild(f);
     f.append(btn('btn ghost', '取消', () => ov.remove()), btn('btn', '保存', async () => {
       const z = name.value.trim(); if (!z) return toast('班名不能为空');
       const rename = p.cls && z !== p.cls;
       if (rename && all.some(x => x.cls === z) && !confirm(`把 ${p.cls} 班并入 ${z} 班？`)) return;
-      p.icon = icon; p.done = ck.checked; if (!p.cls) p.name = z;
+      p.done = ck.checked; if (!p.cls) p.name = z;
       await S.putAssignment(p);
       if (rename) await S.renameClass(p.cls, z);
       ov.remove(); toast('已保存 ✓'); redraw();
@@ -119,6 +114,7 @@
       try { all = edit ? await S.syncProgress() : user.role === 'teacher' ? await S.listProgress() : await S.myProgress(); }
       catch (e) { wrap.innerHTML = '<h2>📈 班级进度</h2><p class="pg-empty">读取失败，请刷新再试。</p>'; return; }
       const mine = p => String(p.cls || '').toLowerCase() === String(user.cls || '').toLowerCase();
+      all = all.filter(p => !p.merged);
       all.sort((a, b) => (user.role === 'student' ? mine(b) - mine(a) : !!a.done - !!b.done) || String(a.name).localeCompare(String(b.name)));
       const shown = all.filter(p => !(edit && hide && p.done));
       wrap.innerHTML = '';
@@ -130,7 +126,7 @@
       }
       if (!shown.length) { wrap.appendChild(el('div', 'pg-panel', '<p class="pg-empty">还没有班级记录 · Chưa có dữ liệu</p>')); return; }
       const p = shown.find(x => x.code === cur) || shown[0]; cur = p.code;
-      const label = x => iconOf(x, all) + ' ' + esc(x.name);
+      const label = x => esc(x.name);
       const tabs = el('div', 'pg-tabs'); wrap.appendChild(tabs);
       shown.forEach(x => tabs.appendChild(btn('pg-tab' + (x === p ? ' on' : ''), label(x) + (x.done ? ' 🎓' : '') + (user.role === 'student' && !mine(x) ? ' <small>以前</small>' : ''), () => { cur = x.code; draw(); })));
       const panel = el('div', 'pg-panel'); wrap.appendChild(panel);
@@ -138,7 +134,7 @@
       if (edit) {
         const ed = btn('pg-ic', '✎', () => settings(p, all, draw));
         const del = btn('pg-ic pg-x', '✕', async () => { if (!confirm(`删除“${p.name}”的全部 ${(p.records || []).length} 条上课记录？删了不能恢复。`)) return; await S.removeAssignment(p.code); cur = null; draw(); });
-        ed.title = '班名 / 图标 / 毕业'; del.title = '删除这个班的全部记录'; head.append(ed, del);
+        ed.title = '班名 / 毕业'; del.title = '删除这个班的全部记录'; head.append(ed, del);
         const add = el('div', 'pg-addrow'), d = dateBox(); panel.appendChild(add);
         add.append(d, btn('pg-add', '＋ 记录', async () => { p.records = (p.records || []).concat({ id: uid(), date: d.input.value || today() }); await S.putAssignment(p); draw(); }));
       }

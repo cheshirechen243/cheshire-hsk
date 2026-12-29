@@ -78,6 +78,16 @@
         const p = { code: 'P' + Math.random().toString(36).slice(2, 10), kind: 'progress', cls, name: cls, records: [] };
         await this.putAssignment(p); docs.push(p);
       }
+      // 班名只差图标或空格的旧记录（名单里给班名加了图标以后会多出一份）：没有学生的那份并进现在的班，原记录留着不删
+      const used = new Set(students.map(s => (s.cls || '').trim()));
+      const bare = v => String(v || '').replace(/[\p{Extended_Pictographic}\uFE0F\u200D\s]/gu, '').toLowerCase();
+      for (const old of docs.filter(p => p.cls && !used.has(p.cls) && bare(p.cls))) {
+        const now = docs.find(p => p.cls && used.has(p.cls) && bare(p.cls) === bare(old.cls)); if (!now) continue;
+        const have = new Set((now.records || []).map(r => r.id));
+        now.records = (now.records || []).concat((old.records || []).filter(r => !have.has(r.id)));
+        old.merged = now.code; old.cls = '';
+        await this.putAssignment(now); await this.putAssignment(old);
+      }
       const changed = [];
       students.forEach(s => { const p = docs.find(x => x.cls && x.cls === (s.cls || '').trim()); if (p && !(s.prog || []).includes(p.code)) changed.push({ email: s.email, prog: [...(s.prog || []), p.code] }); });
       if (changed.length) await this.writeStudents(changed);
