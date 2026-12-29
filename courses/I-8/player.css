@@ -137,6 +137,7 @@ mark{background:none;color:var(--red);}
 .fface{position:absolute;inset:0;backface-visibility:hidden;border-radius:2rem;background:var(--paper-2);border:2px solid var(--line);box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;padding:1.5rem 2rem;
   background-image:repeating-linear-gradient(transparent 0 3.1rem,rgba(155,131,87,.14) 3.1rem calc(3.1rem + 1px));}
 .fface.back{transform:rotateY(180deg);}
+.fcard .fface{transition:visibility 0s .12s}.fcard.flip .fface:not(.back),.fcard:not(.flip) .fface.back{visibility:hidden}          /* 有些设备不认 backface-visibility，两面字叠在一起 */
 .fface .big{font:400 11rem/1.1 var(--zh);color:var(--rust);text-align:center;}
 .fface .big.long{font-size:8rem;} .fface .big.xl{font-size:6rem;}
 .fface .py{font:700 3.2rem var(--vn);color:var(--green);text-align:center;}
@@ -612,3 +613,50 @@ body.leafbar .fxline .stn.past{background:#6f9a4e}
 body.leafbar .fxline .stn.now{background:#1f3f19;border-color:#cfe3b5}
 body.leafbar .fxline .stn.now i,body.leafbar.student.lessonfx .fxline .stn.now i{color:#2f5a1f}
 body.leafbar .fxline .fish.pic{width:4.4rem;height:2.4rem;top:-.95rem;margin-left:-2.4rem;transform:rotate(-6deg)}
+/* 整页笔顺页当弹窗用（meta.strokeV4.win）：后面还看得到当前页；关闭键盖在窗口自己的 × 圆钮上，透明 */
+#modal-root .ov.full.win{background:rgba(30,18,40,.5)}
+#modal-root .ov.full.win .mdl{transform:scale(.86);overflow:visible}
+#modal-root .ov.full.win .v4f{border-radius:34px;box-shadow:0 26px 70px rgba(20,8,30,.5)}
+#modal-root .ov.full.win .mx{left:114px;top:58px;width:56px;height:56px;line-height:56px;background:transparent;color:transparent;font-size:1px;box-shadow:none;border:0;cursor:pointer}
+#modal-root .ov.full.win .mx:hover{box-shadow:0 0 0 6px rgba(255,255,255,.7),0 0 0 9px rgba(120,30,80,.55)}
+
+/* 像素进度条（meta.bar.theme = 'pixel'）：粉→紫渐变方格，方形节点 */
+body.pixbar .fxline .rail{height:.75rem;border-radius:0;border:2px solid #4a2f7a;background:#fff0fa;box-sizing:border-box;overflow:hidden}
+body.pixbar .fxline .done{height:100%;border-radius:0;background:repeating-linear-gradient(90deg,transparent 0 .45rem,rgba(255,255,255,.55) .45rem .6rem),linear-gradient(90deg,#ffb3de,#ff87c8 35%,#c58cf0 68%,#7d5bd0)}
+body.pixbar .fxline .stn{border-radius:0;border:2px solid #4a2f7a;background:#fff}
+body.pixbar .fxline .stn.past{background:#ff87c8}
+body.pixbar .fxline .stn.now{background:#8b5cc4;border-color:#4a2f7a;box-shadow:0 0 0 3px #ffd3ec}
+body.pixbar .fxline .fish.pic{width:3.6rem;height:2.85rem;top:-2.1rem;margin-left:-1.8rem;image-rendering:pixelated;filter:none}
+
+/* ===== III-6~10 模版专用配色（meta.skin = 'pixel'）：黑框 + 粉紫，跟这套 PPT 的像素窗口一致 ===== */
+/* 播放条 */
+body.skin-pixel .pbar{background:#fff0f8 !important;border:4px solid #1c1424 !important;border-radius:6px !important;box-shadow:8px 8px 0 #fe87c9 !important}
+body.skin-pixel .pbar .play:not(.ico){background:#fe87c9 !important;color:#fff !important;border:3px solid #1c1424 !important;border-radius:4px !important;box-shadow:3px 3px 0 #1c1424 !important}
+body.skin-pixel .pbar input[type=range]{accent-color:#7f5daf}
+body.skin-pixel .pbar .tm{color:#7f5daf !important}
+body.skin-pixel .pbar .btn,body.skin-pixel .pbar select{background:#cc9dfb !important;color:#1c1424 !important;border:3px solid #1c1424 !important;border-radius:4px !important;box-shadow:3px 3px 0 #1c1424 !important}
+/* 听课文弹窗：插图和问题框 */
+body.skin-pixel .fxlisten{background:#fff !important;border:5px solid #1c1424 !important;border-radius:8px !important;box-shadow:12px 12px 0 #fe87c9 !important}
+body.skin-pixel .fxlisten img{border:4px solid #1c1424;border-radius:4px !important}
+body.skin-pixel .fxq,body.skin-pixel .fxq.k1,body.skin-pixel .fxq.k2{background:#f8e0ed !important;border:3px solid #1c1424 !important;border-radius:4px !important;color:#1c1424 !important;box-shadow:4px 4px 0 #cc9dfb}
+body.skin-pixel .fxq.k1{background:#f1e8ff !important;box-shadow:4px 4px 0 #fe87c9}
+body.skin-pixel .fxq.k2{background:#fcfcd8 !important;box-shadow:4px 4px 0 #7f5daf}
+body.skin-pixel .fxq b,body.skin-pixel .fxq .fxn{color:#7f5daf !important}
+body.skin-pixel .fxq rt{color:#7f5daf}
+/* 选词填空的选框 */
+body.skin-pixel .czpop{background:#fff !important;border:4px solid #7f5daf !important;border-radius:6px !important;box-shadow:8px 8px 0 #cc9dfb !important;max-width:none !important;width:max-content;flex-wrap:nowrap;padding:.55rem !important;gap:.55rem !important}
+body.skin-pixel .czpop button{background:#f8e0ed !important;border:3px solid #7f5daf !important;border-radius:4px !important;color:#1c1424 !important;box-shadow:3px 3px 0 #cc9dfb !important;white-space:nowrap}
+body.skin-pixel .czpop button b{color:#7f5daf !important}
+body.skin-pixel .czpop button:hover{background:#fe87c9 !important;color:#fff !important}
+body.skin-pixel .czpop button:hover b{color:#fff !important}
+/* 闪卡 对 / 错：像素游戏按键 */
+body.skin-pixel .jok,body.skin-pixel .jno{font-family:'Fusion Pixel 12px Proportional','Aa小狗乖乖像素体','Microsoft YaHei',sans-serif !important;border:0 !important;border-radius:0 !important;color:#fff !important;text-shadow:3px 3px 0 #1c1424;letter-spacing:.12em;transition:transform .06s,box-shadow .06s;
+  box-shadow:0 -5px 0 0 #1c1424,0 5px 0 0 #1c1424,-5px 0 0 0 #1c1424,5px 0 0 0 #1c1424,inset -6px -6px 0 rgba(0,0,0,.25),inset 6px 6px 0 rgba(255,255,255,.45),0 12px 0 0 rgba(28,20,36,.35) !important}
+body.skin-pixel .jok{background:#4cc38a !important}
+body.skin-pixel .jno{background:#ff5d8f !important}
+body.skin-pixel .jok:hover,body.skin-pixel .jno:hover{filter:brightness(1.08)}
+body.skin-pixel .jok:active,body.skin-pixel .jno:active{transform:translateY(6px)}
+/* 笔顺弹窗：只留棕红圆角框和里面内容（裁掉外面的粉色底） */
+body.skin-pixel #modal-root .ov.full.win .v4f{clip-path:inset(25px 23px 20px 23px round 75px);box-shadow:none}
+body.skin-pixel #modal-root .ov.full.win .v4w{filter:drop-shadow(0 22px 40px rgba(20,8,30,.55))}/* 填进空里的答案和选框用和句子一样的字体（等线），不用楷体 */
+body.skin-pixel .cz,body.skin-pixel .cloze .cz,body.skin-pixel .cz s,body.skin-pixel s.czmine,body.skin-pixel .czin,body.skin-pixel .czpop button{font-family:'DengXian','等线','Microsoft YaHei',sans-serif !important;font-weight:700 !important}
