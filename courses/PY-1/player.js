@@ -309,10 +309,12 @@
                 CH.opts.forEach(op => {
                     const b = box(op.ids), isMine = my === op.label;
                     const mv = rv && (((slide.trig || []).find(t => t.id === op.trig) || {}).effects || []).find(e => e.fx === 'move');          // the right answer has moved: the ring goes with it
-                    if (mv) { b.x += mv.dx * W; b.y += mv.dy * H; }
+                    if (mv && !slide.picks) { b.x += mv.dx * W; b.y += mv.dy * H; }
                     if (!rv && !isMine) return;
                     const cls = rv ? (op.ok ? 'ok' : (isMine ? 'bad' : '')) : 'mine'; if (!cls) return;
-                    const r = place(h('div', { class: 'chring ' + cls }), b, 10); if (rv) r.append(h('i', { class: 'chbadge' }, op.ok ? '✔' : '✘')); overlay.append(r);
+                    const r = place(h('div', { class: 'chring ' + cls }), b, 10); if (rv) r.append(h('i', { class: 'chbadge' }, op.ok ? '✔' : '✘'));
+                    if (rv && slide.picks && (slide.trig || []).some(tg => CH.opts.some(x => x.trig === tg.id) && tg.effects.some(e => e.fx === 'move'))) r.append(h('b', { style: 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:44px;color:#333;background:#fff;border-radius:inherit' }, op.label));          // 题目飞走以后，结果框里还写着是哪个字
+                    overlay.append(r);
                 });
                 const nn = !!(rv && !my); if (CWP.chNote !== nn) { CWP.chNote = nn; CWP.emit('chnote'); }
             } else {
