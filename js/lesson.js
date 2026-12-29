@@ -153,7 +153,9 @@ HSKShell.boot({ need: 'student', noBanner: true }, async (user, main) => {
     d.innerHTML = h; info.appendChild(d); info.style.display = '';
   }
 
-  if (!locked) HSKRender.renderLesson(pagesWrap, lesson, { base, asg, answers, mode: 'fill', onChange });
+  // 老师从首页点“预览”时没有布置记录：用这一课存下的复习词汇链接，看到的和学生一样
+  const shown = asg || (user.role === 'teacher' && window.HSKTasks ? { links: HSKTasks.lastLinks(await S.listAssignments().catch(() => []), id, await S.getLinks().catch(() => ({}))) } : null);
+  if (!locked) HSKRender.renderLesson(pagesWrap, lesson, { base, asg: shown, answers, mode: 'fill', onChange });
   else { const res = drawResult(); summary(res); }
   setZoom(1);
 
