@@ -72,7 +72,8 @@
                 a = Object.assign({ translate: t }, V); b = Object.assign({ translate: '0 0' }, V); break;
             }
             case 'wipe': {
-                const d = e.dir || 'l';
+                let d = e.dir || 'l';
+                if (cls === 'out') d = { l: 'r', r: 'l', t: 'b', b: 't' }[d];          // 退出的擦除和 PPT 一样：“自左侧”是从左边开始消失
                 const c = { l: 'inset(0 100% 0 0)', r: 'inset(0 0 0 100%)', t: 'inset(0 0 100% 0)', b: 'inset(100% 0 0 0)' }[d];
                 a = Object.assign({ clipPath: c }, V); b = Object.assign({ clipPath: 'inset(0 0 0 0)' }, V); break;
             }
