@@ -90,7 +90,7 @@
 
     // ------------------------------------------------------------ modals (viewport sized, outside the scaled app)
     let modalKeys = null;
-    let modalSync = null, audioSync = null, videoSync = null, tapSync = null, strokeCtl = null;      // what the teacher shows (stroke window, audio bar) -> sent to the students
+    let modalSync = null, audioSync = null, videoSync = null, tapSync = null, mediaSync = null, mediaSeen = 0, strokeCtl = null;      // what the teacher shows (stroke window, audio bar) -> sent to the students
     function closeModal() { const r = $('#modal-root'); const v = r.firstElementChild; if (v && v._close) v._close(); r.innerHTML = ''; modalKeys = null; if (strokeCtl && strokeCtl.off) strokeCtl.off(); strokeCtl = null; if (modalSync) { modalSync = null; post(); } }
     function openModal(content) {
         const root = $('#modal-root');
@@ -144,12 +144,92 @@
     }
     // ---- the new-version stroke window: the assistant's v4 page, built at publish time (project.meta.strokeV4 = { tpl, seg: { word: data } }), shown in an iframe
     const V4BRIDGE = "(function(){var ROLE='',applying=false,down=null,lastT=0;function send(m){m.sk=1;try{parent.postMessage(m,'*');}catch(e){}}function pth(el){var p=[];while(el&&el!==document.body&&el.parentNode){p.unshift(Array.prototype.indexOf.call(el.parentNode.children,el));el=el.parentNode;}return p.join('.');}function at(s){var el=document.body;if(!s)return el;var a=s.split('.');for(var i=0;i<a.length&&el;i++)el=el.children[+a[i]];return el;}function rel(el,e){var r=el.getBoundingClientRect();return[Math.round((e.clientX-r.left)/(r.width||1)*1000)/1000,Math.round((e.clientY-r.top)/(r.height||1)*1000)/1000];}document.addEventListener('click',function(e){if(applying||ROLE!=='teacher')return;send({k:'ev',e:{t:'c',p:pth(e.target)}});},true);document.addEventListener('pointerdown',function(e){if(applying||ROLE!=='teacher')return;var sv=e.target.closest&&e.target.closest('svg,canvas');if(!sv)return;down=sv;var r=rel(sv,e);send({k:'ev',e:{t:'d',p:pth(sv),x:r[0],y:r[1]}});},true);document.addEventListener('pointermove',function(e){if(applying||ROLE!=='teacher'||!down)return;var n=Date.now();if(n-lastT<45)return;lastT=n;var r=rel(down,e);send({k:'ev',e:{t:'m',p:pth(down),x:r[0],y:r[1]}});},true);function up(e){if(applying||ROLE!=='teacher'||!down)return;var r=rel(down,e);send({k:'ev',e:{t:'u',p:pth(down),x:r[0],y:r[1]}});down=null;}document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',up,true);document.addEventListener('input',function(e){if(applying||ROLE!=='teacher')return;var t=e.target;if(t&&(t.tagName==='TEXTAREA'||t.tagName==='INPUT'))send({k:'ev',e:{t:'i',p:pth(t),v:t.value}});},true);document.addEventListener('keydown',function(e){if(ROLE==='mirror'){e.preventDefault();e.stopImmediatePropagation();}},true);function run(v){var el=at(v.p);if(!el)return;if(v.t==='c')el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window}));else if(v.t==='i'){el.value=v.v;el.dispatchEvent(new Event('input',{bubbles:true}));}else{var r=el.getBoundingClientRect(),o={bubbles:true,cancelable:true,pointerId:1,isPrimary:true,pointerType:'mouse',clientX:r.left+v.x*r.width,clientY:r.top+v.y*r.height,buttons:v.t==='u'?0:1};el.dispatchEvent(new PointerEvent(v.t==='d'?'pointerdown':v.t==='m'?'pointermove':'pointerup',o));}}window.addEventListener('message',function(e){var m=e.data;if(!m||!m.sk)return;if(m.k==='role'){ROLE=m.role;if(ROLE==='mirror')document.documentElement.style.pointerEvents='none';}else if(m.k==='apply'){applying=true;try{(m.ev||[]).forEach(function(v){try{run(v);}catch(x){}});}finally{applying=false;}}});})();";
+    // ---- 三级课文页的“白板”弹窗：和笔顺页的大白板一样，默认打字。借用笔顺弹窗的通道（word.han = BOARD），老师打的字、画的笔画同步给学生
+    const BOARD = '__board';
+    function boardHtml() {
+        const F = '"[UEE] TuffW01-Normal Pinyin",Calibri,"Segoe UI",Arial,sans-serif';
+        return '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><style>' +
+            'html,body{margin:0;height:100%;overflow:hidden;background:#fffaf0}body{box-sizing:border-box;padding:2.6vmin 3vmin 3vmin;display:flex;flex-direction:column;gap:1.5vmin;-webkit-user-select:none;user-select:none}' +
+            '.bhead{display:flex;align-items:center;gap:1.4vmin;padding-right:13vmin;cursor:default}.sp{flex:1}.lab{font:700 4vmin ' + F + ';color:#8a6a50}.dots{display:flex;gap:1.6vmin;margin-left:.6vmin}' +
+            '.dot{width:6.4vmin;height:6.4vmin;border-radius:50%;border:.75vmin solid #fff;box-shadow:0 0 0 .55vmin #d9c7ad;cursor:pointer;padding:0}.dot.on{box-shadow:0 0 0 .95vmin #5F2C16}' +
+            '.bt2{font:700 4vmin ' + F + ';padding:.3em .9em;border:1.5px solid #d9c7ad;border-radius:999px;background:#fffaf0;color:#5F2C16;cursor:pointer}.bt2.on{background:#B5532A;border-color:#B5532A;color:#fff}' +
+            '.bd{position:relative;flex:1;min-height:0;border-radius:2.4vmin;border:1.5px solid #d9c7ad;overflow:hidden;background-color:#fff;background-image:radial-gradient(#e2d5c0 .9px,transparent 1.3px);background-size:4.9vmin 4.9vmin}' +
+            'canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}' +
+            'textarea{position:absolute;inset:0;box-sizing:border-box;width:100%;height:100%;border:0;outline:0;background:transparent;resize:none;padding:2.3vmin 3vmin;font:8.3vmin/1.35 "[UEE] TuffW01-Normal Pinyin","LXGW WenKai","Microsoft YaHei",serif;letter-spacing:normal;font-variant-ligatures:none;color:#432B20;-webkit-user-select:text;user-select:text;pointer-events:none}' +
+            '.typing textarea{pointer-events:auto}.typing canvas{pointer-events:none}' +
+            '</style></head><body><div class="bhead"><span class="lab">Bảng</span><span class="dots"></span><span class="sp"></span><button class="bt2 on" id="bTxt">⌨ Gõ chữ</button><button class="bt2" id="bUndo" title="Hoàn tác">↶</button><button class="bt2" id="bClr">🗑 Xoá</button></div>' +
+            '<div class="bd typing"><canvas></canvas><textarea spellcheck="false" placeholder="Gõ chữ ở đây…"></textarea></div><script>(' + boardScript.toString() + ')();<\/script></body></html>';
+    }
+    function boardScript() {          // runs inside the board's iframe
+        const $ = s => document.querySelector(s), bd = $('.bd'), cv = $('canvas'), ta = $('textarea'), ctx = cv.getContext('2d'), bTxt = $('#bTxt'), dots = $('.dots');
+        const COLORS = ['#432B20', '#C00000', '#2E6BB0', '#3F8A2C', '#E08A00'], strokes = [];
+        let color = COLORS[0], cur = null, typing = true, role = '';
+        const lw = () => Math.max(3, Math.min(innerWidth, innerHeight) * .0085);
+        function paint() {
+            const dpr = devicePixelRatio || 1; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, cv.clientWidth, cv.clientHeight); ctx.lineCap = ctx.lineJoin = 'round';
+            strokes.forEach(s => {
+                const p = s.p; ctx.strokeStyle = ctx.fillStyle = s.c; ctx.lineWidth = s.w; ctx.beginPath();
+                if (p.length === 1) { ctx.arc(p[0][0], p[0][1], s.w / 2, 0, 7); ctx.fill(); return; }
+                ctx.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length - 1; i++) ctx.quadraticCurveTo(p[i][0], p[i][1], (p[i][0] + p[i + 1][0]) / 2, (p[i][1] + p[i + 1][1]) / 2); ctx.lineTo(p[p.length - 1][0], p[p.length - 1][1]); ctx.stroke();
+            });
+        }
+        const fit = () => { const dpr = devicePixelRatio || 1; cv.width = Math.max(1, Math.round(cv.clientWidth * dpr)); cv.height = Math.max(1, Math.round(cv.clientHeight * dpr)); paint(); };
+        new ResizeObserver(fit).observe(bd);
+        const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.clientWidth / (r.width || 1), (e.clientY - r.top) * cv.clientHeight / (r.height || 1)]; };
+        cv.addEventListener('pointerdown', e => { if (typing) return; try { cv.setPointerCapture(e.pointerId); } catch (_) { /* replayed events */ } cur = { c: color, w: lw(), p: [pt(e)] }; strokes.push(cur); paint(); e.preventDefault(); });
+        cv.addEventListener('pointermove', e => { if (!cur) return; cur.p.push(pt(e)); paint(); e.preventDefault(); });
+        cv.addEventListener('pointerup', () => { cur = null; }); cv.addEventListener('pointercancel', () => { cur = null; });
+        const focusTa = () => { if (typing && role === 'teacher') ta.focus(); };
+        COLORS.forEach((c, i) => {
+            const b = document.createElement('button'); b.className = 'dot' + (i ? '' : ' on'); b.style.background = c; b.title = 'Màu bút';
+            b.onclick = () => { color = c; ta.style.color = c; Array.from(dots.children).forEach(d => d.classList.toggle('on', d === b)); focusTa(); };
+            dots.append(b);
+        });
+        bTxt.onclick = () => { typing = !typing; bd.classList.toggle('typing', typing); bTxt.classList.toggle('on', typing); if (typing) focusTa(); else ta.blur(); };
+        $('#bUndo').onclick = () => { strokes.pop(); paint(); };
+        $('#bClr').onclick = () => { strokes.length = 0; ta.value = ''; paint(); focusTa(); };
+        addEventListener('message', e => { const m = e.data; if (m && m.sk && m.k === 'role') { role = m.role; focusTa(); } });
+    }
+    // 白板收起后再打开：字和笔画靠操作记录重放（学生端一起恢复），位置大小也记着
+    let boardMem = null, boardRect = { l: 707, t: 472, w: 1160, h: 570 };
+    function floatBoard(ov, fr) {          // 像小窗口：拖标题栏移动，拉四边四角改大小；不压暗、不挡住课文
+        const mdl = fr.closest('.mdl'), x = mdl.querySelector('.mx'), r = boardRect;
+        ov.style.background = 'transparent'; ov.style.pointerEvents = 'none'; x.textContent = '—'; x.title = '隐藏（字会留着）';
+        mdl.style.cssText += ';position:absolute;margin:0;padding:0;max-width:none;max-height:none;overflow:visible;pointer-events:auto';
+        const place = () => { mdl.style.left = r.l + 'px'; mdl.style.top = r.t + 'px'; mdl.style.width = r.w + 'px'; mdl.style.height = r.h + 'px'; };
+        fr.parentNode.style.cssText = 'width:100%;height:100%;margin:0;padding:0'; fr.style.width = fr.style.height = '100%'; place();
+        const drag = (el, dir) => {
+            let s = null;
+            el.addEventListener('pointerdown', e => {
+                if (e.button || (!dir && e.target.closest('button'))) return;
+                const b = mdl.getBoundingClientRect(); s = { x: e.screenX, y: e.screenY, k: b.width / (mdl.offsetWidth || 1) || 1, r: Object.assign({}, r) };
+                try { el.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ } e.preventDefault();
+            });
+            el.addEventListener('pointermove', e => {
+                if (!s) return;
+                const dx = (e.screenX - s.x) / s.k, dy = (e.screenY - s.y) / s.k, o = s.r, cl = (a, lo, hi) => Math.max(lo, Math.min(hi, a)), W = 1920, H = 1080, mw = 720, mh = 260;
+                if (!dir) { r.l = cl(o.l + dx, 0, W - o.w); r.t = cl(o.t + dy, 0, H - o.h); }
+                if (dir.includes('e')) r.w = cl(o.w + dx, mw, W - o.l);
+                if (dir.includes('s')) r.h = cl(o.h + dy, mh, H - o.t);
+                if (dir.includes('w')) { r.l = cl(o.l + dx, 0, o.l + o.w - mw); r.w = o.l + o.w - r.l; }
+                if (dir.includes('n')) { r.t = cl(o.t + dy, 0, o.t + o.h - mh); r.h = o.t + o.h - r.t; }
+                place();
+            });
+            const end = () => { s = null; };
+            el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+        };
+        const E = { n: 'left:20px;right:20px;top:-6px;height:16px;cursor:ns-resize', s: 'left:20px;right:20px;bottom:-6px;height:16px;cursor:ns-resize', e: 'top:20px;bottom:20px;right:-6px;width:16px;cursor:ew-resize', w: 'top:20px;bottom:20px;left:-6px;width:16px;cursor:ew-resize', nw: 'left:-6px;top:-6px;width:32px;height:32px;cursor:nwse-resize', ne: 'right:-6px;top:-6px;width:32px;height:32px;cursor:nesw-resize', sw: 'left:-6px;bottom:-6px;width:32px;height:32px;cursor:nesw-resize', se: 'right:-4px;bottom:-4px;width:32px;height:32px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,#B5532A 50% 60%,transparent 60% 70%,#B5532A 70% 80%,transparent 80%)' };
+        Object.keys(E).forEach(d => { const g = h('div'); g.style.cssText = 'position:absolute;z-index:6;touch-action:none;' + E[d]; mdl.append(g); drag(g, d); });
+        fr.addEventListener('load', () => { const hd = fr.contentDocument && fr.contentDocument.querySelector('.bhead'); if (hd) { hd.style.cursor = 'move'; hd.style.touchAction = 'none'; drag(hd, ''); } });
+    }
     function openStrokeV4(word, startChar, remote) {
-        const V = project.meta && project.meta.strokeV4; if (!V || !V.tpl || !V.seg || !V.seg[word.han]) return false;
+        const board = word.han === BOARD;
+        const V = board ? {} : project.meta && project.meta.strokeV4; if (!board && (!V || !V.tpl || !V.seg || !V.seg[word.han])) return false;
         let lastN = 0, ready = false, evs = [], evn = 0, seq = 0, postT = 0, postTm = null;
-        const html = V.tpl.replace('/*SEG*/', () => V.seg[word.han]).replace(/<head[^>]*>/i, m => m + CW.fontCss() + CW.spkScript + '<script>' + V4BRIDGE + '</script>');
+        if (board && !remote && boardMem) { evs = boardMem.evs; seq = boardMem.seq; evn = boardMem.evn; }
+        const html = (board ? boardHtml() : V.tpl.replace('/*SEG*/', () => V.seg[word.han])).replace(/<head[^>]*>/i, m => m + CW.fontCss() + CW.spkScript + '<script>' + V4BRIDGE + '</script>');
         const fr = h('iframe', { class: 'v4f', srcdoc: html });
-        fr.style.cssText = (V.full ? 'width:1920px;height:1080px;' : 'width:1780px;height:990px;border-radius:28px;') + 'border:0;display:block;background:transparent';          // full = 课件里原来的整页笔顺页
+        fr.style.cssText = (board ? 'width:1160px;height:570px;border-radius:28px;' : V.full ? 'width:1920px;height:1080px;' : 'width:1780px;height:990px;border-radius:28px;') + 'border:0;display:block;background:transparent';          // full = 课件里原来的整页笔顺页
         const role = MIRROR ? 'mirror' : STUDENT ? 'student' : 'teacher';
         const flush = () => { if (!ready) return; const fresh = evs.filter(x => x.n > lastN); if (!fresh.length) return; lastN = fresh[fresh.length - 1].n; fr.contentWindow.postMessage({ sk: 1, k: 'apply', ev: fresh }, '*'); };
         fr.addEventListener('load', () => { ready = true; fr.contentWindow.postMessage({ sk: 1, k: 'role', role }, '*'); flush(); });
@@ -159,8 +239,9 @@
         window.addEventListener('message', onMsg);
         const ov = openModal(h('div', { class: 'v4w' }, fr)); if (V.full) ov.classList.add('full'); if (V.win) ov.classList.add('win');          // win：整页笔顺页缩成弹窗，关闭用窗口左上角自己的 × 圆钮
         modalKeys = () => false;
-        strokeCtl = { han: word.han, apply(m) { if (m.ev === 'v4' && m.evs) { evs = m.evs.slice(); flush(); } }, off() { clearTimeout(postTm); window.removeEventListener('message', onMsg); } };
-        if (!remote) { modalSync = { w: w0, c: startChar || Array.from(word.han)[0], ev: 'load', n: ++evn }; post(); }
+        if (board && !MIRROR && !STUDENT) floatBoard(ov, fr);
+        strokeCtl = { han: word.han, apply(m) { if (m.ev === 'v4' && m.evs) { evs = m.evs.slice(); flush(); } }, off() { if (board && !remote) boardMem = { evs, seq, evn }; clearTimeout(postTm); window.removeEventListener('message', onMsg); } };
+        if (!remote) { modalSync = { w: w0, c: startChar || Array.from(word.han)[0], ev: 'load', n: ++evn }; if (board && evs.length) Object.assign(modalSync, { ev: 'v4', evs: evs.slice() }); post(); }
         return true;
     }
     function openStroke(word, startChar, remote) {
@@ -309,10 +390,12 @@
                 CH.opts.forEach(op => {
                     const b = box(op.ids), isMine = my === op.label;
                     const mv = rv && (((slide.trig || []).find(t => t.id === op.trig) || {}).effects || []).find(e => e.fx === 'move');          // the right answer has moved: the ring goes with it
-                    if (mv) { b.x += mv.dx * W; b.y += mv.dy * H; }
+                    if (mv && !slide.picks) { b.x += mv.dx * W; b.y += mv.dy * H; }
                     if (!rv && !isMine) return;
                     const cls = rv ? (op.ok ? 'ok' : (isMine ? 'bad' : '')) : 'mine'; if (!cls) return;
-                    const r = place(h('div', { class: 'chring ' + cls }), b, 10); if (rv) r.append(h('i', { class: 'chbadge' }, op.ok ? '✔' : '✘')); overlay.append(r);
+                    const r = place(h('div', { class: 'chring ' + cls }), b, 10); if (rv) r.append(h('i', { class: 'chbadge' }, op.ok ? '✔' : '✘'));
+                    if (rv && slide.picks && (slide.trig || []).some(tg => CH.opts.some(x => x.trig === tg.id) && tg.effects.some(e => e.fx === 'move'))) r.append(h('b', { style: 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:44px;color:#333;background:#fff;border-radius:inherit' }, op.label));          // 题目飞走以后，结果框里还写着是哪个字
+                    overlay.append(r);
                 });
                 const nn = !!(rv && !my); if (CWP.chNote !== nn) { CWP.chNote = nn; CWP.emit('chnote'); }
             } else {
@@ -370,12 +453,29 @@
                 if (ps.length) groups.push({ ps, open: false });
             });
             const boxes = new Set(); groups.forEach(g => { const tx = g.ps[0] && g.ps[0].parentNode; if (tx) boxes.add(tx); });          // the lines without an effect start uncovered, but a click can cover them too
+            // meta.coverRule === 'lines': every line of an example box starts covered, except the first one (lines 1 and 4 of a six-line box, blank lines not counted) and the lines in a pinyin-ruby font
+            if (project.meta && project.meta.coverRule === 'lines') {
+                groups.length = 0;
+                // an example box the teacher gave no animation (same page as animated ones) is covered all the same: three or more lines with Chinese in them
+                CW.walkObjs(slide.objects || [], o => { if (o.kind !== 'box' || /^生词条/.test(o.name || '')) return; const tx = stage.querySelector('[data-id="' + o.id + '"] .tx'); if (tx && !boxes.has(tx) && Array.from(tx.children).filter(c => c.tagName === 'P' && c.textContent.replace(/[\s\u200b\ufeff]/g, '')).length >= 3 && /[\u3400-\u9fff]/.test(tx.textContent)) boxes.add(tx); });
+                boxes.forEach(tx => {
+                    const lines = Array.from(tx.children).filter(c => c.tagName === 'P' && c.textContent.replace(/[\s\u200b\ufeff]/g, '')), heads = lines.length === 6 ? [0, 3] : [0];
+                    lines.forEach((c, i) => { const ruby = /Mengshen/i.test(c.getAttribute('style') || '') || !!c.querySelector('[style*="Mengshen"]'), free = heads.includes(i) || ruby; groups.push({ ps: [c], open: free, extra: free }); });
+                });
+            }
             boxes.forEach(tx => Array.from(tx.children).filter(c => c.tagName === 'P' && c.textContent.trim() && !groups.some(g => g.ps.includes(c))).forEach(c => groups.push({ ps: [c], open: true, extra: true })));
             open.forEach((v, i) => { if (groups[i]) groups[i].open = v; });
         };
         if (cover) {
             findCovers();
             paint(); setTimeout(paint, 250); if (document.fonts && document.fonts.ready) document.fonts.ready.then(paint);
+            // a clip that lies over the whole box (句子录音) would swallow the click on a covered line: the first click opens the line, later ones play the clip
+            stage.addEventListener('click', ev => {
+                if (STUDENT && !sel) return;
+                if (!ev.target.closest || ev.target.closest('p') || !document.elementsFromPoint) return;
+                const g = document.elementsFromPoint(ev.clientX, ev.clientY).map(el => groups.find(x => !x.open && x.ps.includes(el))).find(Boolean); if (!g) return;
+                ev.stopPropagation(); g.open = true; paint(); if (ROLE === 'teacher') post();
+            }, true);
             stage.addEventListener('click', ev => {
                 if (STUDENT && !sel) return;
                 const p = ev.target.closest && ev.target.closest('p'); if (!p || (p.parentNode && p.parentNode.isContentEditable)) return;
@@ -386,6 +486,7 @@
         if (sel) stage.addEventListener('click', ev => { if (ev.defaultPrevented || runner.trigs.length) return; const g = groups.find(x => !x.open); if (g) { g.open = true; paint(); } else runner.next(); });
         runner.resolve = resolve; runner.live = !STUDENT || sel; runner.onFire = () => { if (ROLE === 'teacher') post(); };          // click-triggered effects: the teacher's click goes to the students, who only watch
         if (embed || MIRROR) runner.resolve = null;
+        runner.mouthResolve = resolve; runner.onMedia = (t, again) => { if (ROLE === 'teacher') { mediaSync = { sid: slide.id, id: t && t.id, again: !!again, ts: Date.now() }; post(); } };          // 老师点卡片：学生端和投屏窗口跟着弹动图、放录音
         let chTimer = null;
         if (STUDENT && !MIRROR && slide.choice) chTimer = choiceUI(stage, slide, runner);
         let audio = null;
@@ -523,6 +624,7 @@
                 if (!st || st.k == null) return;
                 if (st.k > runner.k) { let n = 0; while (runner.k < st.k && n++ < 50) runner.next(); }
                 else if (st.k < runner.k && !sel) runner.reset(st.k, false);
+                if (st.mm && st.mm.sid === slide.id && st.mm.ts !== mediaSeen) { mediaSeen = st.mm.ts; const mt = runner.trigs.find(x => x.id === st.mm.id); if (mt) runner.playMedia(mt, !runner.resolve, st.mm.again); else if (!st.mm.id) { const pop = stage.querySelector('.cwmouth'); if (pop) pop.remove(); } }
                 if (st.tr) { if (!sel && runner.fired.some(id => !st.tr.includes(id))) runner.reset(runner.k, false); st.tr.forEach(id => runner.fire(id)); }
                 if (st.cv && groups.length) { st.cv.forEach((v, i) => { if (groups[i]) groups[i].open = sel ? (groups[i].open || !!v) : !!v; }); paint(); }
                 if (st.rv && !stage.dataset.revealed) revealNow(st.rvd || null);
@@ -534,7 +636,7 @@
             scrollBy(dir) { const w = stage._scwin; if (!w || w.scrollHeight <= w.clientHeight + 2) return false; w.scrollBy({ top: dir * 160, behavior: 'smooth' }); return true; },
             quizReveal(data) { if (data === undefined && CWP.quizData) { data = CWP.quizData(slide); CWP.rvd = data; } revealNow(data); }, hasQuiz: slide.objects.some(o => o.quiz), slide,
             reset() { const had = stage.dataset.revealed; delete stage.dataset.revealed; CWP.rvd = null; $$('.qframe', stage).forEach(x => x.remove()); $$('.cz', stage).forEach(x => { if (x._raw) x.textContent = x._raw; x.classList.remove('ok', 'bad', 'sel', 'miss'); }); $$('.czmine', stage).forEach(x => x.remove()); if (had && ROLE === 'teacher') post(); },
-            destroy() { if (CWP.chNote) { CWP.chNote = false; CWP.emit('chnote'); } clearInterval(chTimer); closePop(); if (CZ.rv && CZ.rv.slide === slide.id) CZ.rv = null; $$('audio,video', holder).forEach(m => m.pause()); hideBar(); videoSync = null; tapSync = null; hearOff(); },
+            destroy() { if (CWP.chNote) { CWP.chNote = false; CWP.emit('chnote'); } clearInterval(chTimer); closePop(); if (CZ.rv && CZ.rv.slide === slide.id) CZ.rv = null; $$('audio,video', holder).forEach(m => m.pause()); hideBar(); videoSync = null; tapSync = null; mediaSync = null; hearOff(); },
             next() { const g = groups.find(x => !x.open); if (g) { g.open = true; paint(); return true; } return runner.next(); },
             prev() { const g = groups.slice().reverse().find(x => x.open && !x.extra); if (g) { g.open = false; paint(); return true; } return runner.prev(); },
             finish() { groups.forEach(g => { g.open = true; }); paint(); runner.finish(); },
@@ -1169,11 +1271,22 @@
         const fresh = hv.ev.slice(from); if (fresh.length) fr.contentWindow.postMessage({ cwb: 1, k: 'apply', ev: fresh }, '*');
         fr._applied = hv.ev.length;
     }
+    // 三级课文页：在 拼 / 生词 / A− / A+ 后面加“白板”。学生端按钮存在但隐藏（老师点了按钮，同步过去的点击不会找错元素）；白板由老师打开后同步给学生
+    function addBoardButton(fr) {
+        if (!/^III-/.test((project.meta && project.meta.source) || '') || !fr.closest('.o-html[data-hmode="dialog"]')) return;
+        const d = fr.contentDocument, tb = d && d.querySelector('.dh .tb'); if (!tb) return;
+        d.querySelectorAll('.cwboard,#cwbd').forEach(x => x.remove());          // PPT 页面自带的白板（助手/board-inject.js）换成能同步给学生的这个
+        const b = d.createElement('button'); b.className = 'cwboard'; b.textContent = '白板';
+        if (STUDENT || MIRROR) b.style.display = 'none';
+        b.onclick = ev => { if (ev.isTrusted) openStroke({ han: BOARD }); };
+        tb.append(b);
+    }
     window.addEventListener('message', e => {
         const m = e.data; if (!m || !m.cwb) return;
         const fr = $$('.o-html iframe', document).find(f => f.contentWindow === e.source); if (!fr) return;
         if (m.k === 'ready') {
             fr._ready = true; fr._applied = 0;
+            addBoardButton(fr);
             e.source.postMessage({ cwb: 1, k: 'role', role: MIRROR ? 'mirror' : STUDENT ? 'student' : ROLE === 'teacher' ? 'teacher' : 'view' }, '*');
             if (ROLE === 'teacher') { HV.id = slides[S.i].id; HV.ev = []; HQ.id = ''; HQ.data = null; post(); } else applyHtml();
             CWP.emit('htmlready');
@@ -1193,6 +1306,7 @@
         }
         if (m.k === 'rep') { if (STUDENT && !MIRROR && live.sendResp) live.sendResp(slides[S.i].id, 'l:' + m.key, m.val, 'lesson'); if (ROLE === 'teacher') CWP.emit('lessonpick', { key: m.key, val: m.val }); return; }          // 课堂小练习：学生做的答案交给老师端
         if (m.k === 'items') { fr._items = m.list; return; }
+        if (m.k === 'game') { fr._game = m.on ? { on: true, t0: Date.now() } : Object.assign({ t0: 0 }, fr._game, { on: false }); CWP.emit('game'); return; }          // 练习游戏开局 / 结束
         if (ROLE !== 'teacher') return;
         if (m.k === 'rev') { CWP.htmlQuizReveal(); return; }
         if (m.k === 'ev' && HV.ev.length < 2500) { HV.ev.push(m.e); post(); }
@@ -1209,8 +1323,9 @@
     CWP.htmlQuizInfo = () => { const fr = htmlFrame(); return fr && fr._quiz ? fr._quiz : null; };
     CWP.htmlQuizDone = () => !!HQ.data;
     CWP.htmlItems = () => { const fr = htmlFrame(); return (fr && fr._items) || null; };
+    CWP.htmlGame = () => { const fr = htmlFrame(); return (fr && fr._game) || null; };
     CWP.htmlSend = msg => { const fr = htmlFrame(); if (fr && fr._ready) fr.contentWindow.postMessage(Object.assign({ cwb: 1 }, msg), '*'); };
-    const fullState = () => Object.assign({}, (cur && cur.state && cur.state()) || {}, { cz: CZ.rv, hq: HQ.data ? { id: HQ.id, data: HQ.data } : null, hv: HV.id ? { id: HV.id, ev: HV.ev } : null, m: modalSync, au: audioSync, vd: videoSync, tp: tapSync, rvd: CWP.rvd, tn: CWP.turn || null, fl: CWP.fills || null, cl: CWP.cls || null });
+    const fullState = () => Object.assign({}, (cur && cur.state && cur.state()) || {}, { cz: CZ.rv, hq: HQ.data ? { id: HQ.id, data: HQ.data } : null, hv: HV.id ? { id: HV.id, ev: HV.ev } : null, m: modalSync, au: audioSync, vd: videoSync, tp: tapSync, mm: mediaSync, rvd: CWP.rvd, tn: CWP.turn || null, fl: CWP.fills || null, cl: CWP.cls || null });
 
     // ------------------------------------------------------------ live class (课堂): teacher writes the state, students follow
     const live = { ref: null, timer: null, db: null, user: null, session: null, members: {}, resp: {}, sendResp: null };
