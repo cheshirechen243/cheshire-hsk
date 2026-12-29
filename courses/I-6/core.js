@@ -40,6 +40,7 @@
         Object.values(project.layouts || {}).forEach(l => { bg(l.bg); objs(l.objects || []); });
         project.slides.forEach(s => {
             bg(s.bg); objs(s.objects || []);
+            (s.trig || []).forEach(t => { if (t.mouth) add(t.mouth.src); });
             if (s.dialog) { (s.dialog.lines || []).forEach(l => add(l.avatar)); add(s.dialog.image); }
         });
         Object.values(project.speakers || {}).forEach(add);
