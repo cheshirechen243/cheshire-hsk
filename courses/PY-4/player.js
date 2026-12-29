@@ -1002,7 +1002,8 @@
             const used = new Set(), pairs = [], newObjs = s.objects || [], oldObjs = ps.objects || [];
             const take = (test) => newObjs.forEach(o => { if (pairs.some(q => q[1] === o)) return; const m = oldObjs.find(p => !used.has(p.id) && test(p, o)); if (m) { used.add(m.id); pairs.push([m, o]); } });
             take((p, o) => p.kind === o.kind && full(p) === full(o));                                                                                    // identical: stays
-            take((p, o) => p.kind === o.kind && p.name && p.name === o.name && (o.kind !== 'image' || p.src === o.src));                              // same name: moves / changes
+            const alike = (p, o) => Math.max(p.w, o.w) < 2.5 * Math.min(p.w, o.w) && Math.max(p.h, o.h) < 2.5 * Math.min(p.h, o.h);          // 只是重名、大小差很多的（大提示框和小词卡）不算同一个东西
+            take((p, o) => p.kind === o.kind && p.name && p.name === o.name && (o.kind !== 'image' || p.src === o.src) && alike(p, o));                              // same name: moves / changes
             take((p, o) => sig(o) && sig(p) === sig(o));                                                                                              // same picture / text: moves
             const stage = root.querySelector('.stage, .o') && (root.querySelector('.o').parentNode);
             const O = { duration: dur, easing: ease }, pairedNew = new Set(pairs.map(q => q[1].id));
@@ -1018,8 +1019,9 @@
                 }
                 if (body(p) !== body(o)) { ne.animate([{ opacity: 0 }, { opacity: 1 }], Object.assign({ fill: 'backwards' }, O)); const c = oe.cloneNode(true); ne.parentNode.insertBefore(c, ne); c.animate([{ opacity: 1 }, { opacity: 0 }], Object.assign({ fill: 'forwards' }, O)); setTimeout(() => c.remove(), dur + 50); }   // content changed: old fades out under the new
             });
-            newObjs.forEach(o => { if (pairedNew.has(o.id)) return; const e = root.querySelector('.o[data-id="' + o.id + '"]'); if (e) e.animate([{ opacity: 0 }, { opacity: 1 }], Object.assign({ fill: 'backwards' }, O)); });          // new things fade in
-            oldObjs.forEach(p => { if (used.has(p.id)) return; const oe = oldEl(p.id); const first = root.querySelector('.o'); if (!oe || !first) return; const c = oe.cloneNode(true); first.parentNode.insertBefore(c, first); c.animate([{ opacity: 1 }, { opacity: 0 }], Object.assign({ fill: 'forwards' }, O)); setTimeout(() => c.remove(), dur + 50); });          // things that go away fade out
+            const gone = oldObjs.some(p => !used.has(p.id)), OUT = gone ? dur * .35 : dur, IN = gone ? { delay: OUT, duration: dur * .5, easing: ease } : O;          // 有东西要走时：先消失干净，新的再出来
+            newObjs.forEach(o => { if (pairedNew.has(o.id)) return; const e = root.querySelector('.o[data-id="' + o.id + '"]'); if (e) e.animate([{ opacity: 0 }, { opacity: 1 }], Object.assign({ fill: 'backwards' }, IN)); });          // new things fade in
+            oldObjs.forEach(p => { if (used.has(p.id)) return; const oe = oldEl(p.id); const first = root.querySelector('.o'); if (!oe || !first) return; const c = oe.cloneNode(true); first.parentNode.insertBefore(c, first); c.animate([{ opacity: 1 }, { opacity: 0 }], Object.assign({ fill: 'forwards' }, O, { duration: OUT })); setTimeout(() => c.remove(), OUT + 50); });          // things that go away fade out
             olds.forEach(o => o.remove());
         } else if (dir && olds.length && root.animate && project.meta.fx) {          // 参考课件的切页：背景不动，只有内容框跳
             fxTurn(root, olds, s, slides[opts.from], dir);
