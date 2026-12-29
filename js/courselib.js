@@ -68,6 +68,9 @@
   }
   const save = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name.replace(/[\\/:*?"<>|]/g, '_'); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); };
   const courses = async () => { try { const r = await fetch(S.root + 'courses/index.json?v=' + Date.now(), { cache: 'no-store' }); if (r.ok) return (await r.json()).courses || []; } catch (e) { /* none yet */ } return []; };
-  const levelOf = c => c.level || ({ I: 'HSK1', II: 'HSK2', III: 'HSK3' }[(/^([IV]+)-/.exec(c.id || '') || [])[1]] || 'HSK3');
-  window.HSKCourse = { setAccess, withSaved, summaryHtml, zip, save, courses, levelOf };
+  const levelOf = c => /^PY-/.test(c.id || c.courseId || '') ? '入门 Ngữ âm' : c.level || ({ I: 'HSK1', II: 'HSK2', III: 'HSK3' }[(/^([IV]+)-/.exec(c.id || '') || [])[1]] || 'HSK3');
+  // 卡片上的课号：入门（拼音）课只写数字，不写 PY
+  const codeOf = id => String(id || '').replace(/^PY-/, '');
+  const levelName = lv => ({ HSK1: '一级', HSK2: '二级', HSK3: '三级', '入门 Ngữ âm': '入门' }[lv] || lv);
+  window.HSKCourse = { setAccess, withSaved, summaryHtml, zip, save, courses, levelOf, codeOf, levelName };
 })();

@@ -49,9 +49,22 @@ HSKShell.boot({ need: 'student' }, async (user, main) => {
   const teacher = user.role === 'teacher';
   if (teacher) sumCard.querySelector('.hint').innerHTML = '这里是所有可以发放的课程总结，点卡片预览（只有老师账号看得到全部）。<br><span class="vi">Tất cả phần tổng kết có thể gửi. Chỉ tài khoản giáo viên thấy hết.</span>';
   const all = teacher ? (await HSKCourse.courses()).filter(c => c.sum).map(c => ({ courseId: c.id, title: c.title, vi: c.vi, level: HSKCourse.levelOf(c) })) : await S.listCoursesForClass(user.cls || '').catch(() => []);
-  const shares = all.sort((a, b) => String(a.courseId).localeCompare(String(b.courseId)));
+  // 课名、等级以网站课程目录里现在的为准（以前发过的记录里可能还是旧名字）
+  const now = Object.fromEntries((await HSKCourse.courses()).map(c => [c.id, c]));
+  const shares = all.map(x => { const c = now[x.courseId]; return c ? Object.assign({}, x, { title: c.title, vi: c.vi, level: HSKCourse.levelOf(c) }) : Object.assign({}, x, { level: HSKCourse.levelOf(x) }); }).sort((a, b) => String(a.courseId).localeCompare(String(b.courseId)));
   if (!shares.length) sumGrid.innerHTML = teacher ? '<p class="hint">网站上还没有带总结的课。</p>' : '<p class="hint">还没有发给你们班的总结。<br><span class="vi">Cô chưa gửi phần tổng kết nào.</span></p>';
-  else { sumGrid.className = 'lessons'; shares.forEach(x => { const a = $('a', 'lcard'); a.href = 'course.html?c=' + encodeURIComponent(x.courseId); a.innerHTML = `<div class="no">${x.courseId}</div><div class="t">${x.title || ''}</div><div class="tv">${x.vi || ''}</div><div class="s">${x.level || ''} · 课程总结 Tổng kết</div>`; sumGrid.appendChild(a); }); }
+  else {          // 按等级分：入门、一级、二级、三级
+    const levels = [...new Set(shares.map(x => x.level))].sort(lvOrder);
+    let lv = localStorage.getItem('hsk3.sumlevel'); if (!levels.includes(lv)) lv = levels[levels.length - 1];
+    const bar = $('div', 'lvbar', '<span>等级 · Cấp độ</span>'), grid = $('div', 'lessons'); sumGrid.append(bar, grid);
+    const draw = () => {
+      grid.innerHTML = '';
+      shares.filter(x => x.level === lv).forEach(x => { const a = $('a', 'lcard'); a.href = 'course.html?c=' + encodeURIComponent(x.courseId); a.innerHTML = `<div class="no">${HSKCourse.codeOf(x.courseId)}</div><div class="t">${x.title || ''}</div><div class="tv">${x.vi || ''}</div><div class="s">${HSKCourse.levelName(x.level)} · 课程总结 Tổng kết</div>`; grid.appendChild(a); });
+      [...bar.querySelectorAll('.lvbtn')].forEach(b => b.classList.toggle('on', b.dataset.lv === lv));
+    };
+    levels.forEach(k => { const b = $('button', 'lvbtn', HSKCourse.levelName(k)); b.type = 'button'; b.dataset.lv = k; b.onclick = () => { lv = k; try { localStorage.setItem('hsk3.sumlevel', k); } catch (e) { /* ignore */ } draw(); }; bar.appendChild(b); });
+    draw();
+  }
 
   const mine = await S.listMine(user.email).catch(() => []);
   const lessons = await S.listLessons().catch(() => []);

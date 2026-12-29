@@ -8,7 +8,7 @@ window.HSKLiveTeacher = async function (body, X) {
   const students = await S.listStudents().catch(() => []);
   const classes = [...new Set(students.map(s => (s.cls || '').trim()).filter(Boolean))].sort();
 
-  const LV = [['HSK1', '一级'], ['HSK2', '二级'], ['HSK3', '三级']];
+  const LV = [['入门 Ngữ âm', '入门'], ['HSK1', '一级'], ['HSK2', '二级'], ['HSK3', '三级']];
   let level = 'HSK1'; try { level = localStorage.getItem('hsk3.liveLevel') || 'HSK1'; } catch (e) { /* ignore */ }
   const lvBar = $('div', 'lvbar', '<span>等级 · Cấp độ</span>'); card.appendChild(lvBar);
   LV.forEach(([k, t]) => { const b = $('button', 'lvbtn' + (k === level ? ' on' : ''), t); b.type = 'button'; b.onclick = () => { level = k; try { localStorage.setItem('hsk3.liveLevel', k); } catch (e) { /* ignore */ } [...lvBar.querySelectorAll('.lvbtn')].forEach(x => x.classList.toggle('on', x === b)); drawCards(); drawLive(); }; lvBar.appendChild(b); });
@@ -27,7 +27,7 @@ window.HSKLiveTeacher = async function (body, X) {
     const list = courses.filter(c => K.levelOf(c) === level);
     if (!list.length) { grid.appendChild($('p', 'hint', '这个等级还没有课件，请先从课件工坊发布。')); return; }
     list.forEach(c => {
-      const a = $('div', 'lcard', `<div class="no">${esc(c.id)}</div><div class="t">${esc(c.title)}</div><div class="tv">${esc(c.vi || '')}</div>`);
+      const a = $('div', 'lcard', `<div class="no">${esc(K.codeOf(c.id))}</div><div class="t">${esc(c.title)}</div><div class="tv">${esc(c.vi || '')}</div>`);
       const row = $('div', 'row-ctl'); row.style.cssText = 'flex-wrap:nowrap;gap:8px;margin-top:10px'; a.appendChild(row);
       const see = $('a', 'btn ghost sm', '浏览'); see.href = S.root + 'courses/' + (c.path || c.id) + '/index.html'; see.target = '_blank';
       const go = $('button', 'btn seal sm', '上课'); go.type = 'button'; go.onclick = () => start(c);
@@ -48,11 +48,12 @@ window.HSKLiveTeacher = async function (body, X) {
   async function drawSent() {
     const list = (await S.listCourseShares()).sort((a, b) => String(a.cls).localeCompare(String(b.cls)) || String(a.courseId).localeCompare(String(b.courseId)));
     sentBox.innerHTML = '<h2>已发放的总结 · Đã gửi</h2>';
+    const now = Object.fromEntries((await K.courses()).map(c => [c.id, c])); const nm = x => (/^PY-/.test(x.courseId) ? '入门 ' : '') + K.codeOf(x.courseId) + ' ' + ((now[x.courseId] || {}).title || x.title);
     if (!list.length) { sentBox.appendChild($('p', 'hint', '还没有发放过。')); return; }
     list.forEach(x => {
-      const row = $('div', 'row-ctl', `<b>${esc(x.courseId)} ${esc(x.title)}</b><span class="vi">班级 ${esc(x.cls)}</span>`);
+      const row = $('div', 'row-ctl', `<b>${esc(nm(x))}</b><span class="vi">班级 ${esc(x.cls)}</span>`);
       const cp = $('button', 'btn ghost sm', '复制学生链接'); cp.onclick = () => copy(studentLink());
-      const off = $('button', 'btn ghost sm', '收回'); off.onclick = async () => { if (!confirm(`收回 ${x.courseId} 给 ${x.cls} 的总结？`)) return; await K.setAccess(x.courseId + '-sum', x.cls, false); await S.deleteAssignment(x.code); drawSent(); };
+      const off = $('button', 'btn ghost sm', '收回'); off.onclick = async () => { if (!confirm(`收回 ${nm(x)} 给 ${x.cls} 的总结？`)) return; await K.setAccess(x.courseId + '-sum', x.cls, false); await S.deleteAssignment(x.code); drawSent(); };
       row.append(cp, off); sentBox.appendChild(row);
     });
   }
