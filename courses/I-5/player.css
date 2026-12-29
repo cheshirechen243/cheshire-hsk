@@ -137,6 +137,7 @@ mark{background:none;color:var(--red);}
 .fface{position:absolute;inset:0;backface-visibility:hidden;border-radius:2rem;background:var(--paper-2);border:2px solid var(--line);box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;padding:1.5rem 2rem;
   background-image:repeating-linear-gradient(transparent 0 3.1rem,rgba(155,131,87,.14) 3.1rem calc(3.1rem + 1px));}
 .fface.back{transform:rotateY(180deg);}
+.fcard .fface{transition:visibility 0s .12s}.fcard.flip .fface:not(.back),.fcard:not(.flip) .fface.back{visibility:hidden}          /* 有些设备不认 backface-visibility，两面字叠在一起 */
 .fface .big{font:400 11rem/1.1 var(--zh);color:var(--rust);text-align:center;}
 .fface .big.long{font-size:8rem;} .fface .big.xl{font-size:6rem;}
 .fface .py{font:700 3.2rem var(--vn);color:var(--green);text-align:center;}
