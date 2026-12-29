@@ -149,13 +149,13 @@
     function boardHtml() {
         const F = '"[UEE] TuffW01-Normal Pinyin",Calibri,"Segoe UI",Arial,sans-serif';
         return '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><style>' +
-            'html,body{margin:0;height:100%;overflow:hidden;background:#fffaf0}body{box-sizing:border-box;padding:2.4vmin;display:flex;flex-direction:column;gap:1.4vmin;-webkit-user-select:none;user-select:none}' +
-            '.bhead{display:flex;align-items:center;gap:1.4vmin;padding-right:11vmin}.sp{flex:1}.lab{font:700 2.8vmin ' + F + ';color:#8a6a50}.dots{display:flex;gap:1.6vmin;margin-left:.6vmin}' +
-            '.dot{width:4.6vmin;height:4.6vmin;border-radius:50%;border:.5vmin solid #fff;box-shadow:0 0 0 .35vmin #d9c7ad;cursor:pointer;padding:0}.dot.on{box-shadow:0 0 0 .65vmin #5F2C16}' +
-            '.bt2{font:700 2.8vmin ' + F + ';padding:.3em .9em;border:1.5px solid #d9c7ad;border-radius:999px;background:#fffaf0;color:#5F2C16;cursor:pointer}.bt2.on{background:#B5532A;border-color:#B5532A;color:#fff}' +
-            '.bd{position:relative;flex:1;min-height:0;border-radius:2.4vmin;border:1.5px solid #d9c7ad;overflow:hidden;background-color:#fff;background-image:radial-gradient(#e2d5c0 .9px,transparent 1.3px);background-size:4vmin 4vmin}' +
+            'html,body{margin:0;height:100%;overflow:hidden;background:#fffaf0}body{box-sizing:border-box;padding:2.6vmin 3vmin 3vmin;display:flex;flex-direction:column;gap:1.5vmin;-webkit-user-select:none;user-select:none}' +
+            '.bhead{display:flex;align-items:center;gap:1.4vmin;padding-right:13vmin;cursor:default}.sp{flex:1}.lab{font:700 4vmin ' + F + ';color:#8a6a50}.dots{display:flex;gap:1.6vmin;margin-left:.6vmin}' +
+            '.dot{width:6.4vmin;height:6.4vmin;border-radius:50%;border:.75vmin solid #fff;box-shadow:0 0 0 .55vmin #d9c7ad;cursor:pointer;padding:0}.dot.on{box-shadow:0 0 0 .95vmin #5F2C16}' +
+            '.bt2{font:700 4vmin ' + F + ';padding:.3em .9em;border:1.5px solid #d9c7ad;border-radius:999px;background:#fffaf0;color:#5F2C16;cursor:pointer}.bt2.on{background:#B5532A;border-color:#B5532A;color:#fff}' +
+            '.bd{position:relative;flex:1;min-height:0;border-radius:2.4vmin;border:1.5px solid #d9c7ad;overflow:hidden;background-color:#fff;background-image:radial-gradient(#e2d5c0 .9px,transparent 1.3px);background-size:4.9vmin 4.9vmin}' +
             'canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}' +
-            'textarea{position:absolute;inset:0;box-sizing:border-box;width:100%;height:100%;border:0;outline:0;background:transparent;resize:none;padding:2vmin 2.8vmin;font:7vmin/1.4 "[UEE] TuffW01-Normal Pinyin","LXGW WenKai","Microsoft YaHei",serif;letter-spacing:normal;font-variant-ligatures:none;color:#432B20;-webkit-user-select:text;user-select:text;pointer-events:none}' +
+            'textarea{position:absolute;inset:0;box-sizing:border-box;width:100%;height:100%;border:0;outline:0;background:transparent;resize:none;padding:2.3vmin 3vmin;font:8.3vmin/1.35 "[UEE] TuffW01-Normal Pinyin","LXGW WenKai","Microsoft YaHei",serif;letter-spacing:normal;font-variant-ligatures:none;color:#432B20;-webkit-user-select:text;user-select:text;pointer-events:none}' +
             '.typing textarea{pointer-events:auto}.typing canvas{pointer-events:none}' +
             '</style></head><body><div class="bhead"><span class="lab">Bảng</span><span class="dots"></span><span class="sp"></span><button class="bt2 on" id="bTxt">⌨ Gõ chữ</button><button class="bt2" id="bUndo" title="Hoàn tác">↶</button><button class="bt2" id="bClr">🗑 Xoá</button></div>' +
             '<div class="bd typing"><canvas></canvas><textarea spellcheck="false" placeholder="Gõ chữ ở đây…"></textarea></div><script>(' + boardScript.toString() + ')();<\/script></body></html>';
@@ -190,13 +190,46 @@
         $('#bClr').onclick = () => { strokes.length = 0; ta.value = ''; paint(); focusTa(); };
         addEventListener('message', e => { const m = e.data; if (m && m.sk && m.k === 'role') { role = m.role; focusTa(); } });
     }
+    // 白板收起后再打开：字和笔画靠操作记录重放（学生端一起恢复），位置大小也记着
+    let boardMem = null, boardRect = { l: 707, t: 472, w: 1160, h: 570 };
+    function floatBoard(ov, fr) {          // 像小窗口：拖标题栏移动，拉四边四角改大小；不压暗、不挡住课文
+        const mdl = fr.closest('.mdl'), x = mdl.querySelector('.mx'), r = boardRect;
+        ov.style.background = 'transparent'; ov.style.pointerEvents = 'none'; x.textContent = '—'; x.title = '隐藏（字会留着）';
+        mdl.style.cssText += ';position:absolute;margin:0;padding:0;max-width:none;max-height:none;overflow:visible;pointer-events:auto';
+        const place = () => { mdl.style.left = r.l + 'px'; mdl.style.top = r.t + 'px'; mdl.style.width = r.w + 'px'; mdl.style.height = r.h + 'px'; };
+        fr.parentNode.style.cssText = 'width:100%;height:100%;margin:0;padding:0'; fr.style.width = fr.style.height = '100%'; place();
+        const drag = (el, dir) => {
+            let s = null;
+            el.addEventListener('pointerdown', e => {
+                if (e.button || (!dir && e.target.closest('button'))) return;
+                const b = mdl.getBoundingClientRect(); s = { x: e.screenX, y: e.screenY, k: b.width / (mdl.offsetWidth || 1) || 1, r: Object.assign({}, r) };
+                try { el.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ } e.preventDefault();
+            });
+            el.addEventListener('pointermove', e => {
+                if (!s) return;
+                const dx = (e.screenX - s.x) / s.k, dy = (e.screenY - s.y) / s.k, o = s.r, cl = (a, lo, hi) => Math.max(lo, Math.min(hi, a)), W = 1920, H = 1080, mw = 720, mh = 260;
+                if (!dir) { r.l = cl(o.l + dx, 0, W - o.w); r.t = cl(o.t + dy, 0, H - o.h); }
+                if (dir.includes('e')) r.w = cl(o.w + dx, mw, W - o.l);
+                if (dir.includes('s')) r.h = cl(o.h + dy, mh, H - o.t);
+                if (dir.includes('w')) { r.l = cl(o.l + dx, 0, o.l + o.w - mw); r.w = o.l + o.w - r.l; }
+                if (dir.includes('n')) { r.t = cl(o.t + dy, 0, o.t + o.h - mh); r.h = o.t + o.h - r.t; }
+                place();
+            });
+            const end = () => { s = null; };
+            el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+        };
+        const E = { n: 'left:20px;right:20px;top:-6px;height:16px;cursor:ns-resize', s: 'left:20px;right:20px;bottom:-6px;height:16px;cursor:ns-resize', e: 'top:20px;bottom:20px;right:-6px;width:16px;cursor:ew-resize', w: 'top:20px;bottom:20px;left:-6px;width:16px;cursor:ew-resize', nw: 'left:-6px;top:-6px;width:32px;height:32px;cursor:nwse-resize', ne: 'right:-6px;top:-6px;width:32px;height:32px;cursor:nesw-resize', sw: 'left:-6px;bottom:-6px;width:32px;height:32px;cursor:nesw-resize', se: 'right:-4px;bottom:-4px;width:32px;height:32px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,#B5532A 50% 60%,transparent 60% 70%,#B5532A 70% 80%,transparent 80%)' };
+        Object.keys(E).forEach(d => { const g = h('div'); g.style.cssText = 'position:absolute;z-index:6;touch-action:none;' + E[d]; mdl.append(g); drag(g, d); });
+        fr.addEventListener('load', () => { const hd = fr.contentDocument && fr.contentDocument.querySelector('.bhead'); if (hd) { hd.style.cursor = 'move'; hd.style.touchAction = 'none'; drag(hd, ''); } });
+    }
     function openStrokeV4(word, startChar, remote) {
         const board = word.han === BOARD;
         const V = board ? {} : project.meta && project.meta.strokeV4; if (!board && (!V || !V.tpl || !V.seg || !V.seg[word.han])) return false;
         let lastN = 0, ready = false, evs = [], evn = 0, seq = 0, postT = 0, postTm = null;
+        if (board && !remote && boardMem) { evs = boardMem.evs; seq = boardMem.seq; evn = boardMem.evn; }
         const html = (board ? boardHtml() : V.tpl.replace('/*SEG*/', () => V.seg[word.han])).replace(/<head[^>]*>/i, m => m + CW.fontCss() + CW.spkScript + '<script>' + V4BRIDGE + '</script>');
         const fr = h('iframe', { class: 'v4f', srcdoc: html });
-        fr.style.cssText = (V.full ? 'width:1920px;height:1080px;' : 'width:1780px;height:990px;border-radius:28px;') + 'border:0;display:block;background:transparent';          // full = 课件里原来的整页笔顺页
+        fr.style.cssText = (board ? 'width:1160px;height:570px;border-radius:28px;' : V.full ? 'width:1920px;height:1080px;' : 'width:1780px;height:990px;border-radius:28px;') + 'border:0;display:block;background:transparent';          // full = 课件里原来的整页笔顺页
         const role = MIRROR ? 'mirror' : STUDENT ? 'student' : 'teacher';
         const flush = () => { if (!ready) return; const fresh = evs.filter(x => x.n > lastN); if (!fresh.length) return; lastN = fresh[fresh.length - 1].n; fr.contentWindow.postMessage({ sk: 1, k: 'apply', ev: fresh }, '*'); };
         fr.addEventListener('load', () => { ready = true; fr.contentWindow.postMessage({ sk: 1, k: 'role', role }, '*'); flush(); });
@@ -206,8 +239,9 @@
         window.addEventListener('message', onMsg);
         const ov = openModal(h('div', { class: 'v4w' }, fr)); if (V.full) ov.classList.add('full'); if (V.win) ov.classList.add('win');          // win：整页笔顺页缩成弹窗，关闭用窗口左上角自己的 × 圆钮
         modalKeys = () => false;
-        strokeCtl = { han: word.han, apply(m) { if (m.ev === 'v4' && m.evs) { evs = m.evs.slice(); flush(); } }, off() { clearTimeout(postTm); window.removeEventListener('message', onMsg); } };
-        if (!remote) { modalSync = { w: w0, c: startChar || Array.from(word.han)[0], ev: 'load', n: ++evn }; post(); }
+        if (board && !MIRROR && !STUDENT) floatBoard(ov, fr);
+        strokeCtl = { han: word.han, apply(m) { if (m.ev === 'v4' && m.evs) { evs = m.evs.slice(); flush(); } }, off() { if (board && !remote) boardMem = { evs, seq, evn }; clearTimeout(postTm); window.removeEventListener('message', onMsg); } };
+        if (!remote) { modalSync = { w: w0, c: startChar || Array.from(word.han)[0], ev: 'load', n: ++evn }; if (board && evs.length) Object.assign(modalSync, { ev: 'v4', evs: evs.slice() }); post(); }
         return true;
     }
     function openStroke(word, startChar, remote) {
