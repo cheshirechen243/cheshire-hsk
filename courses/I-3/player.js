@@ -157,7 +157,7 @@
         const onMsg = e => { const m = e.data; if (!m || !m.sk || e.source !== fr.contentWindow || m.k !== 'ev' || remote) return; m.e.n = ++seq; evs.push(m.e); if (evs.length > 1500) { const cut = evs.length - 600; evs = evs.filter((x, k) => x.t !== 'm' || k >= cut); } evn++; modalSync = { w: w0, c: startChar || Array.from(word.han)[0], ev: 'v4', evs: evs.slice(), n: evn };
             if (m.e.t === 'm' || m.e.t === 'i') { const now = Date.now(); if (now - postT > 350) { postT = now; post(); } else { clearTimeout(postTm); postTm = setTimeout(() => { postT = Date.now(); post(); }, 360); } } else post(); };
         window.addEventListener('message', onMsg);
-        const ov = openModal(h('div', { class: 'v4w' }, fr)); if (V.full) ov.classList.add('full');
+        const ov = openModal(h('div', { class: 'v4w' }, fr)); if (V.full) ov.classList.add('full'); if (V.win) ov.classList.add('win');          // win：整页笔顺页缩成弹窗，关闭用窗口左上角自己的 × 圆钮
         modalKeys = () => false;
         strokeCtl = { han: word.han, apply(m) { if (m.ev === 'v4' && m.evs) { evs = m.evs.slice(); flush(); } }, off() { clearTimeout(postTm); window.removeEventListener('message', onMsg); } };
         if (!remote) { modalSync = { w: w0, c: startChar || Array.from(word.han)[0], ev: 'load', n: ++evn }; post(); }
@@ -370,12 +370,29 @@
                 if (ps.length) groups.push({ ps, open: false });
             });
             const boxes = new Set(); groups.forEach(g => { const tx = g.ps[0] && g.ps[0].parentNode; if (tx) boxes.add(tx); });          // the lines without an effect start uncovered, but a click can cover them too
+            // meta.coverRule === 'lines': every line of an example box starts covered, except the first one (lines 1 and 4 of a six-line box, blank lines not counted) and the lines in a pinyin-ruby font
+            if (project.meta && project.meta.coverRule === 'lines') {
+                groups.length = 0;
+                // an example box the teacher gave no animation (same page as animated ones) is covered all the same: three or more lines with Chinese in them
+                CW.walkObjs(slide.objects || [], o => { if (o.kind !== 'box' || /^生词条/.test(o.name || '')) return; const tx = stage.querySelector('[data-id="' + o.id + '"] .tx'); if (tx && !boxes.has(tx) && Array.from(tx.children).filter(c => c.tagName === 'P' && c.textContent.replace(/[\s\u200b\ufeff]/g, '')).length >= 3 && /[\u3400-\u9fff]/.test(tx.textContent)) boxes.add(tx); });
+                boxes.forEach(tx => {
+                    const lines = Array.from(tx.children).filter(c => c.tagName === 'P' && c.textContent.replace(/[\s\u200b\ufeff]/g, '')), heads = lines.length === 6 ? [0, 3] : [0];
+                    lines.forEach((c, i) => { const ruby = /Mengshen/i.test(c.getAttribute('style') || '') || !!c.querySelector('[style*="Mengshen"]'), free = heads.includes(i) || ruby; groups.push({ ps: [c], open: free, extra: free }); });
+                });
+            }
             boxes.forEach(tx => Array.from(tx.children).filter(c => c.tagName === 'P' && c.textContent.trim() && !groups.some(g => g.ps.includes(c))).forEach(c => groups.push({ ps: [c], open: true, extra: true })));
             open.forEach((v, i) => { if (groups[i]) groups[i].open = v; });
         };
         if (cover) {
             findCovers();
             paint(); setTimeout(paint, 250); if (document.fonts && document.fonts.ready) document.fonts.ready.then(paint);
+            // a clip that lies over the whole box (句子录音) would swallow the click on a covered line: the first click opens the line, later ones play the clip
+            stage.addEventListener('click', ev => {
+                if (STUDENT && !sel) return;
+                if (!ev.target.closest || ev.target.closest('p') || !document.elementsFromPoint) return;
+                const g = document.elementsFromPoint(ev.clientX, ev.clientY).map(el => groups.find(x => !x.open && x.ps.includes(el))).find(Boolean); if (!g) return;
+                ev.stopPropagation(); g.open = true; paint(); if (ROLE === 'teacher') post();
+            }, true);
             stage.addEventListener('click', ev => {
                 if (STUDENT && !sel) return;
                 const p = ev.target.closest && ev.target.closest('p'); if (!p || (p.parentNode && p.parentNode.isContentEditable)) return;
@@ -1058,6 +1075,7 @@
         });
     }
     function fxBoot() {
+        if (project.meta.skin) document.body.classList.add('skin-' + project.meta.skin);          // 只给某一套模版用的配色
         if (!project.meta.fx) return;
         document.body.classList.add('lessonfx');          // 页眉只对学生和讲者视图隐藏（见下面 STUDENT / PRES），老师浏览页照常显示
         if (project.meta.bar && project.meta.bar.ink) document.body.classList.add('inkbar');          // 水墨模版：听课文弹窗也换色（老师端同样）
@@ -1069,8 +1087,8 @@
         const line = p.firstChild;
         const bar = project.meta.bar;          // theme:'leaf' = 叶子 + 深绿渐变； 本课件自选的进度条：{ icon: 图片, ink: 水墨色 }；不写就是锦鲤
         if (bar) {
-            if (bar.theme === 'leaf') document.body.classList.add('leafbar');
-            if (bar.icon) { const f = line.querySelector('.fish'); f.classList.add('pic'); f.style.backgroundImage = 'url("' + bar.icon + '")'; }
+            if (bar.theme === 'leaf') document.body.classList.add('leafbar'); if (bar.theme === 'pixel') document.body.classList.add('pixbar');
+            if (bar.icon) { const f = line.querySelector('.fish'); f.classList.add('pic'); f.style.backgroundImage = 'url("' + (window.CW_RESOLVE ? window.CW_RESOLVE(bar.icon) : bar.icon) + '")'; }
         }
         st.forEach((x, i) => line.append(h('button', { class: 'stn', style: 'left:' + (i / Math.max(1, st.length - 1) * 100) + '%', onclick: () => { const k = slides.findIndex(s => s.id === x.id); if (k >= 0) goTo(k); } }, h('i', null, x.name))));
     }
