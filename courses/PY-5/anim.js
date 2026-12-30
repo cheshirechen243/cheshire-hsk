@@ -75,6 +75,17 @@
         ['click', 'pointerdown', 'pointerup', 'mousedown', 'mouseup'].forEach(t => d.addEventListener(t, ev => ev.stopPropagation()));          // 点在弹窗上不翻页
         stage.appendChild(d); requestAnimationFrame(step);
     };
+    // "M x y C ... L ..."（页面宽高的比例）→ 按路程均匀取点的关键帧
+    function pathFrames(d, W, H) {
+        const t = d.trim().split(/[\s,]+/), pts = []; let i = 0, cmd = '', cur = [0, 0]; const num = () => +t[i++], pt = () => [num() * W, num() * H];
+        while (i < t.length) {
+            if (/^[A-Za-z]$/.test(t[i])) cmd = t[i++].toUpperCase(); if (cmd === 'E' || cmd === 'Z' || i >= t.length) break;
+            if (cmd === 'C') { const a = pt(), b = pt(), c = pt(); for (let k = 1; k <= 12; k++) { const u = k / 12, v = 1 - u; pts.push([0, 1].map(j => v * v * v * cur[j] + 3 * v * v * u * a[j] + 3 * v * u * u * b[j] + u * u * u * c[j])); } cur = c; }
+            else { cur = pt(); pts.push(cur); }
+        }
+        let len = 0; const L = pts.map((p, k) => (len += k ? Math.hypot(p[0] - pts[k - 1][0], p[1] - pts[k - 1][1]) : 0));
+        return pts.map((p, k) => ({ translate: p[0] + 'px ' + p[1] + 'px', offset: len ? L[k] / len : k / Math.max(1, pts.length - 1) }));
+    }
     function frames(e, el, stage, cls) {
         if (e.fx === 'randombar') { const kf = barFrames(e, el); return cls === 'out' ? kf.slice().reverse().map((f, i) => Object.assign({}, f, { offset: i / (kf.length - 1) })) : kf; }
         const W = stage.W, H = stage.H;
@@ -83,6 +94,7 @@
         // 强调、移动类动画只改位置颜色大小，不碰“显示/隐藏”：否则排在后面的移动会让还没出场的东西提前露出来（两个小女孩同时出现）
         if (cls === 'emph' && e.fx === 'color') return [{}, { color: e.color }];
         if (cls === 'emph' && e.fx === 'teeter') return ['0', '-8', '8', '-6', '6', '0'].map(d => ({ rotate: d + 'deg' }));          // 摇一摇（答错）
+        if (cls === 'emph' && e.fx === 'move' && e.path) return pathFrames(e.path, W, H);          // PowerPoint 画的弯路线
         if (cls === 'emph' && e.fx === 'move') return [{ translate: ((e.sx || 0) * W) + 'px ' + ((e.sy || 0) * H) + 'px' }, { translate: (e.dx * W) + 'px ' + (e.dy * H) + 'px' }];          // 沿直线移过去，停在那里（答对）
         if (cls === 'emph') return [{ scale: '1' }, { scale: String(e.by || 1.25) }];          // "grow / shrink" emphasis: stays that size
         let a, b;
@@ -186,9 +198,11 @@
         fire(id, instant) {
             const t = this.trigs.find(x => x.id === id); if (!t) return false;
             if (t.effects.length && t.effects.every(e => e.cls === 'media')) { if (!instant) { this.playMedia(t, !this.resolve); if (this.onMedia) this.onMedia(t); } return false; }          // 点一下播一下，不算进度，可以反复点
+            const media = t.effects.filter(e => e.cls === 'media');          // 放大动画和声音绑在同一次点击上：声音每点一次都播
+            if (media.length && !instant) { this.playMedia({ on: t.on, effects: media, mouth: t.mouth }, !this.resolve); if (this.onMedia) this.onMedia(t); }
             if (this.fired.includes(id)) return false;
             this.fired.push(id);
-            t.effects.forEach(e => {
+            t.effects.filter(e => e.cls !== 'media').forEach(e => {
                 const delay = Math.max(0, e.at || 0) * 1000, dur = Math.max(1, (e.dur == null ? .5 : e.dur) * 1000);
                 if (!instant) this.playSnd(e.snd, delay);
                 this.targets(e).forEach(el => {

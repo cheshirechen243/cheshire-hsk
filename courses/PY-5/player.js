@@ -484,7 +484,7 @@
             });
         }
         if (sel) stage.addEventListener('click', ev => { if (ev.defaultPrevented || runner.trigs.length) return; const g = groups.find(x => !x.open); if (g) { g.open = true; paint(); } else runner.next(); });
-        runner.resolve = resolve; runner.live = !STUDENT || sel; runner.onFire = () => { if (ROLE === 'teacher') post(); };          // click-triggered effects: the teacher's click goes to the students, who only watch
+        runner.resolve = resolve; runner.live = !STUDENT || sel; runner.onFire = () => { if (ROLE !== 'teacher') return; post(); if (slide.autoNext && runner.fired.includes(slide.autoNext)) setTimeout(() => { if (slides[S.i] === slide) { goTo(S.i + 1); post(); } }, 1500); };          // click-triggered effects: the teacher's click goes to the students, who only watch
         if (embed || MIRROR) runner.resolve = null;
         runner.mouthResolve = resolve; runner.onMedia = (t, again) => { if (ROLE === 'teacher') { mediaSync = { sid: slide.id, id: t && t.id, again: !!again, ts: Date.now() }; post(); } };          // 老师点卡片：学生端和投屏窗口跟着弹动图、放录音
         let chTimer = null;
@@ -994,7 +994,8 @@
         $$('#outline .oi').forEach(b => b.classList.toggle('cur', S.i >= +b.dataset.i && S.i <= +b.dataset.end));
         store.set('pos', S.i);
         const dir = opts.dir || 0;
-        if (dir === 1 && s.morph && olds.length && root.animate && slides[opts.from]) {          // PowerPoint's Morph: what is the same on both pages stays untouched; only what changed glides / fades
+        if (s.noTurn) olds.forEach(o => o.remove());          // 一组连着做的小题：直接换，不要切页效果
+        else if (dir === 1 && s.morph && olds.length && root.animate && slides[opts.from]) {          // PowerPoint's Morph: what is the same on both pages stays untouched; only what changed glides / fades
             const ps = slides[opts.from], dur = Math.max(400, (s.morph.dur || 2000)), ease = 'cubic-bezier(.45,0,.25,1)';
             const dropId = (k, v) => k === 'id' ? undefined : v;
             const full = o => JSON.stringify(o, dropId), body = o => JSON.stringify(Object.assign({}, o, { x: 0, y: 0, w: 0, h: 0 }), dropId);
